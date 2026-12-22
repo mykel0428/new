@@ -1,0 +1,1074 @@
+<roblox version="4">
+<Item class="Workspace" referent="RBX6"><Properties><string name="Name">Workspace</string></Properties></Item>
+<Item class="ServerScriptService" referent="RBX7"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX1"><Properties><string name="Name">GameServer</string><ProtectedString name="Source"><![CDATA[--!strict
+-- GAMESERVER: takbo ng laro. Lahat ng sagot at puntos ay dito lang sinusuri.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+Players.CharacterAutoLoads = false
+
+local Kuwento = require(ServerScriptService:WaitForChild("Kuwento")) :: any
+local Palaisipan = require(ServerScriptService:WaitForChild("Palaisipan")) :: any
+local Mundo = require(ServerScriptService:WaitForChild("Mundo")) :: any
+
+local SEGUNDO_BAWAT_LINYA = 6
+local TAMA_PARA_MANALO = 3
+
+local balita = Instance.new("RemoteEvent") -- server -> client
+balita.Name = "Balita"
+balita.Parent = ReplicatedStorage
+local laktaw = Instance.new("RemoteEvent") -- client -> server
+laktaw.Name = "Laktaw"
+laktaw.Parent = ReplicatedStorage
+
+Mundo.gawinBarangay()
+
+local entablado = Instance.new("Folder")
+entablado.Name = "Tauhan"
+entablado.Parent = workspace
+
+type Pili = { bilang: number, natitira: number }
+local pili: { [Player]: Pili } = {}
+local tamang: { [Player]: number } = {}
+local gustongLumaktaw: { [Player]: boolean } = {}
+local bukas = false -- puwede bang pumili ngayon?
+local natitira = 0
+local ikot = 0 -- nagbabago tuwing may bagong eksena, para tumigil ang lumang kurap
+
+local function idagdagPuntos(player: Player, n: number)
+	local stats = player:FindFirstChild("leaderstats")
+	local puntos = stats and stats:FindFirstChild("Puntos")
+	if puntos and puntos:IsA("IntValue") then
+		puntos.Value += n
+	end
+end
+
+local function pumasok(player: Player)
+	if player:FindFirstChild("leaderstats") then
+		return
+	end
+	local stats = Instance.new("Folder")
+	stats.Name = "leaderstats"
+	local puntos = Instance.new("IntValue")
+	puntos.Name = "Puntos"
+	puntos.Parent = stats
+	stats.Parent = player
+	player:LoadCharacterAsync()
+end
+
+Players.PlayerAdded:Connect(pumasok)
+for _, player in Players:GetPlayers() do
+	task.spawn(pumasok, player)
+end
+Players.CharacterAutoLoads = true -- para sa respawn
+
+Players.PlayerRemoving:Connect(function(player)
+	pili[player] = nil
+	tamang[player] = nil
+	gustongLumaktaw[player] = nil
+end)
+
+laktaw.OnServerEvent:Connect(function(player)
+	gustongLumaktaw[player] = true
+end)
+
+local function lahatAy(t: { [Player]: any }): boolean
+	local mga = Players:GetPlayers()
+	for _, p in mga do
+		if not t[p] then
+			return false
+		end
+	end
+	return #mga > 0
+end
+
+local function ipakitaAngKuwento(linya: { { string } })
+	for i, l in linya do
+		table.clear(gustongLumaktaw)
+		balita:FireAllClients("kuwento", { sino = l[1], linya = l[2], bilang = i, kabuuan = #linya })
+		local tapos = os.clock() + SEGUNDO_BAWAT_LINYA
+		while os.clock() < tapos and not lahatAy(gustongLumaktaw) do
+			task.wait(0.1)
+		end
+	end
+	balita:FireAllClients("tapos_kuwento")
+end
+
+local function linisin()
+	ikot += 1
+	entablado:ClearAllChildren()
+end
+
+local function lagyanNgNumero(m: Model, text: string)
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "Numero"
+	gui.Size = UDim2.fromScale(5, 1.4)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, 4.9, 0)
+	gui.Adornee = m.PrimaryPart :: BasePart
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Text = text
+	label.TextScaled = true
+	label.Font = Enum.Font.FredokaOne
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.TextStrokeTransparency = 0.2
+	label.Parent = gui
+	gui.Parent = m
+end
+
+local function gawinPrompt(m: Model, aksyon: string, key: Enum.KeyCode, pad: Enum.KeyCode, hold: number, y: number): ProximityPrompt
+	local pr = Instance.new("ProximityPrompt")
+	pr.ActionText = aksyon
+	pr.KeyboardKeyCode = key
+	pr.GamepadKeyCode = pad
+	pr.HoldDuration = hold
+	pr.MaxActivationDistance = 9
+	pr.RequiresLineOfSight = false
+	pr.UIOffset = Vector2.new(0, y)
+	pr.Parent = m.PrimaryPart
+	return pr
+end
+
+local function ilagaySaEntablado(pagsubok: any)
+	linisin()
+	local ito = ikot
+	local n = #pagsubok.kalahok
+	for i, k in pagsubok.kalahok do
+		local pangalan = Kuwento.Tauhan[k.sino].pangalan
+		local m: Model = Mundo.gawinTauhan(k.sino, k.pekengMukha)
+		m.Name = tostring(i)
+		m:PivotTo(Mundo.pwesto(i, n))
+		lagyanNgNumero(m, `#{i}`)
+
+		gawinPrompt(m, "Kausapin", Enum.KeyCode.E, Enum.KeyCode.ButtonX, 0, 40).Triggered:Connect(function(player)
+			balita:FireClient(player, "usap", { sino = `{pangalan} #{i}`, linya = k.linya })
+		end)
+		gawinPrompt(m, "Ituro!", Enum.KeyCode.F, Enum.KeyCode.ButtonY, 0.8, -40).Triggered:Connect(function(player)
+			if bukas and ikot == ito and not pili[player] then
+				pili[player] = { bilang = i, natitira = natitira }
+				balita:FireClient(player, "napili", { bilang = i })
+			end
+		end)
+		m.Parent = entablado
+
+		if k.kumukurap then
+			task.spawn(function()
+				local balat = Mundo.balat(k.sino)
+				while true do
+					task.wait(2 + math.random() * 2.5)
+					if ikot ~= ito or not m.Parent then
+						return
+					end
+					Mundo.kurap(m, balat, true)
+					task.wait(0.22)
+					Mundo.kurap(m, balat, false)
+				end
+			end)
+		end
+	end
+end
+
+local function ibunyag(pagsubok: any)
+	ikot += 1 -- itigil ang kurap at mga prompt
+	for i, k in pagsubok.kalahok do
+		local luma = entablado:FindFirstChild(tostring(i)) :: Model
+		local m = luma
+		if k.gaya then
+			local cf = luma:GetPivot()
+			luma:Destroy()
+			m = Mundo.gawinGaya()
+			m.Name = tostring(i)
+			m:PivotTo(cf)
+			m.Parent = entablado
+			local usok = Instance.new("ParticleEmitter")
+			usok.Color = ColorSequence.new(Color3.fromRGB(150, 255, 235))
+			usok.Speed = NumberRange.new(4, 9)
+			usok.Lifetime = NumberRange.new(0.5, 1)
+			usok.SpreadAngle = Vector2.new(180, 180)
+			usok.Rate = 0
+			usok.Parent = m.PrimaryPart
+			task.delay(0.1, function()
+				usok:Emit(35)
+			end)
+		else
+			for _, d in m:GetDescendants() do
+				if d:IsA("ProximityPrompt") then
+					d.Enabled = false
+				end
+			end
+		end
+		if k.tama then
+			local h = Instance.new("Highlight")
+			h.FillTransparency = 0.7
+			h.FillColor = Color3.fromRGB(90, 255, 130)
+			h.OutlineColor = h.FillColor
+			h.Parent = m
+		end
+	end
+end
+
+local function laruin(kabanata: any, bilis: number)
+	linisin()
+	balita:FireAllClients("kabanata", { pamagat = kabanata.pamagat })
+	task.wait(2.5)
+	ipakitaAngKuwento(kabanata.kuwento)
+
+	local pagsubok = Palaisipan.gawin(kabanata.id, Kuwento.Tauhan)
+	table.clear(pili)
+	ilagaySaEntablado(pagsubok)
+	bukas = true
+
+	local simula = os.clock()
+	local oras = math.floor(kabanata.oras * bilis)
+	local huling = -1
+	repeat
+		natitira = math.max(0, math.ceil(oras - (os.clock() - simula)))
+		if natitira ~= huling then -- bawat segundo, para makahabol ang bagong pasok
+			huling = natitira
+			balita:FireAllClients("oras", {
+				pamagat = kabanata.pamagat,
+				layunin = kabanata.layunin,
+				natitira = natitira,
+			})
+		end
+		task.wait(0.1)
+	until natitira <= 0 or lahatAy(pili) or #Players:GetPlayers() == 0
+	bukas = false
+
+	ibunyag(pagsubok)
+	for _, player in Players:GetPlayers() do
+		local p = pili[player]
+		local tama = p ~= nil and p.bilang == pagsubok.sagot
+		local puntos = 0
+		if tama then
+			puntos = 100 + p.natitira
+			tamang[player] = (tamang[player] or 0) + 1
+			idagdagPuntos(player, puntos)
+		end
+		balita:FireClient(player, "resulta", {
+			tama = tama,
+			pumili = p ~= nil,
+			sagot = pagsubok.sagot,
+			puntos = puntos,
+			paliwanag = pagsubok.paliwanag or kabanata.paliwanag,
+		})
+	end
+	task.wait(8)
+end
+
+local function wakas()
+	linisin()
+	local pinakamarami = 0
+	for _, n in tamang do
+		pinakamarami = math.max(pinakamarami, n)
+	end
+	local panalo = pinakamarami >= TAMA_PARA_MANALO
+	local mga = { "nena", "berto", "lina", "ramon" }
+	for i, sino in mga do
+		local m: Model = Mundo.gawinTauhan(sino, not panalo) -- masamang wakas: peke silang lahat!
+		m:PivotTo(Mundo.pwesto(if i <= 2 then i else i + 1, 5))
+		m.Parent = entablado
+	end
+	local g: Model = Mundo.gawinGaya()
+	g:PivotTo(Mundo.pwesto(3, 5))
+	g.Parent = entablado
+
+	ipakitaAngKuwento(if panalo then Kuwento.WakasMaganda else Kuwento.WakasMasama)
+	for _, player in Players:GetPlayers() do
+		balita:FireClient(player, "wakas", {
+			panalo = panalo,
+			tama = tamang[player] or 0,
+			kabuuan = #Kuwento.Kabanata,
+		})
+	end
+	task.wait(12)
+end
+
+local gabi = 0
+while true do
+	while #Players:GetPlayers() == 0 do
+		gabi = 0
+		task.wait(0.5)
+	end
+	gabi += 1
+	table.clear(tamang)
+	linisin()
+	local g: Model = Mundo.gawinGaya()
+	g:PivotTo(Mundo.pwesto(1, 1))
+	g.Parent = entablado
+	balita:FireAllClients("kabanata", { pamagat = if gabi == 1 then Kuwento.Pamagat else `Gabi {gabi}: Mas mabilis na!` })
+	task.wait(4)
+	ipakitaAngKuwento(Kuwento.Simula)
+
+	local bilis = math.max(0.5, 1 - 0.15 * (gabi - 1)) -- umiikli ang oras bawat ulit
+	for _, kabanata in Kuwento.Kabanata do
+		if #Players:GetPlayers() == 0 then
+			break
+		end
+		laruin(kabanata, bilis)
+	end
+	if #Players:GetPlayers() > 0 then
+		wakas()
+	end
+end
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="RBX2"><Properties><string name="Name">Kuwento</string><ProtectedString name="Source"><![CDATA[--!strict
+-- KUWENTO: lahat ng teksto ng laro. Dito ka mag-edit ng story, hint at oras.
+
+local Kuwento = {}
+
+Kuwento.Pamagat = "SINO ANG TOTOO?"
+
+-- Bawat fact: isang totoong linya, at mga maling linya na sinasabi ng nagpapanggap.
+Kuwento.Tauhan = {
+	nena = {
+		pangalan = "Aling Nena",
+		facts = {
+			{
+				totoo = "Halika sa tindahan ko! Yung kulay ASUL, hindi ka maliligaw.",
+				mali = { "Halika sa tindahan ko! Yung kulay BERDE, hindi ka maliligaw." },
+			},
+			{
+				totoo = "Ang init! Buti na lang may paborito akong HALO-HALO.",
+				mali = { "Ang init! Buti na lang may paborito akong MAINIT NA LUGAW." },
+			},
+		},
+	},
+	berto = {
+		pangalan = "Mang Berto",
+		facts = {
+			{
+				totoo = "May PUSA ba diyan? Naku, ilayo mo! Takot ako diyan!",
+				mali = {
+					"Ang cute ng mga PUSA, 'no? Lima nga ang alaga ko sa bahay.",
+					"Kasama ko lagi sa bangka ang alaga kong PUSA.",
+				},
+			},
+			{
+				totoo = "Lalayag na ako mamaya sa bangka kong PULA.",
+				mali = {
+					"Lalayag na ako mamaya sa bangka kong DILAW.",
+					"Kakapintura ko lang ng bangka ko. PUTI pa rin, gaya ng dati.",
+				},
+			},
+		},
+	},
+	lina = {
+		pangalan = "Titser Lina",
+		facts = {
+			{
+				totoo = "May quiz bukas sa SCIENCE. Nag-review ka na ba?",
+				mali = { "May quiz bukas sa MUSIC. Nag-review ka na ba?" },
+			},
+			{
+				totoo = "Dala ko lagi ang PAYONG ko, umulan man o umaraw.",
+				mali = { "PAYONG? Hindi ako nagdadala niyan kahit kailan." },
+			},
+		},
+	},
+	ramon = {
+		pangalan = "Kapitan Ramon",
+		facts = {
+			{
+				totoo = "KAPE? Salamat na lang. Hindi ako umiinom niyan.",
+				mali = { "Pang-apat ko nang KAPE ito ngayong gabi. Ang sarap!" },
+			},
+			{
+				totoo = "Hinihintay na ako ng ASO kong si Bantay.",
+				mali = { "Wala akong ASO. Allergic kasi ako sa balahibo." },
+			},
+		},
+	},
+}
+
+Kuwento.Simula = {
+	{ "Tagapagsalaysay", "Sa Barangay Salamin, may lumang salamin sa gitna ng plaza. Bilin ng matatanda: huwag itong babasagin." },
+	{ "Tagapagsalaysay", "Kagabi, nabasag ito. At may lumabas." },
+	{ "Gaya", "Hihihi! Ako si GAYA! Kaya kong maging kahit sino. Pati ikaw!" },
+	{ "Tagapagsalaysay", "Ngayon, dumarami ang magkakamukha sa plaza. Ikaw ang detective. Hanapin mo kung sino ang totoo!" },
+}
+
+export type Kabanata = {
+	id: string,
+	pamagat: string,
+	layunin: string,
+	oras: number,
+	kuwento: { { string } },
+	paliwanag: string,
+}
+
+Kuwento.Kabanata = {
+	{
+		id = "mukha",
+		pamagat = "Kabanata 1: Apat na Aling Nena",
+		layunin = "Hanapin ang TOTOONG Aling Nena. Hint: hindi magaya ni Gaya nang tama ang MATA at BIBIG.",
+		oras = 60,
+		kuwento = {
+			{ "Aling Nena", "Detective! Ako ang may-ari ng ASUL na tindahan. Tulungan mo ako!" },
+			{ "Aling Nena", "Kumakain lang ako ng paborito kong HALO-HALO, tapos paglingon ko, apat na kami!" },
+		},
+		paliwanag = "Tuldok ang mata at tuwid na guhit ang bibig ng mga peke.",
+	},
+	{
+		id = "tanong",
+		pamagat = "Kabanata 2: Ang Mangingisda",
+		layunin = "KAUSAPIN ang bawat Mang Berto. Notebook: takot siya sa PUSA. PULA ang bangka niya.",
+		oras = 75,
+		kuwento = {
+			{ "Aling Nena", "Salamat! Pero si Mang Berto naman ngayon. Perpekto na ang mukha ng mga peke!" },
+			{ "Aling Nena", "Tandaan mo: takot si Berto sa PUSA, at PULA ang bangka niya. Hindi iyon alam ni Gaya." },
+		},
+		paliwanag = "Isa lang ang nagsabi ng tama tungkol kay Mang Berto.",
+	},
+	{
+		id = "kurap",
+		pamagat = "Kabanata 3: Huwag Kang Kukurap",
+		layunin = "Pagmasdan nang mabuti. Ang TOTOONG Titser Lina lang ang KUMUKURAP.",
+		oras = 60,
+		kuwento = {
+			{ "Mang Berto", "Si Titser Lina ang sumunod! Siya ang nagtuturo ng SCIENCE, at lagi siyang may PAYONG." },
+			{ "Gaya", "Hihihi! Kabisado ko na ang lahat ng sagot niya. Wala nang silbi ang mga tanong mo!" },
+			{ "Mang Berto", "Pero detective, napansin mo ba? Hindi marunong kumurap si Gaya." },
+		},
+		paliwanag = "Isa lang ang kumurap. Nakalimutan iyon ng mga peke.",
+	},
+	{
+		id = "lohika",
+		pamagat = "Kabanata 4: Isang Katotohanan",
+		layunin = "Tatlong Kapitan, tatlong pahayag. ISA LANG sa mga pahayag ang TAMA. Sino ang totoong Kapitan?",
+		oras = 100,
+		kuwento = {
+			{ "Titser Lina", "Si Kapitan Ramon na lang ang kulang. Ayaw niya sa KAPE, at may ASO siyang si Bantay." },
+			{ "Gaya", "Bugtong naman! Nilito ko silang tatlo, kaya ISA LANG ang magsasabi ng tama." },
+			{ "Titser Lina", "Mag-ingat: puwedeng mali ang sabihin ng totoong Kapitan! Subukan mong ipagpalagay na totoo ang bawat isa." },
+		},
+		paliwanag = "", -- ginagawa ng Palaisipan batay sa sagot
+	},
+	{
+		id = "huli",
+		pamagat = "Huling Kabanata: Nasaan si Gaya?",
+		layunin = "BALIKTAD NA! Isa sa apat ay si GAYA. Kausapin sila, alalahanin ang kuwento, at ituro ang PEKE.",
+		oras = 90,
+		kuwento = {
+			{ "Kapitan Ramon", "Kumpleto na kaming apat! Teka... bakit parang may mali sa isa sa amin?" },
+			{ "Gaya", "Hihihi! Isa na ako sa kanila. Natatandaan mo ba ang lahat ng ikinuwento nila?" },
+		},
+		paliwanag = "May maling nasabi ang isa sa kanila tungkol sa sarili niya.",
+	},
+} :: { Kabanata }
+
+-- Lalabas kapag may nakakuha ng 3 pataas na tamang sagot.
+Kuwento.WakasMaganda = {
+	{ "Gaya", "Nahuli mo ako... Pasensya na. Matagal akong mag-isa sa loob ng salamin." },
+	{ "Gaya", "Akala ko, kapag kamukha ko kayo, magiging kaibigan ko rin kayo." },
+	{ "Aling Nena", "Hay naku, bata ka. Hindi mo kailangang manggaya. Halika, mag-halo-halo tayo!" },
+	{ "Tagapagsalaysay", "Mula noon, may bagong kapitbahay ang Barangay Salamin. At sa unang pagkakataon, sarili niyang mukha ang suot niya." },
+}
+
+Kuwento.WakasMasama = {
+	{ "Gaya", "Hihihi! Naloko ko kayong lahat!" },
+	{ "Tagapagsalaysay", "Kinaumagahan, normal ang lahat sa barangay. Masayang nagbukas ng tindahan si Aling Nena." },
+	{ "Tagapagsalaysay", "Pero tuldok ang mga mata niya... at tuwid na guhit ang kanyang ngiti." },
+	{ "Tagapagsalaysay", "Subukan mo ulit, detective." },
+}
+
+return Kuwento
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="RBX3"><Properties><string name="Name">Palaisipan</string><ProtectedString name="Source"><![CDATA[--!strict
+-- PALAISIPAN: gumagawa ng random na pagsubok sa bawat kabanata. Server lang ang may alam ng sagot.
+
+export type Kalahok = {
+	sino: string,
+	linya: string,
+	tama: boolean, -- ito ba ang dapat ituro?
+	gaya: boolean, -- si Gaya ba ito?
+	pekengMukha: boolean,
+	kumukurap: boolean,
+}
+export type Pagsubok = { kalahok: { Kalahok }, sagot: number, paliwanag: string? }
+
+local Palaisipan = {}
+
+local function haluin<T>(t: { T }): { T }
+	for i = #t, 2, -1 do
+		local j = math.random(i)
+		t[i], t[j] = t[j], t[i]
+	end
+	return t
+end
+
+local function bago(sino: string, linya: string, gaya: boolean): Kalahok
+	return { sino = sino, linya = linya, tama = not gaya, gaya = gaya, pekengMukha = false, kumukurap = true }
+end
+
+local function hanapin(kalahok: { Kalahok }): number
+	for i, k in kalahok do
+		if k.tama then
+			return i
+		end
+	end
+	error("Walang tamang sagot")
+end
+
+local gumawa: { [string]: (any) -> Pagsubok } = {}
+
+function gumawa.mukha(_tauhan)
+	local t = {}
+	for i = 1, 4 do
+		local k = bago("nena", "Ako ang totoong Aling Nena! Tingnan mo ang mukha ko!", i > 1)
+		k.pekengMukha = i > 1
+		table.insert(t, k)
+	end
+	haluin(t)
+	return { kalahok = t, sagot = hanapin(t) }
+end
+
+function gumawa.tanong(tauhan)
+	local facts = tauhan.berto.facts
+	local mali = {}
+	for _, f in facts do
+		for _, m in f.mali do
+			table.insert(mali, m)
+		end
+	end
+	haluin(mali)
+	local t = { bago("berto", facts[math.random(#facts)].totoo, false) }
+	for i = 1, 3 do
+		table.insert(t, bago("berto", mali[i], true))
+	end
+	haluin(t)
+	return { kalahok = t, sagot = hanapin(t) }
+end
+
+function gumawa.kurap(_tauhan)
+	local t = {}
+	for i = 1, 5 do
+		local k = bago("lina", "Ako si Titser Lina. SCIENCE ang itinuturo ko, at heto ang PAYONG ko.", i > 1)
+		k.kumukurap = i == 1
+		table.insert(t, k)
+	end
+	haluin(t)
+	return { kalahok = t, sagot = hanapin(t) }
+end
+
+-- Dalawang uri ng bugtong; pareho silang may iisang solusyon (tingnan ang tests/).
+function gumawa.lohika(_tauhan)
+	local p = haluin({ 1, 2, 3 })
+	local a, b, c = p[1], p[2], p[3]
+	local linya: { string } = {}
+	local sagot: number
+	if math.random(2) == 1 then
+		linya[a] = "Ako ang totoong Kapitan."
+		linya[b] = "Hindi ako ang totoong Kapitan."
+		linya[c] = `Hindi si #{a} ang totoong Kapitan.`
+		sagot = b
+	else
+		linya[a] = `Si #{b} ang totoong Kapitan.`
+		linya[b] = "Hindi ako ang totoong Kapitan."
+		linya[c] = "Hindi ako ang totoong Kapitan."
+		sagot = c
+	end
+	local t = {}
+	for i = 1, 3 do
+		table.insert(t, bago("ramon", linya[i], i ~= sagot))
+	end
+	return {
+		kalahok = t,
+		sagot = sagot,
+		paliwanag = `Kung si #{sagot} ang totoo, isang pahayag lang ang tama. Sa iba, dalawa ang nagiging tama.`,
+	}
+end
+
+function gumawa.huli(tauhan)
+	local t = {}
+	local peke = math.random(4)
+	for i, sino in { "nena", "berto", "lina", "ramon" } do
+		local fact = tauhan[sino].facts[math.random(#tauhan[sino].facts)]
+		local siGaya = i == peke
+		local k = bago(sino, if siGaya then fact.mali[math.random(#fact.mali)] else fact.totoo, siGaya)
+		k.tama = siGaya -- baliktad: si Gaya ang hinahanap
+		table.insert(t, k)
+	end
+	haluin(t)
+	return { kalahok = t, sagot = hanapin(t) }
+end
+
+function Palaisipan.gawin(id: string, tauhan: any): Pagsubok
+	return gumawa[id](tauhan)
+end
+
+return Palaisipan
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="RBX4"><Properties><string name="Name">Mundo</string><ProtectedString name="Source"><![CDATA[--!strict
+-- MUNDO: gumagawa ng barangay, mga tauhan, at ni Gaya gamit lang ang mga Part (walang kailangang asset).
+
+local Lighting = game:GetService("Lighting")
+
+local Mundo = {}
+
+local rgb = Color3.fromRGB
+local KULAY_GAYA = rgb(70, 215, 190)
+
+local function part(parent: Instance, name: string, size: Vector3, cf: CFrame, color: Color3, material: Enum.Material?): Part
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Anchored = true
+	p.Size = size
+	p.CFrame = cf
+	p.Color = color
+	p.Material = material or Enum.Material.SmoothPlastic
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Parent = parent
+	return p
+end
+
+local function bilog(p: BasePart)
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.Sphere
+	mesh.Parent = p
+end
+
+local function karatula(parent: BasePart, text: string)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Back -- nakaharap sa plaza (+Z)
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 40
+	gui.Parent = parent
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Text = text
+	label.TextScaled = true
+	label.Font = Enum.Font.FredokaOne
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.Parent = gui
+end
+
+local function bahay(parent: Instance, x: number, z: number, kulay: Color3, bubong: Color3, text: string?)
+	local m = Instance.new("Model")
+	m.Name = text or "Bahay"
+	part(m, "Pader", Vector3.new(16, 10, 12), CFrame.new(x, 5, z), kulay, Enum.Material.WoodPlanks)
+	part(m, "Pinto", Vector3.new(3.5, 7, 0.4), CFrame.new(x, 3.5, z + 6.1), rgb(90, 60, 40), Enum.Material.Wood)
+	for _, dx in { -5, 5 } do
+		part(m, "Bintana", Vector3.new(3, 3, 0.4), CFrame.new(x + dx, 5.5, z + 6.1), rgb(255, 215, 130), Enum.Material.Neon)
+	end
+	for _, s in { -1, 1 } do
+		local w = Instance.new("WedgePart")
+		w.Name = "Bubong"
+		w.Anchored = true
+		w.Size = Vector3.new(18, 5, 7)
+		w.CFrame = CFrame.new(x, 12.5, z + s * 3.5) * CFrame.Angles(0, if s == 1 then math.pi else 0, 0)
+		w.Color = bubong
+		w.Material = Enum.Material.Slate
+		w.Parent = m
+	end
+	if text then
+		karatula(part(m, "Karatula", Vector3.new(12, 1.8, 0.4), CFrame.new(x, 8.9, z + 6.3), rgb(60, 45, 40)), text)
+	end
+	m.Parent = parent
+end
+
+local function ilaw(parent: Instance, x: number, z: number)
+	part(parent, "Poste", Vector3.new(0.6, 11, 0.6), CFrame.new(x, 5.5, z), rgb(60, 60, 70), Enum.Material.Metal)
+	local b = part(parent, "Ilaw", Vector3.new(1.8, 1.8, 1.8), CFrame.new(x, 11.5, z), rgb(255, 220, 150), Enum.Material.Neon)
+	b.Shape = Enum.PartType.Ball
+	local l = Instance.new("PointLight")
+	l.Range = 36
+	l.Brightness = 1.6
+	l.Color = b.Color
+	l.Parent = b
+end
+
+local function puno(parent: Instance, x: number, z: number)
+	part(parent, "Puno", Vector3.new(1.6, 9, 1.6), CFrame.new(x, 4.5, z), rgb(105, 75, 50), Enum.Material.Wood)
+	bilog(part(parent, "Dahon", Vector3.new(10, 8, 10), CFrame.new(x, 11, z), rgb(70, 140, 75), Enum.Material.Grass))
+end
+
+function Mundo.gawinBarangay()
+	Lighting.ClockTime = 18.1
+	Lighting.Brightness = 2
+	Lighting.Ambient = rgb(110, 100, 130)
+	Lighting.OutdoorAmbient = rgb(130, 115, 150)
+
+	local f = Instance.new("Folder")
+	f.Name = "Barangay"
+	part(f, "Lupa", Vector3.new(220, 4, 220), CFrame.new(0, -2, 0), rgb(95, 150, 85), Enum.Material.Grass)
+	part(f, "Plaza", Vector3.new(80, 0.4, 76), CFrame.new(0, 0, 2), rgb(200, 185, 160), Enum.Material.Cobblestone)
+	part(f, "Entablado", Vector3.new(60, 1, 16), CFrame.new(0, 0.5, -22), rgb(150, 105, 70), Enum.Material.WoodPlanks)
+
+	bahay(f, -38, -52, rgb(60, 120, 215), rgb(150, 60, 50), "TINDAHAN NI ALING NENA")
+	bahay(f, -16, -56, rgb(240, 225, 190), rgb(80, 90, 120), "BARANGAY HALL")
+	bahay(f, 20, -52, rgb(235, 195, 90), rgb(60, 110, 80), "PAARALAN")
+
+	for _, x in { -36, 36 } do
+		for _, z in { -14, 12, 36 } do
+			ilaw(f, x, z)
+		end
+	end
+	for _, xz in { { -56, -30 }, { -60, 10 }, { 58, -28 }, { 56, 45 }, { -52, 50 }, { 20, 62 }, { -20, 66 } } do
+		puno(f, xz[1], xz[2])
+	end
+
+	-- Lawa at ang pulang bangka ni Mang Berto
+	part(f, "Lawa", Vector3.new(34, 0.3, 40), CFrame.new(66, 0.05, 8), rgb(60, 130, 180), Enum.Material.Glass)
+	part(f, "Bangka", Vector3.new(5, 1.6, 14), CFrame.new(62, 1, 8), rgb(205, 45, 45), Enum.Material.Wood)
+	part(f, "LoobNgBangka", Vector3.new(3.8, 0.2, 12.6), CFrame.new(62, 1.85, 8), rgb(130, 90, 60), Enum.Material.Wood)
+
+	-- Ang basag na salamin
+	part(f, "Kuwadro", Vector3.new(9, 13, 1), CFrame.new(0, 6.5, -35), rgb(190, 150, 60), Enum.Material.Metal)
+	part(f, "Salamin", Vector3.new(7.4, 11.4, 0.3), CFrame.new(0, 6.5, -34.4), rgb(160, 235, 225), Enum.Material.Neon).Transparency = 0.25
+	for i, a in { 25, -40, 70, -12 } do
+		part(f, "Basag", Vector3.new(0.15, 6, 0.1), CFrame.new((i - 2.5) * 0.9, 6.5 + (i % 2), -34.2) * CFrame.Angles(0, 0, math.rad(a)), rgb(30, 50, 60))
+	end
+
+	-- Hindi nakikitang bakod para walang mahulog
+	for _, b in { { 0, 110, 220, 2 }, { 0, -110, 220, 2 }, { 110, 0, 2, 220 }, { -110, 0, 2, 220 } } do
+		part(f, "Bakod", Vector3.new(b[3], 60, b[4]), CFrame.new(b[1], 30, b[2]), rgb(255, 255, 255)).Transparency = 1
+	end
+
+	local spawn = Instance.new("SpawnLocation")
+	spawn.Anchored = true
+	spawn.Neutral = true
+	spawn.Duration = 0
+	spawn.Size = Vector3.new(14, 0.4, 8)
+	spawn.CFrame = CFrame.new(0, 0.3, 24) -- nakaharap sa entablado (-Z)
+	spawn.Color = rgb(70, 215, 190)
+	spawn.TopSurface = Enum.SurfaceType.Smooth
+	spawn.Parent = f
+
+	f.Parent = workspace
+end
+
+local ITSURA: { [string]: any } = {
+	nena = { balat = rgb(225, 175, 135), damit = rgb(230, 95, 130), ibaba = rgb(120, 70, 110), buhok = rgb(70, 50, 45) },
+	berto = { balat = rgb(170, 115, 80), damit = rgb(245, 245, 235), ibaba = rgb(60, 85, 125), buhok = rgb(35, 30, 30) },
+	lina = { balat = rgb(235, 190, 155), damit = rgb(120, 190, 140), ibaba = rgb(55, 60, 85), buhok = rgb(45, 30, 25) },
+	ramon = { balat = rgb(195, 140, 100), damit = rgb(245, 225, 170), ibaba = rgb(50, 45, 50), buhok = rgb(150, 150, 155) },
+}
+
+-- Harap ng tauhan = -Z. Paa sa y = 0.
+function Mundo.gawinTauhan(sino: string, pekengMukha: boolean): Model
+	local t = ITSURA[sino]
+	local m = Instance.new("Model")
+	local itim = rgb(25, 20, 25)
+	local function p(name: string, sx: number, sy: number, sz: number, x: number, y: number, z: number, color: Color3): Part
+		return part(m, name, Vector3.new(sx, sy, sz), CFrame.new(x, y, z), color)
+	end
+
+	local ugat = p("Ugat", 2, 2, 1, 0, 3, 0, t.damit)
+	for _, s in { -1, 1 } do
+		p("Binti", 0.95, 2, 0.95, s * 0.5, 1, 0, t.ibaba)
+		p("Braso", 0.9, 1.4, 0.95, s * 1.47, 3.3, 0, t.damit)
+		p("Kamay", 0.85, 0.6, 0.9, s * 1.47, 2.3, 0, t.balat)
+	end
+	p("Ulo", 1.6, 1.6, 1.5, 0, 4.8, 0, t.balat)
+	p("Buhok", 1.75, 0.45, 1.65, 0, 5.75, 0.03, t.buhok)
+	p("BuhokLikod", 1.75, 1.2, 0.3, 0, 5.1, 0.75, t.buhok)
+
+	if pekengMukha then
+		p("Tuldok", 0.14, 0.14, 0.06, -0.36, 4.95, -0.77, itim)
+		p("Tuldok", 0.14, 0.14, 0.06, 0.36, 4.95, -0.77, itim)
+		p("Bibig", 0.7, 0.06, 0.06, 0, 4.5, -0.77, itim)
+	else
+		for _, s in { -1, 1 } do
+			p("PutiNgMata", 0.36, 0.42, 0.06, s * 0.36, 4.95, -0.76, rgb(255, 255, 255))
+			p("ItimNgMata", 0.18, 0.24, 0.06, s * 0.36, 4.93, -0.79, itim)
+			p("Bibig", 0.1, 0.16, 0.06, s * 0.27, 4.46, -0.77, itim)
+		end
+		p("Bibig", 0.5, 0.08, 0.06, 0, 4.38, -0.77, itim)
+	end
+
+	if sino == "nena" then
+		bilog(p("Pusod", 0.9, 0.9, 0.9, 0, 6.2, 0.3, t.buhok))
+		p("Apron", 1.5, 1.7, 0.1, 0, 2.7, -0.55, rgb(255, 250, 235))
+	elseif sino == "berto" then
+		p("Salakot", 3, 0.25, 3, 0, 6, 0, rgb(215, 180, 110))
+		p("Salakot", 1.9, 0.4, 1.9, 0, 6.3, 0, rgb(215, 180, 110))
+		p("Salakot", 0.9, 0.4, 0.9, 0, 6.65, 0, rgb(200, 160, 95))
+	elseif sino == "lina" then
+		p("Mahabang Buhok", 1.75, 1.8, 0.35, 0, 4.2, 0.75, t.buhok)
+		p("Payong", 0.15, 2.8, 0.15, 1.5, 1.7, -0.6, rgb(90, 60, 40))
+		p("Payong", 0.45, 1.8, 0.45, 1.5, 1.6, -0.6, rgb(200, 60, 75))
+	elseif sino == "ramon" then
+		p("Bigote", 0.7, 0.14, 0.08, 0, 4.63, -0.78, t.buhok)
+		p("Butones", 0.12, 1.6, 0.06, 0, 3, -0.52, rgb(170, 130, 70))
+		p("Tsapa", 0.4, 0.4, 0.08, 0.6, 3.5, -0.52, rgb(250, 200, 60))
+	end
+
+	m.PrimaryPart = ugat
+	ugat.PivotOffset = ugat.CFrame:Inverse() -- pivot sa paa
+	return m
+end
+
+function Mundo.gawinGaya(): Model
+	local m = Instance.new("Model")
+	local itim = rgb(20, 50, 50)
+	local katawan = part(m, "Ugat", Vector3.new(3.4, 2.6, 3), CFrame.new(0, 1.2, 0), KULAY_GAYA)
+	bilog(katawan)
+	bilog(part(m, "Sanga", Vector3.new(1.2, 1.3, 1.2), CFrame.new(-0.8, 2.3, 0), KULAY_GAYA))
+	bilog(part(m, "Sanga", Vector3.new(0.9, 1, 0.9), CFrame.new(0.9, 2.2, 0.1), KULAY_GAYA))
+	part(m, "Tuldok", Vector3.new(0.18, 0.18, 0.3), CFrame.new(-0.45, 1.6, -1.4), itim)
+	part(m, "Tuldok", Vector3.new(0.18, 0.18, 0.3), CFrame.new(0.45, 1.6, -1.4), itim)
+	part(m, "Bibig", Vector3.new(0.9, 0.08, 0.3), CFrame.new(0, 1.2, -1.45), itim)
+	-- piraso ng salamin sa noo
+	part(m, "Piraso", Vector3.new(0.45, 0.45, 0.2), CFrame.new(0, 2.15, -1.12) * CFrame.Angles(0, 0, math.rad(45)), rgb(225, 255, 250), Enum.Material.Neon)
+	m.PrimaryPart = katawan
+	katawan.PivotOffset = katawan.CFrame:Inverse()
+	return m
+end
+
+function Mundo.kurap(m: Instance, balat: Color3?, sarado: boolean)
+	for _, p in m:GetChildren() do
+		if p:IsA("BasePart") then
+			if p.Name == "PutiNgMata" then
+				p.Color = if sarado and balat then balat else rgb(255, 255, 255)
+			elseif p.Name == "ItimNgMata" then
+				p.Transparency = if sarado then 1 else 0
+			end
+		end
+	end
+end
+
+function Mundo.balat(sino: string): Color3
+	return ITSURA[sino].balat
+end
+
+-- Pwesto ng ika-i sa n na tauhan sa entablado, nakaharap sa mga manlalaro.
+function Mundo.pwesto(i: number, n: number): CFrame
+	return CFrame.new((i - (n + 1) / 2) * 9, 1, -22) * CFrame.Angles(0, math.pi, 0)
+end
+
+return Mundo
+]]></ProtectedString></Properties></Item>
+</Item>
+<Item class="StarterPlayer" referent="RBX9"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX8"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX5"><Properties><string name="Name">GameClient</string><ProtectedString name="Source"><![CDATA[--!strict
+-- GAMECLIENT: UI lang. Walang sagot na nakatago rito.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local balita = ReplicatedStorage:WaitForChild("Balita") :: RemoteEvent
+local laktaw = ReplicatedStorage:WaitForChild("Laktaw") :: RemoteEvent
+
+local MADILIM = Color3.fromRGB(28, 30, 48)
+local MINT = Color3.fromRGB(70, 215, 190)
+local BERDE = Color3.fromRGB(95, 225, 130)
+local PULA = Color3.fromRGB(255, 110, 110)
+local PUTI = Color3.new(1, 1, 1)
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "SinoAngTotoo"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local function panel(name: string, anchor: Vector2, pos: UDim2, size: UDim2, maxSize: Vector2): Frame
+	local f = Instance.new("Frame")
+	f.Name = name
+	f.AnchorPoint = anchor
+	f.Position = pos
+	f.Size = size
+	f.BackgroundColor3 = MADILIM
+	f.BackgroundTransparency = 0.12
+	f.BorderSizePixel = 0
+	f.Visible = false
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 14)
+	c.Parent = f
+	local lim = Instance.new("UISizeConstraint")
+	lim.MaxSize = maxSize
+	lim.Parent = f
+	f.Parent = gui
+	return f
+end
+
+local function teksto(parent: Instance, pos: UDim2, size: UDim2, maxText: number, color: Color3, bold: boolean): TextLabel
+	local l = Instance.new("TextLabel")
+	l.Position = pos
+	l.Size = size
+	l.BackgroundTransparency = 1
+	l.TextColor3 = color
+	l.Font = if bold then Enum.Font.FredokaOne else Enum.Font.GothamMedium
+	l.TextScaled = true
+	l.TextWrapped = true
+	l.Text = ""
+	local c = Instance.new("UITextSizeConstraint")
+	c.MaxTextSize = maxText
+	c.Parent = l
+	l.Parent = parent
+	return l
+end
+
+-- Itaas: kabanata, layunin, oras
+local taas = panel("Layunin", Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8), UDim2.fromScale(0.62, 0.17), Vector2.new(720, 110))
+local taasPamagat = teksto(taas, UDim2.fromScale(0.03, 0.06), UDim2.fromScale(0.77, 0.32), 24, MINT, true)
+taasPamagat.TextXAlignment = Enum.TextXAlignment.Left
+local taasLayunin = teksto(taas, UDim2.fromScale(0.03, 0.4), UDim2.fromScale(0.77, 0.54), 18, PUTI, false)
+taasLayunin.TextXAlignment = Enum.TextXAlignment.Left
+local taasOras = teksto(taas, UDim2.fromScale(0.82, 0.12), UDim2.fromScale(0.16, 0.76), 46, PUTI, true)
+
+-- Ibaba: usapan at kuwento
+local baba = panel("Usapan", Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -16), UDim2.fromScale(0.62, 0.24), Vector2.new(760, 160))
+local babaSino = teksto(baba, UDim2.fromScale(0.04, 0.07), UDim2.fromScale(0.65, 0.24), 24, MINT, true)
+babaSino.TextXAlignment = Enum.TextXAlignment.Left
+local babaLinya = teksto(baba, UDim2.fromScale(0.04, 0.33), UDim2.fromScale(0.92, 0.6), 22, PUTI, false)
+babaLinya.TextXAlignment = Enum.TextXAlignment.Left
+babaLinya.TextYAlignment = Enum.TextYAlignment.Top
+local susunod = Instance.new("TextButton")
+susunod.AnchorPoint = Vector2.new(1, 0)
+susunod.Position = UDim2.fromScale(0.97, 0.07)
+susunod.Size = UDim2.fromScale(0.24, 0.24)
+susunod.BackgroundColor3 = MINT
+susunod.TextColor3 = MADILIM
+susunod.Font = Enum.Font.FredokaOne
+susunod.TextScaled = true
+susunod.Text = "Susunod"
+susunod.Parent = baba
+local sc = Instance.new("UICorner")
+sc.Parent = susunod
+
+-- Gitna: pamagat ng kabanata at resulta
+local gitna = panel("Gitna", Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.38), UDim2.fromScale(0.56, 0.3), Vector2.new(620, 220))
+local gitnaMalaki = teksto(gitna, UDim2.fromScale(0.05, 0.1), UDim2.fromScale(0.9, 0.4), 46, PUTI, true)
+local gitnaMaliit = teksto(gitna, UDim2.fromScale(0.05, 0.54), UDim2.fromScale(0.9, 0.38), 22, PUTI, false)
+
+local usapanId = 0
+local gitnaId = 0
+local tanda: Highlight? = nil
+
+local function ipakitaUsapan(sino: string, linya: string, kuwento: boolean)
+	usapanId += 1
+	local ito = usapanId
+	baba.Visible = true
+	susunod.Visible = kuwento
+	susunod.Text = "Susunod"
+	babaSino.Text = sino
+	babaLinya.Text = linya
+	task.spawn(function()
+		for i = 1, utf8.len(linya) or #linya do
+			if usapanId ~= ito then
+				return
+			end
+			babaLinya.MaxVisibleGraphemes = i
+			task.wait(0.018)
+		end
+		babaLinya.MaxVisibleGraphemes = -1
+		if not kuwento then
+			task.wait(7)
+			if usapanId == ito then
+				baba.Visible = false
+			end
+		end
+	end)
+end
+
+local function ipakitaGitna(malaki: string, maliit: string, color: Color3, segundo: number)
+	gitnaId += 1
+	local ito = gitnaId
+	gitnaMalaki.Text = malaki
+	gitnaMalaki.TextColor3 = color
+	gitnaMaliit.Text = maliit
+	gitna.Visible = true
+	gitna.Position = UDim2.fromScale(0.5, 0.33)
+	TweenService:Create(gitna, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Position = UDim2.fromScale(0.5, 0.38) }):Play()
+	task.delay(segundo, function()
+		if gitnaId == ito then
+			gitna.Visible = false
+		end
+	end)
+end
+
+local function alisinTanda()
+	if tanda then
+		tanda:Destroy()
+		tanda = nil
+	end
+end
+
+susunod.Activated:Connect(function()
+	susunod.Text = "Hintay..."
+	laktaw:FireServer()
+end)
+
+local tanggap: { [string]: (any) -> () } = {}
+
+function tanggap.kabanata(d)
+	taas.Visible = false
+	baba.Visible = false
+	alisinTanda()
+	ipakitaGitna(d.pamagat, "", MINT, 2.4)
+end
+
+function tanggap.kuwento(d)
+	ipakitaUsapan(d.sino, d.linya, true)
+end
+
+function tanggap.tapos_kuwento()
+	usapanId += 1
+	baba.Visible = false
+end
+
+function tanggap.usap(d)
+	ipakitaUsapan(d.sino, d.linya, false)
+end
+
+function tanggap.oras(d)
+	taas.Visible = true
+	taasPamagat.Text = d.pamagat
+	taasLayunin.Text = d.layunin
+	taasOras.Text = tostring(d.natitira)
+	taasOras.TextColor3 = if d.natitira <= 10 then PULA else PUTI
+end
+
+function tanggap.napili(d)
+	alisinTanda()
+	local folder = workspace:FindFirstChild("Tauhan")
+	local m = folder and folder:FindFirstChild(tostring(d.bilang))
+	if m then
+		local h = Instance.new("Highlight")
+		h.FillTransparency = 1
+		h.OutlineColor = Color3.fromRGB(255, 215, 80)
+		h.Adornee = m
+		h.Parent = gui
+		tanda = h
+	end
+	ipakitaGitna(`Itinuro mo si #{d.bilang}!`, "Hintayin ang ibang detective o ang pagtatapos ng oras.", Color3.fromRGB(255, 215, 80), 3)
+end
+
+function tanggap.resulta(d)
+	taas.Visible = false
+	usapanId += 1
+	baba.Visible = false
+	alisinTanda()
+	if d.tama then
+		ipakitaGitna(`TAMA! +{d.puntos}`, d.paliwanag, BERDE, 7)
+	elseif d.pumili then
+		ipakitaGitna(`MALI! Si #{d.sagot} dapat.`, d.paliwanag, PULA, 7)
+	else
+		ipakitaGitna(`UBOS NA ANG ORAS! Si #{d.sagot} dapat.`, d.paliwanag, PULA, 7)
+	end
+end
+
+function tanggap.wakas(d)
+	local ranggo = if d.tama == d.kabuuan
+		then "MASTER DETECTIVE"
+		elseif d.tama >= 3 then "Magaling na Detective"
+		else "Baguhang Detective"
+	ipakitaGitna(ranggo, `Tama: {d.tama} sa {d.kabuuan}. Magsisimula ulit ang laro, at mas mabilis na!`, if d.panalo then BERDE else PULA, 11)
+end
+
+balita.OnClientEvent:Connect(function(uri: string, d: any)
+	local f = tanggap[uri]
+	if f then
+		f(d)
+	end
+end)
+]]></ProtectedString></Properties></Item>
+</Item>
+</Item>
+</roblox>
