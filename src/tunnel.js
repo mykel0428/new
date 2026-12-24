@@ -18,8 +18,8 @@ function start(exe, port) {
     if (m && proc === p) state = { status: 'on', url: m[0], error: '' };
   };
   p.stdout.on('data', read); p.stderr.on('data', read);
-  p.on('error', e => { if (proc === p) { proc = null; state = { status: 'off', url: '', error: e.code === 'ENOENT' ? 'Hindi makita ang cloudflared. I-run ang INSTALL.bat o ilagay ang path sa Printer Settings.' : e.message }; } });
-  p.on('exit', () => { if (proc === p) { proc = null; state = { status: 'off', url: '', error: 'Naputol ang tunnel. ' + (tail.match(/ERR .*/g) || ['']).pop().slice(0, 200) }; } });
+  p.on('error', e => { if (proc === p) { proc = null; state = { status: 'off', url: '', error: e.code === 'ENOENT' ? 'cloudflared was not found. Run INSTALL.bat, or enter its path in Settings.' : e.message }; } });
+  p.on('exit', () => { if (proc === p) { proc = null; state = { status: 'off', url: '', error: 'The tunnel closed. ' + (tail.match(/ERR .*/g) || ['']).pop().slice(0, 200) }; } });
 }
 function stop() { const p = proc; proc = null; state = { status: 'off', url: '', error: '' }; if (p) p.kill(); }
 process.on('exit', () => proc && proc.kill());

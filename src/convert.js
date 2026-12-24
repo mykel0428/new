@@ -2,13 +2,13 @@
 const fs = require('fs'), path = require('path'), os = require('os');
 const { execFile } = require('child_process');
 const { PDFDocument, StandardFonts, rgb } = require('pdf-lib');
-const { SIZES } = require('../public/shared/core.js');
+const MM = 72 / 25.4;
 
 const WIN = process.platform === 'win32';
-const run = (cmd, args, timeout = 120000) => new Promise((ok, no) =>
-  execFile(cmd, args, { timeout, windowsHide: true, maxBuffer: 1 << 24 }, (e, out, err) =>
-    e ? no(new Error(e.killed ? 'Masyadong matagal, itinigil na' : (String(err).trim() || e.message).slice(0, 400))) : ok(String(out))));
-const powershell = (args, t) => run('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', ...args], t);
+const run = (cmd, args, timeout = 120000, env = {}) => new Promise((ok, no) =>
+  execFile(cmd, args, { timeout, windowsHide: true, maxBuffer: 1 << 24, env: { ...process.env, ...env } }, (e, out, err) =>
+    e ? no(new Error(e.killed ? 'It took too long and was stopped' : (String(err).trim() || e.message).slice(0, 400))) : ok(String(out))));
+const powershell = (args, t, env) => run('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', ...args], t, env);
 
 // Real file type from its first bytes, never from its name.
 function sniff(file) {
@@ -46,52 +46,30 @@ async function convertWord(src, out, ext, engine) {
     }
     if (engine !== 'word') {
       const so = findOffice();
-      if (!so) errors.push('Walang LibreOffice');
+      if (!so) errors.push('LibreOffice is not installed');
       else try {
         await run(so, ['-env:UserInstallation=' + require('url').pathToFileURL(path.join(tmp, 'profile')).href, '--headless', '--convert-to', 'pdf', '--outdir', tmp, input]);
         if (fs.existsSync(path.join(tmp, 'in.pdf'))) { fs.copyFileSync(path.join(tmp, 'in.pdf'), out); return 'LibreOffice'; }
-        errors.push('LibreOffice: walang nagawang PDF');
+        errors.push('LibreOffice: no PDF was made');
       } catch (e) { errors.push('LibreOffice: ' + e.message); }
     }
-    throw new Error(errors.join(' | ') || 'Walang Microsoft Word sa PC');
+    throw new Error(errors.join(' | ') || 'Microsoft Word is not installed on this PC');
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
 
 async function loadPdf(file) {
-  try { const d = await PDFDocument.load(fs.readFileSync(file)); if (!d.getPageCount()) throw new Error('walang page'); return d; }
-  catch (e) { throw new Error(/encrypt/i.test(e.message) ? 'May password o naka-lock ang PDF. Alisin muna ang lock.' : 'Sira o hindi mabasa ang PDF'); }
+  try { const d = await PDFDocument.load(fs.readFileSync(file)); if (!d.getPageCount()) throw new Error('no pages'); return d; }
+  catch (e) { throw new Error(/encrypt/i.test(e.message) ? 'This PDF is locked with a password. Remove the lock first.' : 'This PDF is damaged or cannot be read'); }
 }
 
-const MM = 72 / 25.4;
-const dims = o => (o.size === 'Custom' ? [o.customW, o.customH] : SIZES[o.size] || SIZES.A4).map(x => x * MM);
-
-// One image per page, whole image visible, page turned to match the image.
-async function imagesToPdf(files, o) {
-  const pdf = await PDFDocument.create(), photo = ['4R', '5R', 'Custom'].includes(o.size);
-  for (const f of files) {
-    const img = await (sniff(f) === 'png' ? pdf.embedPng(fs.readFileSync(f)) : pdf.embedJpg(fs.readFileSync(f)));
-    let [w, h] = dims(o);
-    if (img.width > img.height !== w > h) [w, h] = [h, w];
-    const m = photo ? 0 : 14, k = Math.min((w - 2 * m) / img.width, (h - 2 * m) / img.height);
-    pdf.addPage([w, h]).drawImage(img, { x: (w - img.width * k) / 2, y: (h - img.height * k) / 2, width: img.width * k, height: img.height * k });
-  }
-  return pdf;
-}
-
-async function buildPrintPdf(prepared, o, pages, out) {
-  const src = prepared.kind === 'images' ? await imagesToPdf(prepared.files, o) : await loadPdf(prepared.pdf);
-  const pdf = await PDFDocument.create();
-  for (const p of await pdf.copyPages(src, pages.map(n => n - 1))) pdf.addPage(p);
+// A frame on the margin line and a centre cross show at a glance whether the paper is lined up.
+async function testPage(out, shop, printer, margin) {
+  const pdf = await PDFDocument.create(), f = await pdf.embedFont(StandardFonts.HelveticaBold), W = 210 * MM, H = 297 * MM, p = pdf.addPage([W, H]), m = margin * MM;
+  const mid = (t, y, size) => { t = t.replace(/[^\x20-\x7e]/g, '?').slice(0, 70); p.drawText(t, { x: (W - f.widthOfTextAtSize(t, size)) / 2, y, size, font: f }); };
+  p.drawRectangle({ x: m + 0.5, y: m + 0.5, width: W - 2 * m - 1, height: H - 2 * m - 1, borderWidth: 1, borderColor: rgb(0, 0, 0) });
+  p.drawLine({ start: { x: W / 2 - 25, y: H / 2 }, end: { x: W / 2 + 25, y: H / 2 } }); p.drawLine({ start: { x: W / 2, y: H / 2 - 25 }, end: { x: W / 2, y: H / 2 + 25 } });
+  mid('Test print OK', 740, 34); mid(shop, 705, 16); mid(printer, 682, 12); mid(`The frame should be ${margin} mm from every edge of the paper.`, 330, 12);
+  [[0, 0.65, 0.85], [0.85, 0.1, 0.5], [0.98, 0.85, 0.1], [0.1, 0.1, 0.1]].forEach((c, i) => p.drawRectangle({ x: W / 2 - 215 + i * 110, y: 540, width: 100, height: 100, color: rgb(...c) }));
   fs.writeFileSync(out, await pdf.save());
 }
-
-async function testPage(out, shop, printer) {
-  const pdf = await PDFDocument.create(), f = await pdf.embedFont(StandardFonts.HelveticaBold), p = pdf.addPage(dims({ size: 'A4' }));
-  const ascii = s => s.replace(/[^\x20-\x7e]/g, '?');
-  p.drawText('Test print OK', { x: 60, y: 740, size: 34, font: f });
-  p.drawText(ascii(shop), { x: 60, y: 705, size: 16, font: f });
-  p.drawText(ascii(printer), { x: 60, y: 680, size: 12, font: f });
-  [[0, 0.65, 0.85], [0.85, 0.1, 0.5], [0.98, 0.85, 0.1], [0.1, 0.1, 0.1]].forEach((c, i) => p.drawRectangle({ x: 60 + i * 110, y: 540, width: 100, height: 100, color: rgb(...c) }));
-  fs.writeFileSync(out, await pdf.save());
-}
-module.exports = { WIN, run, powershell, sniff, findOffice, wordToPdf, loadPdf, imagesToPdf, buildPrintPdf, testPage };
+module.exports = { WIN, run, powershell, sniff, findOffice, wordToPdf, loadPdf, testPage };

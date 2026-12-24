@@ -1,10 +1,10 @@
 @echo off
 cd /d "%~dp0"
-title Scan 2 Print - huwag isara
+title Scan 2 Print - keep open
 where node >nul 2>nul
 if errorlevel 1 set "PATH=%PATH%;%ProgramFiles%\nodejs"
 if not exist node_modules (
-  echo Patakbuhin muna ang INSTALL.bat
+  echo Run INSTALL.bat first
   pause
   exit /b 1
 )

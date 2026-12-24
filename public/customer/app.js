@@ -6,9 +6,9 @@ let cfg = {}, files = [], kind = '', prep = null, busy = false, wanted = '', img
 
 async function api(path, opt) {
   let r;
-  try { r = await fetch('api/' + path, opt); } catch { throw new Error('Walang koneksyon sa print server. Tingnan ang WiFi o data.'); }
-  const d = await r.json().catch(() => ({ error: r.status === 404 ? 'Luma na ang QR. I-scan ulit.' : r.status === 413 ? 'Masyadong malaki ang file' : 'May problema sa server' }));
-  if (!r.ok) throw new Error(d.error);
+  try { r = await fetch('api/' + path, opt); } catch { throw new Error('No connection to the print server. Check your WiFi or data.'); }
+  const d = await r.json().catch(() => ({ error: r.status === 404 ? 'This QR code is no longer valid. Scan the new one.' : r.status === 413 ? 'The file is too big' : 'Something went wrong on the server' }));
+  if (!r.ok) throw Object.assign(new Error(d.error), { code: d.code, status: r.status });
   return d;
 }
 const err = m => { $('err').textContent = m || ''; $('err').hidden = !m; };
@@ -16,21 +16,21 @@ function show(id) {
   clearInterval(timer);
   document.querySelectorAll('main>section').forEach(s => { s.hidden = s.id !== id; });
   scrollTo(0, 0);
-  if (id === 'home') { files = []; prep = null; $('password').value = ''; load(); }
+  if (id === 'home') { files = []; prep = null; $('password').value = ''; clearTimeout(shotTimer); load(); }
   if (id === 'receive') { inbox(); timer = setInterval(inbox, 5000); }
 }
 document.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => show(b.dataset.go); });
 
 const MENU = [
-  ['photo', 'Take Photo', 'Gamitin ang camera', '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'],
-  ['scan', 'Scan Document', 'Camera, crop at linaw', '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9h8M8 12h8M8 15h5"/>'],
-  ['gallery', 'Gallery', 'Pumili ng larawan', '<path d="M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="8.5" r="1.5"/>'],
-  ['upload', 'Upload File', 'PDF, Word o larawan', '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>'],
-  ['send', 'Send Files to PC', 'Ipadala para ma-edit', '<path d="M12 20V5M6 11l6-6 6 6"/>'],
-  ['receive', 'Receive Files from PC', 'I-download ang na-edit', '<path d="M12 4v15M6 13l6 6 6-6"/>']
+  ['photo', 'Take Photo', 'Use your phone camera', '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'],
+  ['scan', 'Scan Document', 'Camera, crop & enhance', '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9h8M8 12h8M8 15h5"/>'],
+  ['gallery', 'Gallery', 'Choose a picture', '<path d="M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="8.5" r="1.5"/>'],
+  ['upload', 'Upload File', 'PDF, Word or image', '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>'],
+  ['send', 'Send Files to PC', 'Send files for editing', '<path d="M12 20V5M6 11l6-6 6 6"/>'],
+  ['receive', 'Receive Files from PC', 'Download edited files', '<path d="M12 4v15M6 13l6 6 6-6"/>']
 ];
 function menu() {
-  $('menu').innerHTML = MENU.map(([k, t, d, p]) => `<button data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg><span><b>${t}</b><small>${k === 'upload' && cfg.enableWord === false ? 'PDF o larawan' : d}</small></span>${k === 'receive' && cfg.newFiles ? `<em>${+cfg.newFiles}</em>` : ''}</button>`).join('');
+  $('menu').innerHTML = MENU.map(([k, t, d, p]) => `<button data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg><span><b>${t}</b><small>${k === 'upload' && cfg.enableWord === false ? 'PDF or image' : d}</small></span>${k === 'receive' && cfg.newFiles ? `<em>${+cfg.newFiles}</em>` : ''}</button>`).join('');
   $('menu').querySelectorAll('button').forEach(b => { b.onclick = () => ['send', 'receive'].includes(b.dataset.k) ? show(b.dataset.k) : choose(b.dataset.k); });
 }
 function choose(k) {
@@ -48,10 +48,10 @@ $('pick').onchange = async () => {
     if (wanted === 'scan') return openScan(l[0]);
     const big = l.find(f => f.size > 26214400);
     if (wanted === 'upload' && !/^image\//.test(l[0].type)) {
-      if (big) throw new Error('25 MB lang ang pinakamalaking file');
+      if (big) throw new Error('Files can be up to 25 MB');
       files = [l[0]]; kind = 'file';
     } else {
-      if (l.length > 20) throw new Error('20 larawan lang bawat print');
+      if (l.length > 20) throw new Error('Print up to 20 pictures at a time');
       const out = []; for (const f of l) out.push(await jpeg(f));
       files = out; kind = wanted;
     }
@@ -63,7 +63,7 @@ function decode(file) {
   return new Promise((ok, no) => {
     const i = new Image(), u = URL.createObjectURL(file);
     i.onload = () => { URL.revokeObjectURL(u); ok(i); };
-    i.onerror = () => { URL.revokeObjectURL(u); no(new Error('Hindi mabuksan ang larawan. JPG o PNG ang gamitin.')); };
+    i.onerror = () => { URL.revokeObjectURL(u); no(new Error('This picture cannot be opened. Use a JPG or PNG.')); };
     i.src = u;
   });
 }
@@ -73,7 +73,7 @@ function shrink(i, max) {
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height);
   return c;
 }
-const toFile = (c, name) => new Promise((ok, no) => c.toBlob(b => b ? ok(new File([b], name, { type: 'image/jpeg' })) : no(new Error('Kulang ang memory ng phone')), 'image/jpeg', 0.92));
+const toFile = (c, name) => new Promise((ok, no) => c.toBlob(b => b ? ok(new File([b], name, { type: 'image/jpeg' })) : no(new Error('The phone does not have enough memory')), 'image/jpeg', 0.92));
 // Redrawing applies the camera's rotation and turns HEIC or WebP into JPG when the phone can open it.
 const jpeg = async f => toFile(shrink(await decode(f), 3600), f.name.replace(/\.[^.]*$/, '') + '.jpg');
 
@@ -102,7 +102,7 @@ function solve(A, b) { // Gaussian elimination
   for (let i = 0; i < n; i++) {
     let p = i; for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;
     [A[i], A[p]] = [A[p], A[i]]; [b[i], b[p]] = [b[p], b[i]];
-    if (Math.abs(A[i][i]) < 1e-9) throw new Error('Ayusin ang apat na kanto');
+    if (Math.abs(A[i][i]) < 1e-9) throw new Error('Move the four corners apart');
     for (let r = i + 1; r < n; r++) { const f = A[r][i] / A[i][i]; for (let c = i; c < n; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; }
   }
   const x = []; for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let c = i + 1; c < n; c++) s -= A[i][c] * x[c]; x[i] = s / A[i][i]; }
@@ -111,7 +111,7 @@ function solve(A, b) { // Gaussian elimination
 function flatten(src, q, look) {
   const len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const W = Math.round(Math.max(len(q[0], q[1]), len(q[3], q[2]))), H = Math.round(Math.max(len(q[0], q[3]), len(q[1], q[2])));
-  if (W < 40 || H < 40) throw new Error('Masyadong maliit ang napiling bahagi');
+  if (W < 40 || H < 40) throw new Error('The selected area is too small');
   const to = [[0, 0], [W, 0], [W, H], [0, H]], A = [], b = [];
   to.forEach(([x, y], i) => { const [u, v] = q[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(u, v); });
   const h = solve(A, b), sw = src.width, sh = src.height, S = src.getContext('2d').getImageData(0, 0, sw, sh).data;
@@ -148,7 +148,7 @@ $('change').onclick = () => show('home');
 /* Settings and price */
 const fill = (id, list) => { const old = $(id).value; $(id).innerHTML = list.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(''); if (list.some(l => l[0] === old)) $(id).value = old; };
 fill('paperType', Object.entries(C.PAPER_TYPES)); fill('quality', Object.entries(C.QUALITIES));
-fill('size', Object.entries(C.SIZES).map(([k, d]) => [k, d && k[1] === 'R' ? `${k} (${k === '4R' ? '4x6' : '5x7'} in)` : k]));
+fill('size', Object.entries(C.SIZE_LABELS));
 
 function configure() {
   if (!files.length) { show('home'); return; }
@@ -161,7 +161,7 @@ function configure() {
   $('addPage').hidden = kind !== 'scan' || files.length >= 20;
   $('pages').value = ''; $('pageMode').value = 'all'; refresh();
 }
-const opts = () => ({ paperType: $('paperType').value, quality: $('quality').value, size: $('size').value, printer: $('printer').value, color: $('color').value, copies: Number($('copies').value), customW: $('customW').value, customH: $('customH').value, note: $('note').value });
+const opts = () => ({ paperType: $('paperType').value, quality: $('quality').value, size: $('size').value, printer: cfg.printer, fit: $('fit').value, color: $('color').value, copies: Number($('copies').value), customW: $('customW').value, customH: $('customH').value, note: $('note').value });
 function count() { return prep ? C.parsePages($('pageMode').value === 'some' ? $('pages').value || '0' : '', prep.pages).length : 0; }
 function refresh() {
   const o = opts(), biz = cfg.mode === 'business', each = C.pagePrice(cfg, o);
@@ -170,9 +170,11 @@ function refresh() {
   $('money').hidden = !biz; $('passBox').hidden = !(prep && cfg.requirePassword);
   let n = 0; try { n = count(); } catch {}
   $('each').textContent = C.peso(each); $('total').textContent = prep ? C.peso(each * n * o.copies) : '—';
-  if (prep) { $('picked').textContent = `${n} sa ${prep.pages} page ang napili.`; $('preview').href = `api/prepared/${prep.id}.pdf`; }
-  $('sum').textContent = prep ? `${n} page × ${o.copies} ${o.copies === 1 ? 'copy' : 'copies'}` : biz ? 'Pindutin ang Continue para mabilang ang pages at presyo.' : 'Pindutin ang Continue para mabilang ang pages.';
-  $('go').textContent = busy ? (prep ? 'Ipinapadala…' : 'Inihahanda…') : prep ? 'Print Now' : 'Continue to Print'; $('go').disabled = busy || !files.length;
+  if (prep) { $('picked').textContent = `${n} of ${prep.pages} selected`; shot(o, n); }
+  $('sheet').hidden = !prep;
+  $('fitHint').textContent = o.fit === 'original' ? 'Keeps the layout and margins of the file, centered on the paper.' : ['photo', 'gallery'].includes(kind) || (kind === 'file' && /^image/.test(files[0]?.type)) ? 'Centered with no blank edges. The outer part of the photo may be cut to match the paper.' : 'Centered, with the same margin on every side.';
+  $('sum').textContent = prep ? `${n} ${n === 1 ? 'page' : 'pages'} × ${o.copies} ${o.copies === 1 ? 'copy' : 'copies'}` : biz ? 'Continue to see the preview, page count and price.' : 'Continue to see the preview and page count.';
+  $('go').textContent = busy ? (prep ? 'Sending…' : 'Preparing…') : prep ? 'Print Now' : 'Continue to Print'; $('go').disabled = busy || !files.length;
 }
 $('setup').addEventListener('input', () => { err(''); refresh(); });
 $('go').onclick = async () => {
@@ -180,27 +182,39 @@ $('go').onclick = async () => {
   busy = true; err(''); refresh();
   try {
     if (!prep) {
-      const f = new FormData(); files.forEach(x => f.append('files', x, x.name));
+      const f = new FormData(); if (kind === 'scan') f.append('scan', '1'); files.forEach(x => f.append('files', x, x.name));
       prep = await api('prepare', { method: 'POST', body: f });
     } else {
       const o = opts(), n = count();
       const r = await api('print', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...o, id: prep.id, pages: $('pageMode').value === 'some' ? $('pages').value : '', password: $('password').value, ...(cfg.mode === 'business' ? { expect: C.pagePrice(cfg, o) * n * o.copies } : {}) }) });
       busy = false; show('done'); watch(r.id); return;
     }
-  } catch (e) { err(e.message); if (/presyo/.test(e.message)) load(); if (/expire/.test(e.message)) prep = null; }
+  } catch (e) { err(e.message); if (e.code === 'price') load(); if (e.status === 404) prep = null; }
   busy = false; refresh();
 };
 
+// Preview of the finished sheet, redrawn shortly after the last change
+let shotTimer = 0, shotKey = '';
+function shot(o, n) {
+  const pages = $('pageMode').value === 'some' ? $('pages').value : '', q = new URLSearchParams({ ...o, copies: 1, pages }), key = prep.id + q;
+  $('preview').href = `api/prepared/${prep.id}.pdf?${q}`;
+  if (key === shotKey || !n) return;
+  shotKey = key; $('shot').className = 'wait'; clearTimeout(shotTimer);
+  $('shotNo').textContent = pages ? C.parsePages(pages, prep.pages)[0] : 1;
+  const src = `api/prepared/${prep.id}.png?${q}`; shotTimer = setTimeout(() => { $('shot').src = src; }, 350);
+}
+$('shot').onload = $('shot').onerror = () => { $('shot').className = ''; };
+
 const TEXT = {
-  approval: ['⏳', 'Hinihintay ang approval', 'Sabihan ang operator na nagpadala ka.'], queued: ['⏳', 'Nakapila na', 'Sandali lang.'], printing: ['⏳', 'Ipinapadala sa printer', 'Sandali lang.'],
-  sent: ['✓', 'Sent to printer', 'Kunin ang print mo sa printer.'], failed: ['!', 'Hindi na-print', 'Sabihan ang operator. Makikita niya ang dahilan sa dashboard.'], rejected: ['!', 'Hindi tinanggap', 'Kausapin ang operator.']
+  approval: ['⏳', 'Waiting for approval', 'Please tell the operator that you sent a file.'], queued: ['⏳', 'In the queue', 'One moment.'], printing: ['⏳', 'Sending to the printer', 'One moment.'],
+  sent: ['✓', 'Sent to printer', 'Pick up your print at the printer.'], failed: ['!', 'Not printed', 'Please tell the operator. The reason is shown on the dashboard.'], rejected: ['!', 'Not accepted', 'Please talk to the operator.']
 };
 function watch(id) {
   const tick = async () => {
     try {
       const j = await api('job/' + id), t = TEXT[j.status];
       $('mark').textContent = t[0]; $('dTitle').textContent = t[1]; $('dText').textContent = t[2]; $('dJob').textContent = 'Job ' + j.id;
-      $('dAmt').textContent = (j.mode === 'business' ? C.peso(j.amount) + ' · ' : '') + j.printer;
+      $('dAmt').textContent = (j.mode === 'business' ? C.peso(j.amount) + ' · ' : '') + 'Printer #' + j.printerNo;
       if (['sent', 'failed', 'rejected'].includes(j.status)) clearInterval(timer);
     } catch (e) { $('dText').textContent = e.message; }
   };
@@ -211,26 +225,26 @@ function watch(id) {
 /* File transfer */
 $('pickSend').onclick = () => choose('send');
 async function sendFiles(l) {
-  $('pickSend').disabled = true; $('sendMsg').textContent = 'Ipinapadala…';
+  $('pickSend').disabled = true; $('sendMsg').textContent = 'Sending…';
   try {
-    if (l.some(f => f.size > 26214400)) throw new Error('25 MB lang ang pinakamalaking file');
+    if (l.some(f => f.size > 26214400)) throw new Error('Files can be up to 25 MB');
     const f = new FormData(); l.forEach(x => f.append('files', x, x.name));
     const r = await api('transfer', { method: 'POST', body: f });
-    $('sendMsg').textContent = `Naipadala ang ${r.ok} file. Ibigay ang session code sa operator.`;
+    $('sendMsg').textContent = `${r.ok} ${r.ok === 1 ? 'file' : 'files'} sent. Give your session code to the operator.`;
   } catch (e) { $('sendMsg').textContent = e.message; }
   $('pickSend').disabled = false;
 }
 async function inbox() {
   try {
     const l = await api('transfers');
-    $('inbox').innerHTML = l.length ? l.map(t => `<div class="got"><div>${esc(t.name)}<small>${C.size(t.size)}${t.got ? ' · na-download na' : ''}</small></div><a class="small" href="api/transfer/${esc(t.id)}">Download</a></div>`).join('') : '<p>Wala pang file para sa iyo.</p>';
+    $('inbox').innerHTML = l.length ? l.map(t => `<div class="got"><div>${esc(t.name)}<small>${C.size(t.size)}${t.got ? ' · downloaded' : ''}</small></div><a class="small" href="api/transfer/${esc(t.id)}">Download</a></div>`).join('') : '<p>No files for you yet.</p>';
   } catch (e) { $('inbox').textContent = e.message; }
 }
 async function load() {
   try {
     cfg = await api('config'); document.documentElement.dataset.theme = cfg.theme; $('shop').textContent = document.title = cfg.shopName;
     document.querySelectorAll('.sid').forEach(e => { e.textContent = cfg.session; });
-    fill('printer', cfg.printers.length ? cfg.printers.map(p => [p, p]) : [['', 'Wala pang printer']]);
+    $('where').textContent = `Printer #${cfg.printerNo} · ${cfg.printerName}`; $('where').hidden = false; $('notReady').hidden = cfg.ready;
     menu(); refresh();
   } catch (e) { $('menu').textContent = e.message; }
 }
