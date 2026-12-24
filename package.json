@@ -1,0 +1,22 @@
+{
+  "name": "scan2print",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-service QR printing and file transfer for a Windows PC",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "fflate": "^0.8.4",
+    "multer": "^2.5.0",
+    "pdf-lib": "^1.17.1",
+    "pdf-to-printer": "^5.8.1",
+    "qrcode": "^1.5.4"
+  }
+}

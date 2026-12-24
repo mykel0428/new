@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fil"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scan 2 Print</title><link rel="icon" href="../../assets/icon.svg"><link rel="stylesheet" href="../../assets/style.css"></head>
+<body>
+<header><img src="../../assets/icon.svg" alt="" width="44" height="44"><div><b id="shop">Scan 2 Print</b><small>Print &amp; file transfer</small></div></header>
+<h1>Scan. Print. Transfer.</h1><p class="lead">Walang app na kailangang i-install.</p>
+<main>
+<section id="home">
+  <h2><i>1</i>Pumili ng ipi-print</h2>
+  <div id="menu"></div>
+  <p class="hint">25 MB ang pinakamalaking file. Ipapadala lang ito sa printer kapag tumuloy ka.</p>
+</section>
+
+<section id="scan" hidden>
+  <h2><i>1</i>Scan document</h2>
+  <p class="hint">I-drag ang apat na bilog sa mga kanto ng papel.</p>
+  <div id="stage"><canvas id="cv"></canvas><svg id="ov"><polygon></polygon></svg></div>
+  <label class="row">Itsura<select id="look"><option value="doc">Malinaw na dokumento</option><option value="gray">Black &amp; white</option><option value="none">Original</option></select></label>
+  <button class="main" id="scanOk">Gamitin ang scan</button><button class="link" data-go="home">Bumalik</button>
+</section>
+
+<section id="setup" hidden>
+  <h2><i>2</i>Preview at settings</h2>
+  <div class="file"><img id="thumb" alt="" hidden><div><b id="fname"></b><small id="fsize"></small></div><button class="small" id="change">Palitan</button></div>
+  <button class="small" id="addPage" hidden>+ Magdagdag ng page</button>
+  <p class="hint" id="wordHint" hidden>Gagawing PDF ng server ang Word file.</p>
+  <div class="two"><label>Paper type<select id="paperType"></select></label><label>Quality<select id="quality"></select></label></div>
+  <label class="row">Paper size<select id="size"></select></label>
+  <div class="two" id="custom" hidden><label>Lapad (mm)<input id="customW" type="number" inputmode="numeric" value="100"></label><label>Haba (mm)<input id="customH" type="number" inputmode="numeric" value="150"></label></div>
+  <label id="noteBox" hidden>Anong klaseng papel?<input id="note" maxlength="120" placeholder="Hal. vellum, sariling papel"></label>
+  <label class="row">Printer<select id="printer"></select></label>
+  <div id="pagesBox" hidden>
+    <label class="row">Pages<select id="pageMode"><option value="all">Lahat</option><option value="some">Piling pages</option></select></label>
+    <input id="pages" hidden placeholder="1-3, 5, 8-10" aria-label="Piling pages">
+    <p class="hint"><span id="picked"></span> <a id="preview" target="_blank" rel="noopener">Buksan ang PDF preview</a></p>
+  </div>
+  <label class="row">Color<select id="color"><option value="bw">Black &amp; White</option><option value="color">Colored</option></select></label>
+  <label class="row">Copies<input id="copies" type="number" inputmode="numeric" min="1" max="99" value="1"></label>
+  <div id="money"><p class="row">Price per page<span id="each"></span></p><p class="row total">Total<b id="total"></b></p></div>
+  <p class="hint" id="sum"></p>
+  <label id="passBox" hidden>Print password<input id="password" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Itanong sa operator"></label>
+  <p class="err" id="err" role="alert" hidden></p>
+  <button class="main" id="go">Continue to Print</button><button class="link" data-go="home">Bumalik</button>
+</section>
+
+<section id="done" hidden class="center"><div id="mark"></div><h2 id="dTitle"></h2><p id="dText"></p><p class="pill" id="dJob"></p><p id="dAmt"></p><button class="main" data-go="home">Mag-print ulit</button></section>
+
+<section id="send" hidden><h2><i>↑</i>Send files to PC</h2><p class="hint">Ipadala ang file para ma-edit sa PC. Mabubura ito pagkalipas ng 24 oras.</p>
+  <button class="main" id="pickSend">Pumili ng files</button><p id="sendMsg" role="status"></p><p>Session code mo: <b class="pill sid"></b></p><button class="link" data-go="home">Bumalik</button></section>
+
+<section id="receive" hidden><h2><i>↓</i>Receive files from PC</h2><p class="hint">Dito lalabas ang mga file na ibinalik ng operator sa phone na ito.</p><div id="inbox"></div><p>Session code mo: <b class="pill sid"></b></p><button class="link" data-go="home">Bumalik</button></section>
+</main>
+<input type="file" id="pick" hidden>
+<script src="../../shared/core.js"></script><script src="../../assets/app.js"></script>
+</body></html>

@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="fil"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scan 2 Print Admin</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"></head>
+<body>
+<aside><div class="brand"><img src="icon.svg" alt="" width="42" height="42"><div><b id="shop">Scan 2 Print</b><small>Print &amp; File Hub</small></div></div><nav id="nav"></nav></aside>
+<main><div class="top"><div><h1 id="title"></h1><p id="sub"></p></div><span id="ready"></span></div><div id="view"></div></main>
+<div id="toast" role="status" hidden></div>
+<dialog id="ask"><p id="askText"></p><div class="btns"><button id="askNo">Huwag</button><button class="red" id="askYes">Ituloy</button></div></dialog>
+<dialog id="first"><form method="dialog"><h2>Unang setup</h2><p>Para saan mo gagamitin ito? Pwede mong palitan kahit kailan.</p>
+<div class="modes" id="firstMode"></div><label>Pangalan ng shop o bahay<input id="fShop" maxlength="60" value="Scan 2 Print"></label><label>Print password (3–6 numero)<input id="fPass" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Iwanang blangko kung ayaw ng password"></label><p class="err" id="fErr"></p><button class="blue" id="fGo" type="button">Simulan</button></form></dialog>
+<input type="file" id="pick" hidden>
+<script src="shared/core.js"></script><script src="app.js"></script></body></html>
