@@ -47,21 +47,51 @@ Not yet done: a security-advisory review of each dependency. That happens when v
 
 ## 4. Laptop
 
-Known: ASUS TUF, Windows 11, Intel Core i5, 16 GB RAM, 512 GB SSD. **Unknown: exact model, i5 generation, GPU and VRAM, free disk space, internet speed.**
+Reported by the owner on 30 December 2026:
 
-VRAM decides the most. This is planning guidance, to be replaced by a benchmark on the laptop:
-
-| GPU memory | Main model | What to expect |
+| Part | Found | Effect on Finn |
 |---|---|---|
-| None usable | ~2B | Short chat works, slowly. Voice will feel delayed |
-| 4 GB | ~2–4B | Good chat, simple tools. Speech recognition runs on the CPU |
-| 6 GB | ~4B, e.g. Qwen3.5 4B | Best fit for the first release; about 2 GB left for context |
-| 8 GB | ~8B | Better reasoning and code; longer context still costs memory |
+| Model | ASUS TUF Gaming F15 FX506LH, Windows 11 | Suitable as the master device for one person |
+| CPU | Core i5-10300H, 4 cores / 8 threads | Speech work runs here; only one heavy job at a time |
+| RAM | 16 GB | Enough for the first release without Docker |
+| GPU | GTX 1650, 4 GB; about 3.2 GB free with normal apps open | **Main limit.** Decides the model size |
+| Disk | 453 GB, **39 GB free** | **Second limit.** The earlier 30–100 GB model budget does not fit |
+| Temperature | GPU at 77 °C while nearly idle (4% use, 6 W) | Hot before any AI work. Cooling needs a check first |
 
-- **First test: Qwen3.5 4B against Gemma 4 E2B**, on the owner's own Taglish questions and tool tasks. Third-party guides put Qwen3.5 4B at about 3.4 GB with tool use and images. Gemma 3 4B, suggested earlier, is an older generation. Sizes must be confirmed on the Ollama page before download.
-- **One large model in memory at a time.** Chat and local image generation will take turns.
-- **Weak points of small models:** long multi-step tasks, large codebases, exact facts. Optional cloud AI covers these when the owner turns it on.
-- **Local video generation is not realistic** on this class of laptop. Editing, subtitles and transcription are.
+### Models for this laptop
+
+Sizes are from the Ollama library listing. Confirm them at download, then measure.
+
+| Role | Model | Size | Expectation |
+|---|---|---|---|
+| Live chat and voice | `qwen3.5:2b-q4_K_M` | 1.9 GB | Should fit fully in GPU memory, with room for context |
+| Harder tasks | `qwen3.5:4b` | about 3.4 GB | Will probably spill partly to the CPU: better answers, slower |
+| Hearing | faster-whisper `small`, int8, on the CPU | under 1 GB | Leaves the GPU to the chat model |
+| Speaking | Kokoro, on the CPU | under 1 GB | Speed to be measured |
+
+- If the 4B model proves fast enough for conversation, it takes both roles and the 2B is removed.
+- 8B models are out for daily use. Gemma 4 E2B (about 4.3 GB by one guide) does not fit in GPU memory, so it is no longer a first candidate.
+- One chat model is loaded at a time, with a short context (about 4–8K tokens) to save memory.
+- **Weak points of small models:** long multi-step tasks, large codebases, exact facts, and possibly Taglish. Optional cloud AI covers these when the owner turns it on.
+- Local image generation is experimental at best on 4 GB. **Local video generation is not realistic.** Editing, subtitles and transcription are.
+
+### Disk budget: about 15 GB, always leaving 20 GB free
+
+| Use | Budget |
+|---|---|
+| Ollama and chat models | 9 GB |
+| Speech models | 2 GB |
+| App, Python, browser for automation | 3 GB |
+| Database and logs | 1 GB |
+| Backups | On another drive |
+
+The Phase 4 sandbox (WSL2) needs several more GB, so space must be freed or a drive added before then. The model manager refuses a download that would leave less than 20 GB free.
+
+### Upgrades, in order of value
+
+1. Clean the fans and vents, and give the laptop airflow. Then recheck the idle temperature.
+2. Add a second SSD. Sources describe a second M.2 slot on the FX506 series, but disagree on details; check the actual laptop before buying.
+3. 32 GB RAM, which ASUS lists as the maximum. It helps only if more programs run together; it does not enlarge GPU memory.
 
 ### Filipino voice: an open problem
 
@@ -166,7 +196,7 @@ Each phase ends with something usable and a check on the real laptop.
 
 | Phase | Result | Finished when |
 |---|---|---|
-| 0. Hardware | Audit script reports CPU, GPU, VRAM, disk; model benchmark | The main model is chosen from measured speed |
+| 0. Hardware | Specifications received; model benchmark still to run | The main model is chosen from measured speed |
 | 1. Architecture | This document | Owner approves |
 | 2. Master server | Login, streaming chat, model manager, memory, monitor, backup, basic web page | Owner chats with Finn offline; a memory survives a restart; a backup restores |
 | 3. Finn himself | Personality, voice, avatar with lip sync | A spoken conversation works, including interrupting him |
