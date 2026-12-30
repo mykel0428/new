@@ -64,16 +64,26 @@ Sizes are from the Ollama library listing. Confirm them at download, then measur
 
 | Role | Model | Size | Expectation |
 |---|---|---|---|
-| Live chat and voice | `qwen3.5:2b-q4_K_M` | 1.9 GB | Should fit fully in GPU memory, with room for context |
-| Harder tasks | `qwen3.5:4b` | about 3.4 GB | Will probably spill partly to the CPU: better answers, slower |
+| Live chat and voice, first candidate | `aisingapore/Gemma-SEA-LION-v4-4B-VL` | 3.3 GB | Filipino is a listed language. May spill partly to the CPU |
+| Tools and harder tasks, candidate | `qwen3.5:4b` | about 3.4 GB | Supports tools. May spill partly to the CPU |
 | Hearing | faster-whisper `small`, int8, on the CPU | under 1 GB | Leaves the GPU to the chat model |
 | Speaking | Kokoro, on the CPU | under 1 GB | Speed to be measured |
 
-- If the 4B model proves fast enough for conversation, it takes both roles and the 2B is removed.
+- If one model does both jobs well, only that one is kept.
 - 8B models are out for daily use. Gemma 4 E2B (about 4.3 GB by one guide) does not fit in GPU memory, so it is no longer a first candidate.
 - One chat model is loaded at a time, with a short context (about 4–8K tokens) to save memory.
 - **Weak points of small models:** long multi-step tasks, large codebases, exact facts, and possibly Taglish. Optional cloud AI covers these when the owner turns it on.
 - Local image generation is experimental at best on 4 GB. **Local video generation is not realistic.** Editing, subtitles and transcription are.
+
+### Benchmark log
+
+Same prompt each time: explain photosynthesis in Taglish, in 5 sentences.
+
+| Date | Model | Speed | Result |
+|---|---|---|---|
+| 30 Dec 2026 | `qwen3.5:2b-q4_K_M`, thinking on | 55.5 tokens/s; first load 72 s | **Rejected for chat.** Invented Tagalog words and looped; stopped at 4,096 total tokens without a final answer |
+
+Lesson for the backend: thinking is off for ordinary chat, and replies have a token limit.
 
 ### Disk budget: about 15 GB, always leaving 20 GB free
 
