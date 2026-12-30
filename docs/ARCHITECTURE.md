@@ -82,6 +82,10 @@ Same prompt each time: explain photosynthesis in Taglish, in 5 sentences.
 | Date | Model | Speed | Result |
 |---|---|---|---|
 | 30 Dec 2026 | `qwen3.5:2b-q4_K_M`, thinking on | 55.5 tokens/s; first load 72 s | **Rejected for chat.** Invented Tagalog words and looped; stopped at 4,096 total tokens without a final answer |
+| 30 Dec 2026 | `Gemma-SEA-LION-v4-4B-VL` | 11.6 tokens/s; load 22 s, prompt 23 s | Natural Taglish, facts correct, one misspelling ("hinainga") |
+| 30 Dec 2026 | `qwen3.5:4b`, thinking off | 10.8 tokens/s; load 8 s, prompt 14 s | Understandable but with errors: says plants *sell* oxygen ("ibinebenta"). The owner's first preference |
+
+Open: the owner's final choice of chat model, the GPU/CPU split, and speed once a model is already loaded.
 
 Lesson for the backend: thinking is off for ordinary chat, and replies have a token limit.
 
