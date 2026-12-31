@@ -1,0 +1,26 @@
+x00|calm, reflective|Araw-araw, alas-sais ng gabi, may text si Nanay.|voices/nilo.flac|100
+x01|loving, slow and gentle, low voice|Anak... kumain ka na ba?|voices/nanay.flac|32
+x02|calm, low voice, reflective, slow|Iyon lang. Araw-araw. Paulit-ulit.|voices/nilo.flac|64
+x03|natural, conversational|Nasa Maynila ako noon, nagre-review para maging inhinyero.|voices/nilo.flac|103
+x04|tired, sighing|Pagod ako. Kaya madalas, hindi ko sinasagot.|voices/nilo.flac|104
+x05|low voice, casual, slightly annoyed|Si Nanay talaga, ang kulit!|voices/nilo.flac|67
+x06|calm, low voice, reflective|Noong umalis ako sa probinsya, isa lang ang bilin niya.|voices/nilo.flac|68
+x07|stern but caring|Huwag kang uuwi hangga't hindi ka pasado, ha?|voices/nanay.flac|107
+x08|regretful, quiet|Akala ko noon, matigas lang ang puso niya.|voices/nilo.flac|108
+x09|excited, joyful|Lumipas ang anim na buwan. Pumasa ako!|voices/nilo.flac|109
+x10|happy, proud|Umuwi akong may dalang litson manok. Paborito niya.|voices/nilo.flac|110
+x11|happy, calling out, low male voice|Nay! Pasado na ako! Kain na tayo!|voices/nilo.flac|42
+x12|quiet, worried, slow|Walang sumagot. Madilim ang bahay.|voices/nilo.flac|112
+x13|tense, whispering, slow|Tapos, tumunog ang cellphone ko. Alas-sais.|voices/nilo.flac|113
+x14|puzzled, quiet|Sa labas galing. Sa tindahan ni Aling Rosa.|voices/nilo.flac|114
+x15|shaken, slow|Hawak niya ang cellphone ni Nanay.|voices/nilo.flac|115
+x16|sorrowful, slow, low voice|Patawad, iho. Limang buwan na siyang wala.|voices/rosa.flac|47
+x17|gentle, sorrowful|May sakit na siya noong umalis ka. Ayaw niyang huminto ka.|voices/rosa.flac|117
+x18|sad, quiet, slow|Inabot niya sa akin ang isang kuwaderno...|voices/nilo.flac|49
+x19|sad, slow, amazed|Isang daan at walumpung mensahe. Sulat-kamay ni Nanay. Isa bawat araw.|voices/nilo.flac|119
+x20|trembling, very slow, quiet|Binuklat ko... ang huling pahina.|voices/nilo.flac|113
+x21|weak, tender, proud, very slow|Anak... kung binabasa mo na ito, pasado ka na. Ang galing mo.|voices/nanay.flac|121
+x22|weak, tender, very slow, loving|Kumain ka na ba... anak?|voices/nanay.flac|53
+x23|grieving, soft, very slow|Dalawang plato ang inihain ko noong gabing iyon...|voices/nilo.flac|85
+x24|tearful, soft, slow|At sa unang pagkakataon, sumagot ako.|voices/nilo.flac|124
+x25|crying softly, voice breaking, very slow|Opo, Nay... Kumain na po ako.|voices/nilo.flac|125

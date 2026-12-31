@@ -4,7 +4,7 @@ def rd(f):
     w=wave.open(f);a=np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768;r=w.getframerate();n=int(len(a)*sr/r);return np.interp(np.arange(n)*r/sr,np.arange(len(a)),a)
 t=1.0;out=[];V=[]
 for i,(w,d,p,s,g) in enumerate(L):
-    a=rd(f'l{i:02}.wav');n=sr//30;e=[float(np.sqrt((a[k:k+n]**2).mean())) for k in range(0,len(a),n)];m=max(e);out.append(dict(who=w,text=d,at=round(t,3),d=round(len(a)/sr,3),env=[round(min(1,x/m*1.3),2) for x in e]));V.append((t,a,w));t+=len(a)/sr+g
+    a=rd(f'l{i:02}.wav');n=sr//30;e=[float(np.sqrt((a[k:k+n]**2).mean())) for k in range(0,len(a),n)];m=max(e);out.append(dict(who=w,text=d,at=round(t,3),d=round(len(a)/sr,3),env=[round(min(1,x/m*1.3),2) for x in e]));V.append((t,a,w));t+=len(a)/sr+g*1.3
 film=t;tot=film+4.2;N=int(tot*sr);json.dump(dict(film=round(film,3),total=round(tot,3),lines=out),open('tl.json','w'))
 vo=np.zeros(N);mu=np.zeros(N+sr*8);fx=np.zeros(N+sr*4)
 def add(b,at,a,g=1):
