@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InfinityLab voice demo</title>
+<meta name="claude:search" content="Demo of InfinityLab's own speech engine. Hear new voices made for the 16 Boxaboos characters, then type an English line and have a character read it, generated on the device itself with no voice service or credits.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,500..800&family=Onest:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#26080f);--ink:light-dark(#3a0d1f,#fff1e0);--soft:light-dark(#76505d,#d3aeb0);--line:light-dark(#ead9dd,#54202e);--fill:light-dark(#f8eff1,#3a101b);--act:light-dark(#3a0d1f,#ffc21a);--on:light-dark(#fff,#3a0d1f);--blue:light-dark(#2148e0,#9db3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Anybody,Onest,sans-serif;font-stretch:125%;font-weight:750;line-height:1.08;margin:0;text-wrap:balance}h1{font-size:clamp(32px,6vw,52px)}h2{font-size:22px;margin-bottom:8px}p{margin:0;max-width:62ch}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}header{background:#ffc21a;color:#3a0d1f;padding:40px 0 36px}header p{margin-top:14px}
+section{padding:32px 0 0}button,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:16px}
+.cast button{background:none;border-radius:16px;padding:10px 4px;font-size:14px;font-weight:600;line-height:1.2;display:grid;justify-items:center;align-content:start;gap:8px}
+.cast button[aria-pressed=true]{background:var(--fill);box-shadow:inset 0 0 0 2px var(--act)}
+.orb{width:64px;height:64px;border-radius:50%;display:block}
+#line{color:var(--soft);margin-top:14px;min-height:1.6em}
+textarea{width:100%;min-height:96px;margin:14px 0 12px;padding:14px;border:2px solid var(--line);border-radius:16px;background:none;resize:vertical;font-size:18px}
+.main{min-height:52px;padding:0 24px;border-radius:12px;background:var(--act);color:var(--on);font-weight:600}.main:disabled{opacity:.5;cursor:default}
+.track{height:12px;border-radius:6px;background:var(--fill);overflow:hidden;margin:16px 0 8px}.track div{height:100%;width:0;background:var(--act)}
+.ab{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.ab button{min-height:48px;padding:0 20px;border-radius:12px;background:var(--fill);font-weight:600}
+#status{margin-top:14px;font-weight:500;min-height:1.6em}.small{font-size:14px;color:var(--soft)}footer{padding:36px 0 60px}
+</style></head><body>
+<header><div class="wrap"><h1>New voices, made on your device</h1><p>A free, open AI voice engine runs right on this device. No voice service is connected and no credits are used.</p></div></header>
+<main class="wrap">
+<section><h2>Meet the 16 characters</h2><p>Tap a character to hear a ready-made sample.</p><div class="cast" id="cast"></div><p id="line" role="status">Tap a character, then compare the two.</p><div class="ab"><button id="new">New voice</button><button id="orig">Original recording</button></div></section>
+<section><h2>Try your own line</h2>
+<div id="before"><p>First, download the voice engine, about 107 MB. Wi-Fi is best. Your browser keeps it for next time.</p><button class="main" id="load" style="margin-top:14px">Download voice engine</button><div id="prog" hidden><div class="track"><div id="bar"></div></div><p class="small" id="progtext" role="status"></p></div></div>
+<div id="ready" hidden><p>The character you picked will read this. The engine speaks English only for now.</p><textarea id="text" aria-label="Line to read" maxlength="400">Good morning, friends! Can you help us find the star book?</textarea><button class="main" id="say">Read aloud</button></div>
+<p id="status" role="status"></p></section>
+<footer class="small">Powered by Kokoro-82M (Apache-2.0). Each character is a blend of its open voices.</footer>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),VOICES=/*VOICES*/[],LINES=/*LINES*/{},VOCAB=/*VOCAB*/{};
+const R=[[1,2],[2,3],[3,4],[1,3],[3,2],[2,5],[3,5],[4,3]],C=[['#ffc21a','#3a0d1f'],['#2148e0','#fff'],['#ff8fa3','#3a0d1f'],['#3a0d1f','#ffc21a'],['#a9d4ff','#3a0d1f'],['#d81f4a','#fff']];
+const orb=n=>{const i=n+24,[a,b]=R[i*3%8],[bg,fg]=C[i%6],p=.5+i*.37;let d='';for(let k=0;k<=140;k++){const t=k/140*Math.PI*2;d+=(k?'L':'M')+(Math.sin(a*t+p)*27).toFixed(1)+' '+(Math.sin(b*t)*27).toFixed(1)}return `<svg class="orb" viewBox="-50 -50 100 100" style="background:${bg}" aria-hidden="true"><path d="${d}" fill="none" stroke="${fg}" stroke-width="4" stroke-linejoin="round"/></svg>`};
+let pick=0,worker,job=0,wake;const audio=new Audio();
+$('cast').innerHTML=VOICES.map((v,i)=>`<button data-i="${i}" aria-pressed="${!i}">${orb(i)}${v.name}</button>`).join('');
+const status=t=>$('status').textContent=t,play=src=>{audio.src=src;return audio.play()};
+const hear=orig=>{const v=VOICES[pick];cancel();$('line').textContent=orig?`${v.name}, original recording`:`${v.name}, new voice: “${LINES[v.id]}”`;play(`${orig?'original':'halimbawa'}/${v.id}.mp3`).catch(e=>{if(e.name!=='AbortError')$('line').textContent='The sample did not play. Try again.'})};
+$('new').onclick=()=>hear(false);$('orig').onclick=()=>hear(true);
+$('cast').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick=+b.dataset.i;for(const x of $('cast').children)x.setAttribute('aria-pressed',x===b);hear(false)};
+const cancel=()=>{if(worker&&job)worker.postMessage({type:'cancel',id:job});if(wake){wake(null);wake=null}audio.onended=null;audio.pause();$('say').disabled=false};
+$('load').onclick=()=>{$('load').hidden=true;$('prog').hidden=false;status('');
+ const fail=m=>{$('load').hidden=false;$('prog').hidden=true;status('The voice engine did not start: '+m);worker&&worker.terminate();worker=null};
+ try{worker=new Worker('engine.js',{type:'module'})}catch(e){return fail(e.message)}
+ worker.onerror=e=>fail(e.message||'engine.js could not load');
+ worker.onmessage=({data:m})=>{
+  if(m.type==='progress'){const p=m.got/m.total;$('bar').style.width=p*100+'%';$('progtext').textContent=p<1?`${Math.round(m.got/1e6)} of ${Math.round(m.total/1e6)} MB`:'Starting the engine…'}
+  if(m.type==='ready'){$('before').hidden=true;$('ready').hidden=false;status('The voice engine is ready.')}
+  if(m.type==='error')worker&&$('ready').hidden?fail(m.message):(cancel(),status('Could not make this line: '+m.message));
+  if(m.type==='part'&&m.id===job)part(m)};
+ worker.postMessage({type:'load',base:'',vocab:VOCAB})};
+let parts=[],began,first;
+function part(m){parts.push(m);const now=(performance.now()-began)/1000;first=first||now;const sec=parts.reduce((a,p)=>a+p.seconds,0);
+ if(m.last){$('say').disabled=false;status(`Made ${sec.toFixed(1)} seconds of speech in ${now.toFixed(1)} seconds. First sound after ${first.toFixed(1)} seconds.`)}
+ if(wake){const w=wake;wake=null;w(m)}}
+$('say').onclick=async()=>{const text=$('text').value.trim();if(!/[\p{L}\p{N}]/u.test(text))return status('Write a line first.');cancel();const me=++job,v=VOICES[pick];parts=[];first=0;began=performance.now();$('say').disabled=true;status(`Making ${v.name}’s voice…`);
+ worker.postMessage({type:'say',id:me,text,voice:pick,pitch:v.pitch,speed:v.speed,uk:v.uk});
+ for(let i=0;;i++){const m=parts[i]||await new Promise(ok=>wake=ok);if(!m||me!==job)return;const u=URL.createObjectURL(new Blob([m.wav],{type:'audio/wav'}));
+  try{await new Promise((ok,no)=>{audio.onended=ok;play(u).catch(no)})}catch(e){if(me===job&&e.name!=='AbortError')status('Tap Read aloud again to hear it.');return}finally{URL.revokeObjectURL(u)}
+  if(m.last||me!==job)return}};
+}
+</script></body></html>
