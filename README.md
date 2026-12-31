@@ -2,9 +2,10 @@
 
 Voice studio web app: script na may maraming speaker, voice library (kasama ang 16 na character ng Boxaboos), at mga proyekto. English ang interface. Walang kinokonektang voice service.
 
-- **`index.html`**: ang buong app. Boses ng device ang bumabasa sa mga linya.
+- **`index.html`**: ang buong app. Boses ng device ang bumabasa sa mga linya, o ang AI voices kapag may `engine/` sa tabi nito.
+- **Video page**: ginagawang stickman animation ang script, may captions at lugar, at nase-save bilang video file. Puwedeng maglagay ng sariling audio sa bawat linya.
 - **`apps-script/`**: ang app bilang Google Apps Script web app. Naka-save ang mga proyekto sa Google account ng may-ari.
-- **`demo/`**: demo ng boses na ginagawa mismo sa device gamit ang Kokoro-82M (Apache-2.0). Hindi pa ito nakakabit sa app.
+- **`demo/`**: demo ng boses na ginagawa mismo sa device gamit ang Kokoro-82M (Apache-2.0). Ito rin ang makina ng `engine/`.
 
 ## Pag-deploy sa Apps Script
 
@@ -16,6 +17,8 @@ Voice studio web app: script na may maraming speaker, voice library (kasama ang 
 
 1. `python3 demo/make_voices.py <voices/ ng kokoro-js 1.2.1> <site>`, saka `python3 demo/build.py <site>`.
 2. Ilagay sa `<site>`: `kokoro-q8.part0.bin` hanggang `part5.bin` (npm `kokoro-q8-shards` 1.0.0; sha256 ng pinagsama: `fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478`), `ort.js` (`ort.wasm.bundle.min.mjs`) at `ort-1.31.1.bin` (`ort-wasm-simd-threaded.wasm`) mula sa `onnxruntime-web` 1.31.1, at `phonemizer.js` mula sa `phonemizer` 1.2.1.
+
+Para sa app, ilagay ang parehong mga file (`engine.js`, `voices.bin`, `ort.js`, `ort-1.31.1.bin`, `phonemizer.js`, `kokoro-q8.part*.bin`) sa `engine/`. Wala pa ito sa bersyong Apps Script.
 
 ## Mga recording
 

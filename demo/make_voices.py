@@ -1,4 +1,4 @@
-"""Gumagawa ng 16 na sariling boses mula sa mga libreng boses ng Kokoro (Apache-2.0).
+"""Gumagawa ng mga sariling boses mula sa mga libreng boses ng Kokoro (Apache-2.0).
 
 python3 make_voices.py <folder ng voices/*.bin ng kokoro-js> <output folder>
 Bawat boses ay halo ng ilang Kokoro voice. Ang pitch ay inilalapat sa pag-play.
@@ -23,6 +23,12 @@ VOICES = [  # id, pangalan, halo, pitch, bilis
     ('bx-meli', 'Meli', {'bf_emma': .6, 'af_bella': .4}, 1.48, 1.05),
     ('bx-zumi', 'Zumi', {'am_michael': .7, 'am_onyx': .3}, .95, .88),
     ('bx-prilly', 'Prilly', {'af_bella': .8, 'bf_emma': .2}, 1.5, 1.1),
+    ('june', 'June', {'af_heart': 1}, 1.0, 1.0),
+    ('walt', 'Walt', {'am_onyx': .5, 'bm_lewis': .5}, .9, .88),
+    ('nova', 'Nova', {'af_nova': .6, 'af_kore': .4}, 1.0, 1.0),
+    ('finch', 'Finch', {'am_puck': 1}, 1.2, 1.12),
+    ('harlan', 'Harlan', {'am_michael': .6, 'bm_george': .4}, .95, .95),
+    ('posy', 'Posy', {'af_bella': 1}, 1.42, 1.08),
 ]
 def load(name):
     a = array.array('f'); a.frombytes((src / f'{name}.bin').read_bytes()); return a[:ROWS * 256]
