@@ -1,0 +1,7 @@
+node_modules/
+package*.json
+*.wav
+*.mp4
+tl.json
+sheet.png
+__pycache__/
