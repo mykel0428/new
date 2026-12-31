@@ -2,7 +2,7 @@
 <html lang="fil"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>InfinityLab</title>
-<meta name="claude:search" content="InfinityLab, a voice studio web app in Taglish. Write a script with several speakers, pick a voice for each line, and hear a preview using the device's own speech. Includes a voice library with search, filters and favorites, plus saved projects. Mango yellow and oxblood look with looping sound-wave figures; a text to speech studio similar in purpose to ElevenLabs.">
+<meta name="claude:search" content="InfinityLab, a voice studio web app in Taglish. Write a script with several speakers, pick a voice for each line, and hear a preview using the device's own speech. Includes the 16 character voices of the Boxaboos preschool series, a voice library with search, filters and favorites, plus saved projects. Mango yellow and oxblood look with looping sound-wave figures; a text to speech studio similar in purpose to ElevenLabs.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,500..800&family=Onest:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#26080f);--ink:light-dark(#3a0d1f,#fff1e0);--soft:light-dark(#76505d,#d3aeb0);--line:light-dark(#ead9dd,#54202e);--fill:light-dark(#f8eff1,#3a101b);--mango:#ffc21a;--ox:#3a0d1f;--blue:light-dark(#2148e0,#9db3ff);--act:light-dark(#3a0d1f,#ffc21a);--onact:light-dark(#fff,#3a0d1f);--heart:light-dark(#d81f4a,#ff7d95)}
@@ -82,7 +82,7 @@ main{padding-bottom:84px}
 nav{inset:0 auto 0 0;width:212px;display:flex;flex-direction:column;gap:6px;border:0;border-right:1px solid var(--line);padding:24px 14px}
 nav .logo{display:flex;background:none!important;color:var(--ink)!important;margin:0 0 20px;font-size:19px;padding:0 6px}nav a{display:flex;align-items:center;gap:12px;font-size:16px;padding:11px 12px}
 main{margin-left:212px;padding-bottom:24px}.hero .logo{display:none}.dock{bottom:16px}#toast{bottom:24px}}
-@media(max-width:560px){.start{flex-direction:column}.lines li{grid-template-columns:44px 1fr}.lines li>.orbbtn,.lines .orb{width:44px;height:44px}.lines textarea{grid-column:1/-1}.lines .bar{flex-wrap:nowrap}.lines .sq{width:36px}.bar .who{overflow:hidden}.dock{grid-template-columns:1fr auto;gap:8px}.dock label{gap:6px}.dock output{width:30px}.dock .main{padding:0 14px}#name{font-size:20px}}
+@media(max-width:560px){.voices li{gap:10px}.voices .orbbtn{width:46px;height:46px}.voices .heart{width:36px}.voices .use{padding:0 11px}.voices .txt{line-height:1.35}.start{flex-direction:column}.lines li{grid-template-columns:44px 1fr}.lines li>.orbbtn,.lines .orb{width:44px;height:44px}.lines textarea{grid-column:1/-1}.lines .bar{flex-wrap:nowrap}.lines .sq{width:36px}.bar .who{overflow:hidden}.dock{grid-template-columns:1fr auto;gap:8px}.dock label{gap:6px}.dock output{width:30px}.dock .main{padding:0 14px}#name{font-size:20px}}
 </style></head><body>
 <nav aria-label="Pangunahin"></nav>
 <main>
@@ -92,6 +92,7 @@ main{margin-left:212px;padding-bottom:24px}.hero .logo{display:none}.dock{bottom
  <h1>Ano ang gusto mong iparinig?</h1>
  <form class="start" id="startform"><input id="quick" autocomplete="off" aria-label="Unang linya" placeholder="Isulat ang unang linya…"><button class="main">Gumawa ng script</button></form></div></div>
  <div class="wrap"><div class="sec"><div class="head"><h2>Mga proyekto</h2><button id="new1">Bagong script</button></div><div class="projects" id="recent"></div></div>
+ <div class="sec"><div class="head"><h2>Mga boses ng Boxaboos</h2><button id="allbx">Buksan sa listahan</button></div><div class="favs" id="bx"></div></div>
  <div class="sec"><div class="head"><h2>Mga paborito mong boses</h2><button data-go="boses">Lahat ng boses</button></div><div class="favs" id="favs"></div></div>
  <div class="sec"><h2 style="margin-bottom:6px">Mga susunod na tool</h2><p class="small">Hindi pa gumagana ang mga ito. Idadagdag kapag nakakabit na ang voice API.</p><ul class="next" id="next"></ul></div></div>
 </section>
@@ -141,6 +142,24 @@ elena|Elena|Cálida y cercana|Español|Usapan|Babae|Nasa gitna|1
 bruno|Bruno|Voz de radio|Español|Patalastas|Lalaki|Nasa gitna|.8
 haru|Haru|やさしい語り|日本語|Kuwento|Lalaki|Bata pa|1
 sora|Sora|明るいアニメ声|日本語|Karakter|Babae|Bata pa|1.5`.split('\n').map((r,i)=>{const [id,name,desc,lang,cat,sex,age,pitch]=r.split('|');return{id,name,desc,lang,cat,sex,age,pitch:+pitch,i}});
+/* Mga boses ng Boxaboos: id|pangalan|ugali|pitch ng device|voice_id para sa voice API. Ang tunay na recording ay nasa boses/<id>.mp3. */
+const BX='Boxaboos';
+for(const r of `bx-mykie|Mykie|Matulunging bida, laging baligtad ang bag|1.2|IRHApOXLvnW57QJPQH2P
+bx-leia|Leia|Masayahin at mapaglaro|1.5|BZgkqPqms7Kj9ulSkVzn
+bx-hoof|Professor Hoof|Mabait at marunong na guro|.7|NOpBlnGInO9m6vDvFkFC
+bx-iggy|Iggy|Sobrang excited, mahilig sa cookie|1.7|qXpMhyvQqiRxWQs4qSSB
+bx-aralie|Aralie|Malambing na unicorn na may pakpak|1.6|r1KmysJdVYZjJCm4mL3b
+bx-lou|Lou|Masigla, mahilig magtayo ng tore|1.65|tnSpp4vdxKPjI9w0GnoV
+bx-jero|Jero|Kalmado at maalaga|.95|Gubgw9l4dtIoQA9YZHgx
+bx-karlo|Karlo|Mabait at laging tumutulong|.85|HIGUfNOdjuWQwwapnTRW
+bx-riza|Riza|Masaya at mapagbigay|1.4|5l5f8iK3YPeGga21rQIX
+bx-clippy|Clippy|Robot na nagbi-beep boop|1.9|YOq2y2Up4RgXP2HyXjE5
+bx-gili|Gili|Mausisa, laging may tanong|1.3|eXpIbVcVbLo8ZJQDlDnl
+bx-zippy|Zippy|Kumpiyansa at mabilis na fox|1.25|7EzWGsX10sAS4c9m9cPf
+bx-meryll|Meryll|Malambing at masayahin|1.55|BpjGufoPiobT79j2vtj4
+bx-meli|Meli|Makulit, cookie ang laging gusto|1.45|DODLEQrClDo8wCz460ld
+bx-zumi|Zumi|Laging inaantok pero tapat sa pangako|1.1|1SM7GgM6IMuvQlz2BwM3
+bx-prilly|Prilly|Mapilit na unggoy na natututong mag-isip muna|1.8|exsUS4vynmxd379XN4yO`.split('\n')){const [id,name,desc,pitch,api]=r.split('|');V.push({id,name,desc,lang:'English',cat:BX,sex:'',age:'',pitch:+pitch,api,i:V.length})}
 const voice=id=>V.find(v=>v.id===id)||V[0];
 const LANG={Filipino:'fil-PH',English:'en-US','Español':'es-ES','日本語':'ja-JP'};
 const HELLO={Filipino:n=>`Kumusta! Ako si ${n}. Ano ang babasahin natin?`,English:n=>`Hi, I'm ${n}. What are we reading today?`,'Español':n=>`Hola, soy ${n}. ¿Qué leemos hoy?`,'日本語':n=>`こんにちは、${n}です。`};
@@ -170,11 +189,11 @@ const toast=(m,undo)=>{clearTimeout(tt);$('tmsg').textContent=m;$('undo').hidden
 
 /* Engine: boses ng device muna. Dito ikakabit ang totoong voice API. */
 const synth=window.speechSynthesis;
-let run=0,playing=null;
+let run=0,playing=null,audio=null;
 const devVoice=l=>{const vs=synth?synth.getVoices():[],c=LANG[l].slice(0,2)==='fi'?['fil','tl']:[LANG[l].slice(0,2)];return vs.find(v=>c.includes(v.lang.toLowerCase().split(/[-_]/)[0]))};
 const chunks=t=>(t.match(/[^.!?…。！？\n]+[.!?…。！？]*/g)||[]).flatMap(s=>s.match(/.{1,170}(\s|$)|.{1,170}/g)||[]).map(s=>s.trim()).filter(s=>/[\p{L}\p{N}]/u.test(s));
 const speak=(text,v,speed)=>new Promise((ok,no)=>{const u=new SpeechSynthesisUtterance(text);u.lang=LANG[v.lang];const d=devVoice(v.lang);if(d)u.voice=d;u.pitch=v.pitch;u.rate=speed;const w=setTimeout(()=>no(Error('silent')),6000);u.onstart=()=>clearTimeout(w);u.onend=()=>{clearTimeout(w);ok()};u.onerror=e=>{clearTimeout(w);no(e)};window._u=u;synth.speak(u)});
-const stop=()=>{run++;playing=null;if(synth)synth.cancel();mark()};
+const stop=()=>{run++;playing=null;if(audio){audio.pause();audio=null}if(synth)synth.cancel();mark()};
 async function start(kind,items,speed){
  stop();if(!synth||!window.SpeechSynthesisUtterance)return toast('Walang boses ang browser na ito. Subukang buksan sa Chrome.');
  const me=run;
@@ -190,7 +209,9 @@ function mark(){
  if(playing&&!raf&&!still.matches)raf=requestAnimationFrame(tick)}
 let raf=0;
 function tick(t){raf=0;for(const o of document.querySelectorAll('.orb')){const on=playing&&playing.v===o.dataset.v&&(!o.closest('.lines')||o.closest('li').dataset.id===playing.line);if(on||o.moved){o.firstChild.setAttribute('d',orbPath(voice(o.dataset.v),on?t/350:0));o.moved=on}}if(playing)raf=requestAnimationFrame(tick)}
-const hello=id=>{if(playing&&playing.kind==='hello'&&playing.v===id)return stop();const v=voice(id);start('hello',[{v,text:HELLO[v.lang](v.name)}],1)};
+const hello=id=>{if(playing&&playing.kind==='hello'&&playing.v===id)return stop();const v=voice(id),dev=()=>start('hello',[{v,text:HELLO[v.lang](v.name)}],1);if(!v.api)return dev();
+ stop();const me=run,alt=()=>{if(me===run){dev();toast(`Hindi mabuksan ang recording ni ${v.name}, kaya boses ng device muna.`)}};playing={kind:'hello',v:id};mark();
+ audio=new Audio(`boses/${id}.mp3`);audio.onended=()=>{if(me===run)stop()};audio.onerror=alt;audio.play().catch(alt)};
 
 /* Views */
 const views=[['home','Home'],['script','Script'],['boses','Mga boses'],['proyekto','Proyekto']];
@@ -203,21 +224,22 @@ function show(){let k=location.hash.slice(1);if(!views.some(v=>v[0]===k))k='home
 const card=p=>{const vs=[...new Set(p.lines.map(l=>l.v))];return `<div class="proj" data-id="${esc(p.id)}"><button class="open"><b>${esc(p.name||'Walang pangalan')}</b><span class="small">${p.lines.length} linya, ${new Date(p.at).toLocaleDateString('fil-PH',{month:'short',day:'numeric'})}</span><span class="faces">${vs.slice(0,5).map(v=>orb(voice(v))).join('')}</span></button><button class="sq del" aria-label="Burahin ang ${esc(p.name)}">${ic('x')}</button></div>`};
 function drawHome(){const ps=[...S.projects].sort((a,b)=>b.at-a.at),none='<p class="small">Wala pang proyekto. Gumawa ng bagong script para magsimula.</p>';
  $('recent').innerHTML=ps.slice(0,3).map(card).join('')||none;$('all').innerHTML=ps.map(card).join('')||none;
- $('favs').innerHTML=S.fav.map(f=>{const v=voice(f);return `<button data-hear="${v.id}" aria-label="Pakinggan si ${v.name}">${orb(v)}${v.name}</button>`}).join('')||'<p class="small">Pindutin ang puso sa isang boses para lumabas dito.</p>'}
+ const face=v=>`<button data-hear="${v.id}" aria-label="Pakinggan si ${v.name}">${orb(v)}${v.name}</button>`;$('bx').innerHTML=V.filter(v=>v.api).map(face).join('');
+ $('favs').innerHTML=S.fav.map(f=>face(voice(f))).join('')||'<p class="small">Pindutin ang puso sa isang boses para lumabas dito.</p>'}
 const grow=t=>{if(!CSS.supports('field-sizing','content')){t.style.height='auto';t.style.height=t.scrollHeight+'px'}};
 function stats(){const p=cur(),n=p.lines.reduce((a,l)=>a+[...l.text].length,0);$('stats').textContent=`${n.toLocaleString()} character, ${new Set(p.lines.map(l=>l.v)).size} boses`;$('play').disabled=!playing&&!said().length}
 function drawScript(){if(!S.projects.length)return create('');const p=cur();S.cur=p.id;$('name').value=p.name;$('speed').value=p.speed;$('speedout').textContent=p.speed+'x';
  $('lines').innerHTML=p.lines.map((l,i)=>{const v=voice(l.v);return `<li data-id="${esc(l.id)}"><button class="orbbtn" data-act="voice" aria-label="Palitan ang boses ni ${v.name}">${orb(v)}</button><div><div class="bar"><button class="who" data-act="voice">${v.name}${ic('down')}</button><button class="sq" data-act="play">${ic('play')}</button><button class="sq" data-act="up" aria-label="Itaas" ${i?'':'disabled'}>${ic('up')}</button><button class="sq" data-act="down" aria-label="Ibaba" ${i<p.lines.length-1?'':'disabled'}>${ic('down')}</button><button class="sq" data-act="del" aria-label="Burahin ang linya">${ic('x')}</button></div></div><textarea id="t-${esc(l.id)}" rows="1" aria-label="Linya ${i+1}, ${v.name}" placeholder="Ano ang sasabihin ni ${v.name}?">${esc(l.text)}</textarea></li>`}).join('');
  for(const t of $('lines').querySelectorAll('textarea'))grow(t);note();stats();mark()}
-function note(){const miss=[...new Set(cur().lines.map(l=>voice(l.v).lang))].filter(l=>!devVoice(l));$('note').textContent='Preview gamit ang boses ng device, kaya magkakahawig pa ang mga tunog.'+(miss.length?` Walang ${miss.join(', ')} na boses dito, kaya maaaring iba ang bigkas.`:'')}
-const opt=(k,label)=>`<select id="f-${k}" data-f="${k}" aria-label="${label}"><option value="">${label}</option>${[...new Set(V.map(v=>v[k]))].map(o=>`<option>${o}</option>`).join('')}</select>`;
-$('filters').innerHTML=`<input id="f-q" type="search" placeholder="Hanapin ang pangalan o tunog" aria-label="Maghanap ng boses">${opt('lang','Wika')}${opt('cat','Gamit')}${opt('sex','Kasarian')}${opt('age','Edad')}<button id="f-fav" aria-pressed="false">Paborito</button><button id="f-clear" hidden>I-clear</button>`;
+function note(){const miss=[...new Set(cur().lines.map(l=>voice(l.v).lang))].filter(l=>!devVoice(l));$('note').textContent='Preview gamit ang boses ng device, kaya magkakahawig pa ang mga tunog.'+(miss.length?` Walang ${miss.join(', ')} na boses dito, kaya maaaring iba ang bigkas.`:'')+(cur().lines.some(l=>voice(l.v).api)?' Para marinig ang tunay na boses ng Boxaboos, pindutin ang bilog nila sa Mga boses.':'')}
+const opt=(k,label)=>`<select id="f-${k}" data-f="${k}" aria-label="${label}"><option value="">${label}</option>${[...new Set(V.map(v=>v[k]).filter(Boolean))].map(o=>`<option>${o}</option>`).join('')}</select>`;
+$('filters').innerHTML=`<input id="f-q" type="search" placeholder="Hanapin ang pangalan o tunog" aria-label="Maghanap ng boses">${opt('lang','Wika')}${opt('cat','Gamit')}${opt('sex','Kasarian')}${opt('age','Edad')}<button id="f-bx" aria-pressed="false">Boxaboos</button><button id="f-fav" aria-pressed="false">Paborito</button><button id="f-clear" hidden>I-clear</button>`;
 function drawVoices(){const pl=picking&&cur().lines.findIndex(l=>l.id===picking);$('pick').hidden=!picking;if(picking)$('picktext').textContent=`Pumili ng boses para sa linya ${pl+1}`;
  for(const k of ['lang','cat','sex','age']){$('f-'+k).value=F[k];$('f-'+k).classList.toggle('on',!!F[k])}
- $('f-fav').setAttribute('aria-pressed',F.fav);if($('f-q').value!==F.q)$('f-q').value=F.q;$('f-clear').hidden=!Object.values(F).some(Boolean);
- const q=F.q.trim().toLowerCase(),r=V.filter(v=>(!q||(v.name+' '+v.desc+' '+v.cat).toLowerCase().includes(q))&&['lang','cat','sex','age'].every(k=>!F[k]||v[k]===F[k])&&(!F.fav||S.fav.includes(v.id)));
- $('count').textContent=`${r.length} sample na boses. Pindutin ang bilog para marinig.`;
- $('voices').innerHTML=r.map(v=>`<li data-id="${v.id}"><button class="orbbtn" data-hear="${v.id}" aria-label="Pakinggan si ${v.name}">${orb(v)}</button><div class="txt"><b>${v.name}</b><span>${v.desc}</span><br><span class="small">${v.lang}, ${v.cat.toLowerCase()}</span></div><button class="sq heart" aria-pressed="${S.fav.includes(v.id)}" aria-label="Paborito si ${v.name}">${ic('heart')}</button><button class="use">${picking?'Piliin':'Gamitin'}</button></li>`).join('')||'<li class="empty">Walang boses na tumugma. Bawasan ang mga filter.</li>'}
+ $('f-fav').setAttribute('aria-pressed',F.fav);$('f-bx').setAttribute('aria-pressed',F.cat===BX);if($('f-q').value!==F.q)$('f-q').value=F.q;$('f-clear').hidden=!Object.values(F).some(Boolean);
+ const q=F.q.trim().toLowerCase(),r=V.filter(v=>(!q||(v.name+' '+v.desc+' '+v.cat).toLowerCase().includes(q))&&['lang','cat','sex','age'].every(k=>!F[k]||v[k]===F[k])&&(!F.fav||S.fav.includes(v.id))).sort((a,b)=>!!b.api-!!a.api);
+ $('count').textContent=`${r.length} boses. Pindutin ang bilog para marinig.`;
+ $('voices').innerHTML=r.map(v=>`<li data-id="${v.id}"><button class="orbbtn" data-hear="${v.id}" aria-label="Pakinggan si ${v.name}">${orb(v)}</button><div class="txt"><b>${v.name}</b><span>${v.desc}</span><br><span class="small">${v.lang}, ${v.api?v.cat:v.cat.toLowerCase()}</span></div><button class="sq heart" aria-pressed="${S.fav.includes(v.id)}" aria-label="Paborito si ${v.name}">${ic('heart')}</button><button class="use">${picking?'Piliin':'Gamitin'}</button></li>`).join('')||'<li class="empty">Walang boses na tumugma. Bawasan ang mga filter.</li>'}
 $('next').innerHTML=[['Voice changer','Palitan ang boses sa recording'],['Voice isolator','Alisin ang ingay sa likod'],['Voice clone','Gamitin ang sarili mong boses'],['Musika','Gumawa ng kanta mula sa paglalarawan'],['Captions at dubbing','Lagyan ng teksto o isalin ang video'],['Larawan at video','Gumawa ng eksena mula sa paglalarawan']].map(([a,b])=>`<li><b>${a}</b><span class="small">${b}</span></li>`).join('');
 
 /* Actions */
@@ -243,7 +265,10 @@ $('play').onclick=()=>{if(playing&&playing.kind==='all')return stop();start('all
 $('f-q').oninput=e=>{F.q=e.target.value;stop();drawVoices()};
 $('filters').onchange=e=>{const k=e.target.dataset.f;if(k){F[k]=e.target.value;stop();drawVoices()}};
 $('f-fav').onclick=()=>{F.fav=!F.fav;stop();drawVoices()};
-$('f-clear').onclick=()=>{F={q:'',lang:'',cat:'',sex:'',age:'',fav:false};stop();drawVoices()};
+$('f-bx').onclick=()=>{F.cat=F.cat===BX?'':BX;stop();drawVoices()};
+const clear=()=>({q:'',lang:'',cat:'',sex:'',age:'',fav:false});
+$('allbx').onclick=()=>{F={...clear(),cat:BX};go('boses')};
+$('f-clear').onclick=()=>{F=clear();stop();drawVoices()};
 $('cancelpick').onclick=()=>go('script');
 $('voices').onclick=e=>{const li=e.target.closest('li[data-id]');if(!li)return;const id=li.dataset.id;
  if(e.target.closest('.heart')){const on=S.fav.includes(id);S.fav=on?S.fav.filter(f=>f!==id):[...S.fav,id];save();e.target.closest('.heart').setAttribute('aria-pressed',!on);if(F.fav)drawVoices()}
