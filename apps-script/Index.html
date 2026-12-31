@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fil"><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,500..800&family=Onest:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#26080f);--ink:light-dark(#3a0d1f,#fff1e0);--soft:light-dark(#76505d,#d3aeb0);--line:light-dark(#ead9dd,#54202e);--fill:light-dark(#f8eff1,#3a101b);--mango:#ffc21a;--ox:#3a0d1f;--blue:light-dark(#2148e0,#9db3ff);--act:light-dark(#3a0d1f,#ffc21a);--onact:light-dark(#fff,#3a0d1f);--heart:light-dark(#d81f4a,#ff7d95)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.logo{font-family:Anybody,Onest,sans-serif;font-stretch:125%;font-weight:750;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5.4vw,50px)}h2{font-size:22px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;background:var(--fill);padding:0 16px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+svg{display:block}.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.main{background:var(--act);color:var(--onact);display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px}
+.sq{width:44px;padding:0;display:grid;place-items:center;background:none;flex:none}.sq:hover:enabled{background:var(--fill)}
+.small{font-size:14px;color:var(--soft)}
+/* frame */
+nav{position:fixed;z-index:5;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding:6px 8px}
+nav a{display:grid;justify-items:center;gap:2px;padding:7px 0;border-radius:12px;color:var(--soft);text-decoration:none;font-size:13px;font-weight:600}
+nav a[aria-current]{background:var(--mango);color:var(--ox)}
+nav .logo{display:none}
+main{padding-bottom:84px}
+.wrap{max-width:1000px;margin:auto;padding:28px 20px}
+.logo{display:flex;align-items:center;gap:10px;font-size:20px}
+/* home */
+.hero{background:var(--mango);color:var(--ox);overflow:hidden}
+.hero .wrap{padding-block:22px 34px}
+#wave{width:100%;height:clamp(190px,37vw,370px);margin:4px 0 14px;fill:none;stroke:var(--ox);overflow:visible}
+.start{display:flex;gap:8px;margin-top:20px;background:#fff;border-radius:18px;padding:8px}
+.start input{flex:1;border:0;background:none;color:var(--ox);padding:0 12px;min-height:52px;outline-offset:-3px}.start input::placeholder{color:#76505d}
+.start .main{background:var(--ox);color:#fff}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.sec+.sec{margin-top:40px}
+.projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.proj{position:relative;border-radius:18px;background:var(--fill)}
+.proj .open{display:block;width:100%;text-align:start;background:none;padding:18px 58px 18px 18px;border-radius:18px;font-weight:400}
+.proj b{display:block;font-size:17px;overflow-wrap:anywhere}.proj .sq{position:absolute;top:10px;right:8px}
+.faces{display:flex;margin-top:16px}.faces .orb{width:40px;height:40px;margin-right:-8px;border:2px solid var(--fill)}
+.favs{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px}
+.favs button{flex:none;width:104px;background:none;padding:6px;display:grid;justify-items:center;gap:8px;font-size:14px;align-content:start}
+.favs .orb{width:76px;height:76px}
+.next{list-style:none;padding:0;margin:0;columns:2 260px;column-gap:32px}
+.next li{break-inside:avoid;padding:11px 0;border-bottom:1px solid var(--line)}.next b{display:block}
+/* orbs */
+.orb{border-radius:50%;width:54px;height:54px;flex:none;display:block}
+/* script */
+.title{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#name{flex:1;border:0;background:none;font:750 clamp(24px,4vw,34px)/1.2 Anybody,sans-serif;font-stretch:125%;padding:6px 0;border-bottom:2px solid transparent}
+#name:focus{outline:0;border-color:var(--blue)}
+.lines{list-style:none;margin:18px 0;padding:0}
+.lines li{display:grid;grid-template-columns:54px 1fr;gap:2px 14px;padding:16px 12px;margin-inline:-12px;border-radius:18px}
+.lines li.now{background:var(--mango);color:var(--ox)}.lines li.now .small{color:var(--ox)}
+.lines li>.orbbtn{padding:0;background:none;width:54px;height:54px;border-radius:50%}
+.bar{display:flex;align-items:center;flex-wrap:wrap}.bar .who{background:none;padding:0 6px 0 0;margin-right:auto;text-align:start;display:flex;align-items:center;gap:6px}
+.lines textarea{grid-column:2;width:100%;border:0;background:none;resize:none;field-sizing:content;min-height:52px;padding:4px 0;font-size:18px;line-height:1.55;overflow:hidden}
+.lines textarea:focus{outline:0;box-shadow:0 2px 0 var(--blue)}.lines textarea::placeholder{color:var(--soft)}
+.lines li.now textarea::placeholder{color:var(--ox)}
+.dock{position:sticky;bottom:76px;background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:12px;display:grid;grid-template-columns:1fr auto;gap:10px 18px;align-items:center;margin-top:24px}
+.dock label{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600}.dock input{flex:1;accent-color:var(--blue);height:44px}
+.dock output{width:42px}
+/* voices */
+.pick{background:var(--mango);color:var(--ox);border-radius:16px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:18px;font-weight:600}.pick button{background:var(--ox);color:#fff}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.filters input{flex:1 1 100%;min-height:52px;border:2px solid var(--line);border-radius:14px;background:none;padding:0 16px}
+.filters select{min-height:44px;border:0;border-radius:12px;background-color:var(--fill);padding:0 10px;font-weight:600;flex:1 1 130px}.filters option{background:var(--bg);color:var(--ink)}
+.filters select.on,.filters button[aria-pressed=true]{background:var(--act);color:var(--onact)}
+.voices{list-style:none;margin:8px 0 0;padding:0}
+.voices li{display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
+.voices .orbbtn{position:relative;padding:0;background:none;border-radius:50%;width:54px;height:54px;flex:none}
+.voices .txt{flex:1}.voices b{display:block;line-height:1.3}
+.heart[aria-pressed=true]{color:var(--heart)}.heart[aria-pressed=true] .ic{fill:currentColor}
+.empty{padding:36px 0;display:grid;gap:14px;justify-items:start}
+#toast{position:fixed;z-index:9;left:50%;bottom:92px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ox);color:#fff;border:1px solid #76505d;border-radius:14px;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:12px;min-height:52px}
+#toast button{background:var(--mango);color:var(--ox)}#toast button[hidden]+*{display:none}
+dialog{border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);padding:24px;width:min(440px,calc(100% - 32px))}dialog::backdrop{background:#26080faa}dialog p{margin:10px 0 18px}dialog input{width:100%;height:52px;border:2px solid var(--line);border-radius:14px;background:none;padding:0 14px;margin-bottom:16px}.acts{display:flex;flex-wrap:wrap;gap:10px}.acts button{min-height:48px}#keyerr{color:var(--heart);margin:0 0 14px}a{color:var(--blue)}
+@media(min-width:1000px){
+nav{inset:0 auto 0 0;width:212px;display:flex;flex-direction:column;gap:6px;border:0;border-right:1px solid var(--line);padding:24px 14px}
+nav .logo{display:flex;background:none!important;color:var(--ink)!important;margin:0 0 20px;font-size:19px;padding:0 6px}nav a{display:flex;align-items:center;gap:12px;font-size:16px;padding:11px 12px}
+main{margin-left:212px;padding-bottom:24px}.hero .logo{display:none}.dock{bottom:16px}#toast{bottom:24px}}
+@media(max-width:560px){.head button{flex:none;padding:0 12px;font-size:14px}.head h2{font-size:19px}.voices li{gap:10px}.voices .orbbtn,.voices .orb{width:46px;height:46px}.voices .heart{width:36px}.voices .use{padding:0 11px}.voices .txt{line-height:1.35}.start{flex-direction:column}.lines li{grid-template-columns:44px 1fr}.lines li>.orbbtn,.lines .orb{width:44px;height:44px}.lines textarea{grid-column:1/-1}.lines .bar{flex-wrap:nowrap}.lines .sq{width:36px}.bar .who{overflow:hidden}.dock{grid-template-columns:1fr auto;gap:8px}.dock label{gap:6px}.dock output{width:30px}.dock .main{padding:0 14px}#name{font-size:20px}}
+</style></head><body>
+<nav aria-label="Pangunahin"></nav>
+<main>
+<section id="v-home">
+ <div class="hero"><div class="wrap"><div class="logo"><svg width="46" height="24" viewBox="-24 -13 48 26" class="mark" fill="none" stroke="currentColor" stroke-width="5"></svg>InfinityLab</div>
+ <svg id="wave" viewBox="-500 -190 1000 380" aria-hidden="true"></svg>
+ <h1>Ano ang gusto mong iparinig?</h1>
+ <form class="start" id="startform"><input id="quick" autocomplete="off" aria-label="Unang linya" placeholder="Isulat ang unang linya…"><button class="main">Gumawa ng script</button></form></div></div>
+ <div class="wrap"><div class="sec"><div class="head"><h2>Mga proyekto</h2><button id="new1">Bagong script</button></div><div class="projects" id="recent"></div></div>
+ <div class="sec"><div class="head"><h2>Mga boses ng Boxaboos</h2><button id="allbx">Tingnan lahat</button></div><div class="favs" id="bx"></div></div>
+ <div class="sec"><div class="head"><h2>Mga paborito mong boses</h2><button data-go="boses">Lahat ng boses</button></div><div class="favs" id="favs"></div></div>
+ <div class="sec" id="api" hidden><div class="head"><h2>ElevenLabs</h2><button id="keybtn"></button></div><p id="apitext"></p></div>
+ <div class="sec"><h2 style="margin-bottom:6px">Mga susunod na tool</h2><p class="small">Hindi pa gumagana ang mga ito.</p><ul class="next" id="next"></ul></div></div>
+</section>
+<section id="v-script" hidden><div class="wrap">
+ <div class="title"><input id="name" aria-label="Pangalan ng proyekto" maxlength="80"><button id="new2">Bago</button></div>
+ <p class="small" id="stats"></p><ol class="lines" id="lines"></ol>
+ <div class="acts"><button id="add">Magdagdag ng linya</button><button id="dl" hidden>I-download ang MP3</button></div>
+ <p class="small" style="margin-top:16px" id="note"></p>
+ <div class="dock"><label for="speed">Bilis <input id="speed" type="range" min="0.6" max="1.5" step="0.1"><output id="speedout"></output></label><button class="main" id="play"></button></div>
+</div></section>
+<section id="v-boses" hidden><div class="wrap">
+ <div class="pick" id="pick" hidden><span id="picktext"></span><button id="cancelpick">Kanselahin</button></div>
+ <h1>Mga boses</h1>
+ <div class="filters" id="filters"></div><p class="small" id="count" role="status"></p><ul class="voices" id="voices"></ul>
+</div></section>
+<section id="v-proyekto" hidden><div class="wrap"><div class="head" style="margin-bottom:22px"><h1>Mga proyekto</h1><button class="main" id="new3">Bago</button></div><div class="projects" id="all"></div><p class="small" style="margin-top:20px"><span id="where">Naka-save lang sa browser na ito ang mga proyekto.</span></p></div></section>
+</main>
+<dialog id="ask" aria-labelledby="askh"><h2 id="askh">Gumawa ng tunay na boses?</h2><p id="asktext"></p><form method="dialog" class="acts"><button class="main" value="yes">Gumawa</button><button value="dev" id="askdev">Boses ng device muna</button><button value="">Kanselahin</button></form></dialog>
+<dialog id="keydlg" aria-labelledby="keyh"><h2 id="keyh">ElevenLabs API key</h2><p>Gumawa ng key sa elevenlabs.io, sa Developers at API Keys. Bigyan lang ito ng access sa Text to Speech at User (Read). Sa Google account mo lang ito ise-save.</p><form id="keyform"><input id="key" type="password" autocomplete="off" aria-label="API key" placeholder="I-paste ang key"><p id="keyerr" role="alert" hidden></p><div class="acts"><button class="main" id="keysave">I-save ang key</button><button type="button" id="keycancel">Kanselahin</button></div></form></dialog>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo">Ibalik</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const P={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',script:'M4 6h16M4 12h10M4 18h7M17 13v8M21 16v2',boses:'M12 3v18M7 8v8M17 8v8M2 11v2M22 11v2',proyekto:'M3 6h7l2 3h9v11H3z',play:'M7 4l13 8-13 8z',stop:'M6 6h12v12H6z',heart:'M12 20S3 14.500 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 14.500 12 20 12 20z',up:'M6 14l6-6 6 6',down:'M6 10l6 6 6-6',x:'M6 6l12 12M18 6L6 18'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+
+/* Sample voices. Papalitan ng listahan mula sa voice API. */
+const V=`lira|Lira|Malinaw at magiliw|Filipino|Kuwento|Babae|Bata pa|1.15
+tatang|Tatang Isko|Matandang kuwentista|Filipino|Kuwento|Lalaki|Matanda|.6
+bituin|Bituin|Malambing na pampatulog|Filipino|Kuwento|Babae|Nasa gitna|1
+kidlat|Kidlat|Masiglang bida|Filipino|Karakter|Lalaki|Bata pa|1.25
+gabi|Gabi|Mahina at nakakakilabot|Filipino|Kuwento|Babae|Nasa gitna|.75
+bantay|Bantay|Makulit na aso|Filipino|Karakter|Lalaki|Bata pa|1.6
+aling|Aling Rosa|Palengkerang palabiro|Filipino|Karakter|Babae|Matanda|.95
+mateo|Mateo|Seryosong tagapagbalita|Filipino|Balita|Lalaki|Nasa gitna|.8
+tala|Tala|Batang mausisa|Filipino|Karakter|Babae|Bata pa|1.7
+ramon|Ramon|Buo at mapanghikayat|Filipino|Patalastas|Lalaki|Nasa gitna|.7
+mayumi|Mayumi|Kalmadong guro|Filipino|Pagtuturo|Babae|Nasa gitna|1.05
+pulo|Pulô|Kuwela sa usapan|Filipino|Usapan|Lalaki|Bata pa|1.1
+hiraya|Hiraya|Mahiwagang diwata|Filipino|Karakter|Babae|Nasa gitna|1.35
+diego|Diego|Paliwanag na walang paligoy|Filipino|Pagtuturo|Lalaki|Nasa gitna|.9
+june|June|Warm everyday chat|English|Usapan|Babae|Bata pa|1.1
+walt|Walt|Slow, gravelly storyteller|English|Kuwento|Lalaki|Matanda|.55
+nova|Nova|Crisp product explainer|English|Patalastas|Babae|Nasa gitna|1
+finch|Finch|Nervous little sidekick|English|Karakter|Lalaki|Bata pa|1.5
+harlan|Harlan|Steady documentary read|English|Balita|Lalaki|Nasa gitna|.75
+posy|Posy|Bouncy cartoon friend|English|Karakter|Babae|Bata pa|1.75
+elena|Elena|Cálida y cercana|Español|Usapan|Babae|Nasa gitna|1
+bruno|Bruno|Voz de radio|Español|Patalastas|Lalaki|Nasa gitna|.8
+haru|Haru|やさしい語り|日本語|Kuwento|Lalaki|Bata pa|1
+sora|Sora|明るいアニメ声|日本語|Karakter|Babae|Bata pa|1.5`.split('\n').map((r,i)=>{const [id,name,desc,lang,cat,sex,age,pitch]=r.split('|');return{id,name,desc,lang,cat,sex,age,pitch:+pitch,i}});
+/* Mga boses ng Boxaboos: id|pangalan|ugali|pitch ng device|voice_id para sa voice API. Ang tunay na recording ay nasa boses/<id>.mp3. */
+const BX='Boxaboos';
+for(const r of `bx-mykie|Mykie|Matulunging bida, laging baligtad ang bag|1.2|IRHApOXLvnW57QJPQH2P
+bx-leia|Leia|Masayahin at mapaglaro|1.5|BZgkqPqms7Kj9ulSkVzn
+bx-hoof|Professor Hoof|Mabait at marunong na guro|.7|NOpBlnGInO9m6vDvFkFC
+bx-iggy|Iggy|Sobrang excited, mahilig sa cookie|1.7|qXpMhyvQqiRxWQs4qSSB
+bx-aralie|Aralie|Malambing na unicorn na may pakpak|1.6|r1KmysJdVYZjJCm4mL3b
+bx-lou|Lou|Masigla, mahilig magtayo ng tore|1.65|tnSpp4vdxKPjI9w0GnoV
+bx-jero|Jero|Kalmado at maalaga|.95|Gubgw9l4dtIoQA9YZHgx
+bx-karlo|Karlo|Mabait at laging tumutulong|.85|HIGUfNOdjuWQwwapnTRW
+bx-riza|Riza|Masaya at mapagbigay|1.4|5l5f8iK3YPeGga21rQIX
+bx-clippy|Clippy|Robot na nagbi-beep boop|1.9|YOq2y2Up4RgXP2HyXjE5
+bx-gili|Gili|Mausisa, laging may tanong|1.3|eXpIbVcVbLo8ZJQDlDnl
+bx-zippy|Zippy|Kumpiyansa at mabilis na fox|1.25|7EzWGsX10sAS4c9m9cPf
+bx-meryll|Meryll|Malambing at masayahin|1.55|BpjGufoPiobT79j2vtj4
+bx-meli|Meli|Makulit, cookie ang laging gusto|1.45|DODLEQrClDo8wCz460ld
+bx-zumi|Zumi|Laging inaantok pero tapat sa pangako|1.1|1SM7GgM6IMuvQlz2BwM3
+bx-prilly|Prilly|Mapilit na unggoy na natututong mag-isip muna|1.8|exsUS4vynmxd379XN4yO`.split('\n')){const [id,name,desc,pitch,api]=r.split('|');V.push({id,name,desc,lang:'English',cat:BX,sex:'',age:'',pitch:+pitch,api,i:V.length})}
+const voice=id=>V.find(v=>v.id===id)||V[0];
+const LANG={Filipino:'fil-PH',English:'en-US','Español':'es-ES','日本語':'ja-JP'};
+const HELLO={Filipino:n=>`Kumusta! Ako si ${n}. Ano ang babasahin natin?`,English:n=>`Hi, I'm ${n}. What are we reading today?`,'Español':n=>`Hola, soy ${n}. ¿Qué leemos hoy?`,'日本語':n=>`こんにちは、${n}です。`};
+
+/* Bawat boses ay isang Lissajous loop, ang hugis ng tunog sa oscilloscope. 1:2 ang infinity. */
+const R=[[1,2],[2,3],[3,4],[1,3],[3,2],[2,5],[3,5],[4,3]],C=[['#ffc21a','#3a0d1f'],['#2148e0','#fff'],['#ff8fa3','#3a0d1f'],['#3a0d1f','#ffc21a'],['#a9d4ff','#3a0d1f'],['#d81f4a','#fff']];
+const loop=(a,b,p,w,h,n=140)=>{let d='';for(let i=0;i<=n;i++){const t=i/n*Math.PI*2;d+=(i?'L':'M')+(Math.sin(a*t+p)*w).toFixed(1)+' '+(Math.sin(b*t)*h).toFixed(1)}return d};
+const orbPath=(v,s=0)=>{const [a,b]=R[v.i*3%8];return loop(a,b,.5+v.i*.37+s,27,27)};
+const orb=v=>{const [bg,fg]=C[v.i%6];return `<svg class="orb" data-v="${v.id}" viewBox="-50 -50 100 100" style="background:${bg}" aria-hidden="true"><path d="${orbPath(v)}" fill="none" stroke="${fg}" stroke-width="4" stroke-linejoin="round"/></svg>`};
+for(const m of document.querySelectorAll('.mark'))m.innerHTML=`<path d="${loop(1,2,0,20,9)}"/>`;
+$('wave').innerHTML='<path stroke-width="3"/>'.repeat(9);
+const wave=s=>[...$('wave').children].forEach((el,k)=>{const q=(k-4)/4;let d='';for(let i=0;i<=720;i++){const t=i/720*Math.PI*2,env=.25+.75*Math.abs(Math.sin(t*1.5+s*.4)*Math.cos(t*3.5-s*.3)),o=q*46*env*Math.sin(t*38+s*3)+q*15,x=Math.sin(t)*430,y=Math.sin(2*t)*125,dx=Math.cos(t)*430,dy=Math.cos(2*t)*250,l=Math.hypot(dx,dy);d+=(i?'L':'M')+(x-dy/l*o).toFixed(1)+' '+(y+dx/l*o).toFixed(1)}el.setAttribute('d',d)});
+wave(1);
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+
+/* Sa Google Apps Script, may server: Code.gs. Sa ibang lugar, boses ng device lang. */
+const GS=!!(window.google&&google.script&&google.script.run),BOOT=window.BOOT||{},SAMPLES=window.SAMPLES||{};
+const server=(fn,...a)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
+let hasKey=!!BOOT.key,left=null,route='home';
+
+/* State */
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),KEY='infinitylab-1';
+const sample=()=>({id:uid(),name:'Si Pagong at si Matsing',speed:1,at:Date.now(),lines:[['tatang','Noong unang panahon, may nakitang puno ng saging sina Pagong at Matsing sa tabi ng ilog.'],['kidlat','Akin ang itaas! May mga dahon na, siguradong mauunang mamunga!'],['pulo','Sige, sa akin na ang ibaba. May ugat naman.'],['tatang','Pagkalipas ng ilang linggo, isa lang sa dalawang tanim ang nabuhay.']].map(([v,text])=>({id:uid(),v,text}))});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(GS&&BOOT.state&&(!S||(BOOT.state.t||0)>=(S.t||0)))S=BOOT.state;
+if(!S||!Array.isArray(S.projects)){const p=sample();S={projects:[p],cur:p.id,fav:['lira','tatang','kidlat','bituin','june']}}
+let saveFailed=false;
+let dirty=false,sending=false,saveTimer;
+const push=async()=>{clearTimeout(saveTimer);if(sending||!dirty)return;dirty=false;sending=true;let bad='';try{const x=await server('saveState',JSON.stringify(S));bad=x.error||''}catch{bad='Hindi na-save sa Google. Susubukan ulit sa susunod na pagbabago.'}sending=false;if(bad)toast(bad);else if(dirty)push()};
+const save=()=>{S.t=Date.now();if(GS){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(push,1500)}try{localStorage.setItem(KEY,JSON.stringify(S))}catch{if(!GS&&!saveFailed){saveFailed=true;toast('Hindi makapag-save ang browser na ito. Mawawala ang script kapag isinara.')}}};
+const cur=()=>S.projects.find(p=>p.id===S.cur)||S.projects[0];
+const touch=()=>{cur().at=Date.now();save()};
+let picking=null,F={q:'',lang:'',cat:'',sex:'',age:'',fav:false},tt;
+const toast=(m,undo)=>{clearTimeout(tt);$('tmsg').textContent=m;$('undo').hidden=!undo;$('undo').onclick=()=>{undo();$('toast').hidden=true};$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,undo?8000:5000)};
+
+/* Engine: ElevenLabs para sa mga boses na may `api` kapag nasa Apps Script, boses ng device para sa iba. */
+const synth=window.speechSynthesis;
+let run=0,playing=null,busy=false;
+const audio=new Audio(),made=new Map(),MAX=3000;
+const real=v=>GS&&hasKey&&!!v.api,keyOf=it=>it.v.api+'|'+it.text.trim(),plain=t=>t.replace(/\[[^\]]*\]/g,' ');
+const mp3=b=>'data:audio/mpeg;base64,'+b;
+const make=it=>{const k=keyOf(it);if(!made.has(k)){const p=server('tts',it.v.api,it.text.trim()).then(x=>{if(x.error)throw Object.assign(Error(x.error),{shown:true});if(!x.cached)left=null;p.done=true;return x.audio});p.catch(()=>made.delete(k));made.set(k,p)}return made.get(k)};
+const sound=(src,speed)=>new Promise((ok,no)=>{audio.onended=ok;audio.onerror=()=>no(Error('audio'));audio.src=src;audio.playbackRate=audio.defaultPlaybackRate=speed;audio.play().catch(no)});
+/* Itatanong muna bago gumastos ng credits. Ibinabalik: 'yes', 'dev', o ''. */
+async function consent(items,dev=true){const need=[...new Map(items.filter(it=>real(it.v)&&!(made.get(keyOf(it))||{}).done).map(it=>[keyOf(it),it])).values()];if(!need.length)return 'yes';
+ const long=need.find(it=>it.text.trim().length>MAX);if(long){toast(`Hanggang ${MAX.toLocaleString()} character lang ang bawat linya. Hatiin ang linya ni ${long.v.name}.`);return ''}
+ const n=need.reduce((a,it)=>a+[...it.text.trim()].length,0);if(left===null)try{left=(await server('credits')).left}catch{}
+ $('asktext').textContent=`${need.length} linya, mga ${n.toLocaleString()} character ang ibabawas sa ElevenLabs credits mo.`+(left===null?'':` May natitira kang ${left.toLocaleString()}.`+(n>left?' Mukhang kulang ito.':''));
+ $('askdev').hidden=!dev;const d=$('ask');d.returnValue='';d.showModal();return new Promise(ok=>d.addEventListener('close',()=>ok(d.returnValue),{once:true}))}
+const devVoice=l=>{const vs=synth?synth.getVoices():[],c=LANG[l].slice(0,2)==='fi'?['fil','tl']:[LANG[l].slice(0,2)];return vs.find(v=>c.includes(v.lang.toLowerCase().split(/[-_]/)[0]))};
+const chunks=t=>(t.match(/[^.!?…。！？\n]+[.!?…。！？]*/g)||[]).flatMap(s=>s.match(/.{1,170}(\s|$)|.{1,170}/g)||[]).map(s=>s.trim()).filter(s=>/[\p{L}\p{N}]/u.test(s));
+const speak=(text,v,speed)=>new Promise((ok,no)=>{const u=new SpeechSynthesisUtterance(text);u.lang=LANG[v.lang];const d=devVoice(v.lang);if(d)u.voice=d;u.pitch=v.pitch;u.rate=speed;const w=setTimeout(()=>no(Error('silent')),6000);u.onstart=()=>clearTimeout(w);u.onend=()=>{clearTimeout(w);ok()};u.onerror=e=>{clearTimeout(w);no(e)};window._u=u;synth.speak(u)});
+const stop=()=>{run++;playing=null;busy=false;audio.onended=audio.onerror=null;audio.pause();if(synth)synth.cancel();mark()};
+async function start(kind,items,speed){
+ stop();let me=run,mode='yes';
+ if(kind!=='hello'){mode=await consent(items);if(me!==run||!mode)return}
+ const live=it=>kind!=='hello'&&mode==='yes'&&real(it.v);
+ if(items.some(it=>!live(it))&&(!synth||!window.SpeechSynthesisUtterance))return toast('Walang boses ang browser na ito. Subukang buksan sa Chrome.');
+ try{for(let i=0;i<items.length;i++){const it=items[i];playing={kind,line:it.line,v:it.v.id};
+  if(live(it)){const wait=make(it);busy=!wait.done;mark();const b=await wait;if(me!==run)return;busy=false;mark();if(items[i+1]&&live(items[i+1]))make(items[i+1]).catch(()=>{});await sound(mp3(b),speed);if(me!==run)return}
+  else{mark();for(const c of chunks(plain(it.text))){await speak(c,it.v,speed);if(me!==run)return}}}}
+ catch(e){if(me===run)toast(e&&e.shown?e.message:live({v:voice(playing.v)})?'Hindi natapos ang boses. I-check ang internet at subukan ulit.':'Hindi tumunog ang boses ng device. I-check ang text-to-speech sa settings, o buksan sa Chrome.')}
+ if(me===run)stop()}
+const said=()=>cur().lines.filter(l=>chunks(plain(l.text)).length),items=()=>said().map(l=>({line:l.id,v:voice(l.v),text:l.text}));
+function mark(){
+ for(const li of $('lines').children)li.classList.toggle('now',!!playing&&playing.line===li.dataset.id);
+ const on=playing&&playing.kind==='all';$('play').innerHTML=ic(on?'stop':'play')+(on?busy?'Ginagawa…':'Itigil':'Pakinggan');$('play').disabled=!on&&!said().length;
+ for(const b of document.querySelectorAll('[data-hear]')){const p=playing&&playing.kind==='hello'&&playing.v===b.dataset.hear;b.setAttribute('aria-pressed',!!p)}
+ for(const b of document.querySelectorAll('[data-act=play]')){const p=playing&&playing.kind==='line'&&playing.line===b.closest('li').dataset.id;b.innerHTML=ic(p?'stop':'play');b.setAttribute('aria-label',p?'Itigil':'Pakinggan ang linya')}
+ if(playing&&!raf&&!still.matches)raf=requestAnimationFrame(tick)}
+let raf=0;
+function tick(t){raf=0;for(const o of document.querySelectorAll('.orb')){const on=playing&&playing.v===o.dataset.v&&(!o.closest('.lines')||o.closest('li').dataset.id===playing.line);if(on||o.moved){o.firstChild.setAttribute('d',orbPath(voice(o.dataset.v),on?t/350:0));o.moved=on}}if(playing)raf=requestAnimationFrame(tick)}
+const hello=id=>{if(playing&&playing.kind==='hello'&&playing.v===id)return stop();const v=voice(id),dev=()=>start('hello',[{v,text:HELLO[v.lang](v.name)}],1);if(!v.api)return dev();
+ stop();const me=run,alt=()=>{if(me===run){dev();toast(`Hindi mabuksan ang recording ni ${v.name}, kaya boses ng device muna.`)}};playing={kind:'hello',v:id};mark();
+ sound(SAMPLES[id]?mp3(SAMPLES[id]):`boses/${id}.mp3`,1).then(()=>{if(me===run)stop()},alt)};
+
+/* Views */
+const views=[['home','Home'],['script','Script'],['boses','Mga boses'],['proyekto','Proyekto']];
+document.querySelector('nav').innerHTML=`<div class="logo"><svg width="34" height="19" viewBox="-24 -13 48 26" fill="none" stroke="currentColor" stroke-width="5"><path d="${loop(1,2,0,20,9)}"/></svg>InfinityLab</div>`+views.map(([k,n])=>`<a href="#${k}">${ic(k)}${n}</a>`).join('');
+const go=k=>{if(GS){if(k!==route)google.script.history.push({},null,k);route=k;show()}else if(location.hash==='#'+k)show();else location.hash=k};
+function show(){let k=GS?route:location.hash.slice(1);if(!views.some(v=>v[0]===k))k='home';stop();if(k!=='boses')picking=null;
+ for(const [v] of views)$('v-'+v).hidden=v!==k;
+ for(const a of document.querySelectorAll('nav a'))a.hash==='#'+k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+ ({home:drawHome,script:drawScript,boses:drawVoices,proyekto:drawHome})[k]();scrollTo(0,0)}
+const card=p=>{const vs=[...new Set(p.lines.map(l=>l.v))];return `<div class="proj" data-id="${esc(p.id)}"><button class="open"><b>${esc(p.name||'Walang pangalan')}</b><span class="small">${p.lines.length} linya, ${new Date(p.at).toLocaleDateString('fil-PH',{month:'short',day:'numeric'})}</span><span class="faces">${vs.slice(0,5).map(v=>orb(voice(v))).join('')}</span></button><button class="sq del" aria-label="Burahin ang ${esc(p.name)}">${ic('x')}</button></div>`};
+async function drawApi(){if(!GS)return;$('api').hidden=false;$('keybtn').textContent=hasKey?'Palitan ang key':'Ilagay ang API key';const t=()=>$('apitext').textContent=!hasKey?'Ilagay ang API key para basahin ng tunay na boses ng Boxaboos ang mga isusulat mo.':left===null?'Nakakabit na.':`Nakakabit na. ${left.toLocaleString()} credits ang natitira.`;t();if(hasKey&&left===null)try{left=(await server('credits')).left;t()}catch{}}
+function drawHome(){drawApi();const ps=[...S.projects].sort((a,b)=>b.at-a.at),none='<p class="small">Wala pang proyekto. Gumawa ng bagong script para magsimula.</p>';
+ $('recent').innerHTML=ps.slice(0,3).map(card).join('')||none;$('all').innerHTML=ps.map(card).join('')||none;
+ const face=v=>`<button data-hear="${v.id}" aria-label="Pakinggan si ${v.name}">${orb(v)}${v.name}</button>`;$('bx').innerHTML=V.filter(v=>v.api).map(face).join('');
+ $('favs').innerHTML=S.fav.map(f=>face(voice(f))).join('')||'<p class="small">Pindutin ang puso sa isang boses para lumabas dito.</p>'}
+const grow=t=>{if(!CSS.supports('field-sizing','content')){t.style.height='auto';t.style.height=t.scrollHeight+'px'}};
+function stats(){const p=cur(),n=p.lines.reduce((a,l)=>a+[...l.text].length,0);$('stats').textContent=`${n.toLocaleString()} character, ${new Set(p.lines.map(l=>l.v)).size} boses`;$('play').disabled=!playing&&!said().length}
+function drawScript(){if(!S.projects.length)return create('');const p=cur();S.cur=p.id;$('name').value=p.name;$('speed').value=p.speed;$('speedout').textContent=p.speed+'x';
+ $('lines').innerHTML=p.lines.map((l,i)=>{const v=voice(l.v);return `<li data-id="${esc(l.id)}"><button class="orbbtn" data-act="voice" aria-label="Palitan ang boses ni ${v.name}">${orb(v)}</button><div><div class="bar"><button class="who" data-act="voice">${v.name}${ic('down')}</button><button class="sq" data-act="play">${ic('play')}</button><button class="sq" data-act="up" aria-label="Itaas" ${i?'':'disabled'}>${ic('up')}</button><button class="sq" data-act="down" aria-label="Ibaba" ${i<p.lines.length-1?'':'disabled'}>${ic('down')}</button><button class="sq" data-act="del" aria-label="Burahin ang linya">${ic('x')}</button></div></div><textarea id="t-${esc(l.id)}" rows="1" aria-label="Linya ${i+1}, ${v.name}" placeholder="Ano ang sasabihin ni ${v.name}?">${esc(l.text)}</textarea></li>`}).join('');
+ for(const t of $('lines').querySelectorAll('textarea'))grow(t);note();stats();mark()}
+function note(){const vs=cur().lines.map(l=>voice(l.v)),dev=vs.filter(v=>!real(v)),anyReal=vs.length>dev.length;$('dl').hidden=!(GS&&hasKey&&vs.some(v=>v.api));
+ if(anyReal&&!dev.length){$('note').textContent='Tunay na boses mula sa ElevenLabs. Puwedeng maglagay ng damdamin sa simula ng linya, gaya ng [excited] o [whispers].';return}
+ const miss=[...new Set(dev.map(v=>v.lang))].filter(l=>!devVoice(l));$('note').textContent=(anyReal?'Tunay na boses ang Boxaboos. Boses ng device ang iba.':'Preview gamit ang boses ng device, kaya magkakahawig pa ang mga tunog.')+(miss.length?` Walang ${miss.join(', ')} na boses dito, kaya maaaring iba ang bigkas.`:'')+(!anyReal&&vs.some(v=>v.api)?' Para marinig ang tunay na boses ng Boxaboos, pindutin ang bilog nila sa Mga boses.':'')}
+const opt=(k,label)=>`<select id="f-${k}" data-f="${k}" aria-label="${label}"><option value="">${label}</option>${[...new Set(V.map(v=>v[k]).filter(Boolean))].map(o=>`<option>${o}</option>`).join('')}</select>`;
+$('filters').innerHTML=`<input id="f-q" type="search" placeholder="Hanapin ang pangalan o tunog" aria-label="Maghanap ng boses">${opt('lang','Wika')}${opt('cat','Gamit')}${opt('sex','Kasarian')}${opt('age','Edad')}<button id="f-bx" aria-pressed="false">Boxaboos</button><button id="f-fav" aria-pressed="false">Paborito</button><button id="f-clear" hidden>I-clear</button>`;
+function drawVoices(){const pl=picking&&cur().lines.findIndex(l=>l.id===picking);$('pick').hidden=!picking;if(picking)$('picktext').textContent=`Pumili ng boses para sa linya ${pl+1}`;
+ for(const k of ['lang','cat','sex','age']){$('f-'+k).value=F[k];$('f-'+k).classList.toggle('on',!!F[k])}
+ $('f-fav').setAttribute('aria-pressed',F.fav);$('f-bx').setAttribute('aria-pressed',F.cat===BX);if($('f-q').value!==F.q)$('f-q').value=F.q;$('f-clear').hidden=!Object.values(F).some(Boolean);
+ const q=F.q.trim().toLowerCase(),r=V.filter(v=>(!q||(v.name+' '+v.desc+' '+v.cat).toLowerCase().includes(q))&&['lang','cat','sex','age'].every(k=>!F[k]||v[k]===F[k])&&(!F.fav||S.fav.includes(v.id))).sort((a,b)=>!!b.api-!!a.api);
+ $('count').textContent=`${r.length} boses. Pindutin ang bilog para marinig.`;
+ $('voices').innerHTML=r.map(v=>`<li data-id="${v.id}"><button class="orbbtn" data-hear="${v.id}" aria-label="Pakinggan si ${v.name}">${orb(v)}</button><div class="txt"><b>${v.name}</b><span>${v.desc}</span><br><span class="small">${v.lang}, ${v.api?v.cat:v.cat.toLowerCase()}</span></div><button class="sq heart" aria-pressed="${S.fav.includes(v.id)}" aria-label="Paborito si ${v.name}">${ic('heart')}</button><button class="use">${picking?'Piliin':'Gamitin'}</button></li>`).join('')||'<li class="empty">Walang boses na tumugma. Bawasan ang mga filter.</li>'}
+$('next').innerHTML=[['Voice changer','Palitan ang boses sa recording'],['Voice isolator','Alisin ang ingay sa likod'],['Voice clone','Gamitin ang sarili mong boses'],['Musika','Gumawa ng kanta mula sa paglalarawan'],['Captions at dubbing','Lagyan ng teksto o isalin ang video'],['Larawan at video','Gumawa ng eksena mula sa paglalarawan']].map(([a,b])=>`<li><b>${a}</b><span class="small">${b}</span></li>`).join('');
+
+/* Actions */
+function create(text,v){const p={id:uid(),name:'Bagong script',speed:1,at:Date.now(),lines:[{id:uid(),v:v||S.fav[0]||'lira',text}]};S.projects.push(p);S.cur=p.id;save();go('script');setTimeout(()=>{const t=$('lines').querySelector('textarea');if(t&&!text)t.focus()})}
+for(const i of ['new1','new2','new3'])$(i).onclick=()=>create('');
+$('startform').onsubmit=e=>{e.preventDefault();const t=$('quick').value.trim();$('quick').value='';create(t)};
+document.addEventListener('click',e=>{const a=e.target.closest('nav a');if(a&&GS){e.preventDefault();go(a.getAttribute('href').slice(1))}const h=e.target.closest('[data-hear]');if(h)hello(h.dataset.hear);const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);
+ const c=e.target.closest('.proj');if(!c)return;const id=c.dataset.id;
+ if(e.target.closest('.del')){const i=S.projects.findIndex(p=>p.id===id),[p]=S.projects.splice(i,1);save();drawHome();toast('Nabura ang proyekto.',()=>{S.projects.splice(i,0,p);save();drawHome()})}
+ else if(e.target.closest('.open')){S.cur=id;save();go('script')}});
+$('name').oninput=e=>{cur().name=e.target.value;touch()};
+$('speed').oninput=e=>{cur().speed=+e.target.value;$('speedout').textContent=e.target.value+'x';touch()};
+$('lines').oninput=e=>{const l=cur().lines.find(l=>l.id===e.target.closest('li').dataset.id);l.text=e.target.value;grow(e.target);touch();stats()};
+$('lines').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const p=cur(),id=b.closest('li').dataset.id,i=p.lines.findIndex(l=>l.id===id),l=p.lines[i],a=b.dataset.act;
+ if(a==='voice'){picking=id;return go('boses')}
+ if(a==='play'){if(playing&&playing.kind==='line'&&playing.line===id)return stop();if(!chunks(plain(l.text)).length)return toast('Lagyan muna ng teksto ang linyang ito.');return start('line',[{line:id,v:voice(l.v),text:l.text}],p.speed)}
+ stop();
+ if(a==='del'){p.lines.splice(i,1);toast('Nabura ang linya.',()=>{p.lines.splice(i,0,l);save();if(cur()===p&&!$('v-script').hidden)drawScript()})}
+ else{const j=i+(a==='up'?-1:1);[p.lines[i],p.lines[j]]=[p.lines[j],p.lines[i]]}
+ touch();drawScript()};
+$('add').onclick=()=>{const p=cur(),n=p.lines.length,l={id:uid(),v:n>1?p.lines[n-2].v:n?S.fav.find(f=>f!==p.lines[0].v)||'tatang':'lira',text:''};p.lines.push(l);touch();stop();drawScript();$('t-'+l.id).focus()};
+$('play').onclick=()=>{if(playing&&playing.kind==='all')return stop();start('all',items(),cur().speed)};
+$('dl').onclick=async()=>{stop();const all=items(),its=all.filter(it=>real(it.v)),skip=all.length-its.length,p=cur(),me=run;if(!its.length)return toast('Lagyan muna ng teksto ang mga linya ng Boxaboos.');if(await consent(its,false)!=='yes'||me!==run)return;
+ $('dl').disabled=true;$('dl').textContent='Ginagawa…';
+ try{const parts=[];for(const it of its)parts.push(Uint8Array.from(atob(await make(it)),c=>c.charCodeAt(0)));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'audio/mpeg'}));a.download=(p.name.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'infinitylab')+'.mp3';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast(skip?`Na-download, pero hindi kasama ang ${skip} linya na boses ng device.`:'Na-download ang MP3.')}
+ catch(e){toast(e&&e.shown?e.message:'Hindi natapos ang MP3. I-check ang internet at subukan ulit.')}
+ $('dl').disabled=false;$('dl').textContent='I-download ang MP3'};
+$('keybtn').onclick=()=>{$('key').value='';$('keyerr').hidden=true;$('keydlg').showModal()};
+$('keycancel').onclick=()=>$('keydlg').close();
+$('keyform').onsubmit=async e=>{e.preventDefault();const k=$('key').value.trim(),err=m=>{$('keyerr').textContent=m;$('keyerr').hidden=!m};if(!k)return err('I-paste muna ang key.');err('');$('keysave').disabled=true;
+ try{const x=await server('saveKey',k);if(x.error)err(x.error);else{hasKey=x.key;left=x.left;$('key').value='';$('keydlg').close();drawApi();toast('Nakakabit na ang ElevenLabs.')}}catch{err('Hindi maabot ang server. Subukan ulit.')}
+ $('keysave').disabled=false};
+$('f-q').oninput=e=>{F.q=e.target.value;stop();drawVoices()};
+$('filters').onchange=e=>{const k=e.target.dataset.f;if(k){F[k]=e.target.value;stop();drawVoices()}};
+$('f-fav').onclick=()=>{F.fav=!F.fav;stop();drawVoices()};
+$('f-bx').onclick=()=>{F.cat=F.cat===BX?'':BX;stop();drawVoices()};
+const clear=()=>({q:'',lang:'',cat:'',sex:'',age:'',fav:false});
+$('allbx').onclick=()=>{F={...clear(),cat:BX};go('boses')};
+$('f-clear').onclick=()=>{F=clear();stop();drawVoices()};
+$('cancelpick').onclick=()=>go('script');
+$('voices').onclick=e=>{const li=e.target.closest('li[data-id]');if(!li)return;const id=li.dataset.id;
+ if(e.target.closest('.heart')){const on=S.fav.includes(id);S.fav=on?S.fav.filter(f=>f!==id):[...S.fav,id];save();e.target.closest('.heart').setAttribute('aria-pressed',!on);if(F.fav)drawVoices()}
+ if(e.target.closest('.use')){if(picking){const l=cur().lines.find(l=>l.id===picking);if(l)l.v=id;touch();go('script')}else create('',id)}};
+if(synth&&synth.addEventListener)synth.addEventListener('voiceschanged',()=>{if(!$('v-script').hidden)note()});
+if(GS){$('where').textContent='Naka-save sa Google account mo ang mga proyekto.';google.script.history.setChangeHandler(e=>{route=e.location.hash||'home';show()});addEventListener('visibilitychange',()=>{if(document.hidden)push()})}else addEventListener('hashchange',show);
+addEventListener('pagehide',()=>synth&&synth.cancel());
+show();
+}
+</script></body></html>

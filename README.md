@@ -1,14 +1,22 @@
 # InfinityLab
 
-Voice studio web app: script na may maraming speaker, voice library, at mga proyekto.
+Voice studio web app: script na may maraming speaker, voice library (kasama ang 16 na character ng Boxaboos), at mga proyekto.
 
-Buksan ang `index.html` sa browser. Walang build step.
+## Dalawang paraan ng pagbukas
 
-## Estado
+- **Google Apps Script (`apps-script/`)**: may server, kaya tunay na boses ng ElevenLabs ang bumabasa sa mga linya ng Boxaboos. Naka-save ang mga proyekto sa Google account ng may-ari.
+- **`index.html` lang**: preview gamit ang boses ng device. Walang credits na nagagamit.
 
-- Gumagana: Home, script editor, voice picker (search, filters, paborito), mga proyekto (naka-save sa browser).
-- Preview: boses ng device (Web Speech API). Sample lang ang listahan ng boses at walang credits na nagagamit.
-- Boxaboos: nasa listahan ang 16 na character, may `voice_id` na para sa voice API. Ang sample recording nila ay nasa `boses/<id>.mp3`, na hindi kasama sa repo dahil public ito. Kapag wala ang file, boses ng device ang tutunog.
-- Susunod: server na may hawak ng voice API key, totoong voices at audio download, saka music, voice changer, isolator, clone, captions/dubbing, at image/video.
+Iisa ang page ng dalawa. Baguhin ang `index.html`, saka patakbuhin ang `python3 build.py` para magawa ang `apps-script/Index.html`.
 
-Ang voice engine ay nasa bahaging `Engine` ng `index.html`. Huwag ilagay ang API key sa file na ito; dapat nasa server.
+## Pag-deploy sa Apps Script
+
+1. Gumawa ng project sa script.google.com at ilagay ang `Code.gs`, `Index.html`, at `appsscript.json` (o i-import ang `infinitylab.json` sa Drive API).
+2. Deploy, New deployment, Web app. Execute as: Me. Who has access: **Only myself**. Credits mo ang gagamitin ng sinumang makakabukas.
+3. Buksan ang web app at ilagay ang ElevenLabs API key sa Home. Sa Script Properties lang ito nase-save.
+
+## Mga recording
+
+Ang mga sample ng Boxaboos ay nasa `boses/<id>.mp3` at `apps-script/Samples.html`. Hindi sila kasama sa repo dahil public ito. Kapag wala sila, boses ng device ang tutunog.
+
+Huwag ilagay ang API key sa alinmang file dito.
