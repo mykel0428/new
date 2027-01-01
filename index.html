@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>InfinityLab</title>
 <meta name="claude:search" content="InfinityLab, a voice studio web app. Write a script with several speakers, pick a voice for each line, and hear a preview using the device's own speech. Includes the 16 characters of the Boxaboos preschool series, a voice library with search, filters and favorites, plus saved projects. Paste a script and it becomes an animated video with painted characters, voices and captions.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,500..800&family=Onest:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,500..800&family=Onest:wght@400;500;600;700&family=Patrick+Hand&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d1330);--ink:light-dark(#151c3d,#eef1ff);--soft:light-dark(#555e82,#aab3da);--line:light-dark(#dde2f4,#28315c);--fill:light-dark(#eef1fb,#1b2350);--mango:#ffc928;--ox:#151c3d;--blue:light-dark(#2447d6,#9db3ff);--act:light-dark(#2447d6,#ffc928);--onact:light-dark(#fff,#151c3d);--heart:light-dark(#d4264a,#ff7d95)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -107,7 +107,7 @@ main{padding-bottom:40px}.dock{bottom:16px}#toast{bottom:24px}}
 <section id="v-home">
  <canvas id="live" role="img" aria-label="Animated characters of InfinityLab. Tap one to hear its voice."></canvas>
  <form class="sheet" id="startform"><h1>Paste your script. Get a video.</h1>
-  <textarea id="quick" aria-label="Your script" aria-describedby="heard" placeholder="Nanay: Anak, kumain ka na ba?&#10;Nilo (umiiyak): Opo, Nay.&#10;&#10;You can also paste a whole story."></textarea>
+  <textarea id="quick" aria-label="Your script" aria-describedby="heard" placeholder="Nanay: Anak, kumain ka na ba?&#10;John (umiiyak): Opo, Nay.&#10;&#10;You can also paste a whole story."></textarea>
   <p class="small" id="heard" role="status"></p>
   <div class="seg" id="shape0" role="group" aria-label="Video shape"><button type="button" data-s="tall" aria-pressed="true">Tall, for phones</button><button type="button" data-s="wide" aria-pressed="false">Wide, for YouTube</button></div>
   <button class="main big" id="gomake">Make my video</button>
@@ -169,7 +169,7 @@ const P={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',script:'M4 6h16M4 12h10M4 18h7M17 
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 
 /* Mga boses ng device, inayos ang pitch para sa bawat pangalan. */
-const V=`story-nilo|Nilo|Sincere young storyteller|Filipino|Story|Male|Young|1
+const V=`story-nilo|John|The hero, quiet but never gives up|Filipino|Story|Male|Young|1
 story-nanay|Nanay|Loving old mother|Filipino|Story|Female|Older|1
 story-rosa|Ka Rosa|Kind and sorrowful|Filipino|Story|Female|Middle-aged|.95
 lira|Lira|Clear and friendly|Filipino|Story|Female|Young|1.15
@@ -186,16 +186,16 @@ mayumi|Mayumi|Calm teacher|Filipino|Teaching|Female|Middle-aged|1.05
 pulo|Pulô|Funny in conversation|Filipino|Conversation|Male|Young|1.1
 hiraya|Hiraya|Magical fairy|Filipino|Character|Female|Middle-aged|1.35
 diego|Diego|Plain, direct explainer|Filipino|Teaching|Male|Middle-aged|.9
-june|June|Warm everyday chat|English|Conversation|Female|Young|1.1
-walt|Walt|Slow, gravelly storyteller|English|Story|Male|Older|.55
-nova|Nova|Crisp product explainer|English|Ads|Female|Middle-aged|1
-finch|Finch|Nervous little sidekick|English|Character|Male|Young|1.5
-harlan|Harlan|Steady documentary read|English|News|Male|Middle-aged|.75
-posy|Posy|Bouncy cartoon friend|English|Character|Female|Young|1.75
-elena|Elena|Cálida y cercana|Español|Conversation|Female|Middle-aged|1
-bruno|Bruno|Voz de radio|Español|Ads|Male|Middle-aged|.8
-haru|Haru|やさしい語り|日本語|Story|Male|Young|1
-sora|Sora|明るいアニメ声|日本語|Character|Female|Young|1.5
+june|Junalyn|Warm everyday chat|English|Conversation|Female|Young|1.1
+walt|Lolo Waldo|Slow, gravelly storyteller|English|Story|Male|Older|.55
+nova|Novelyn|Crisp product explainer|English|Ads|Female|Middle-aged|1
+finch|Pepoy|Nervous little sidekick|English|Character|Male|Young|1.5
+harlan|Mang Hernan|Steady documentary read|English|News|Male|Middle-aged|.75
+posy|Ningning|Bouncy cartoon friend|English|Character|Female|Young|1.75
+elena|Ate Elena|Warm and close|Español|Conversation|Female|Middle-aged|1
+bruno|Kuya Bruno|Radio voice|Español|Ads|Male|Middle-aged|.8
+haru|Isagani|Gentle storyteller|日本語|Story|Male|Young|1
+sora|Marikit|Bright and cheerful|日本語|Character|Female|Young|1.5
 marites|Aling Marites|Neighborhood gossip who always has news|Filipino|Pinoy|Female|Middle-aged|1.1
 teban|Mang Teban|Stingy and grumpy, secretly kind|Filipino|Pinoy|Male|Older|.7
 boyet|Boyet|Naughty joker who blames the dog|Filipino|Pinoy|Male|Young|1.5
@@ -207,7 +207,18 @@ junjun|Jun-jun|Crybaby who wants a hug|Filipino|Pinoy|Male|Young|1.7
 tomas|Kapitan Tomas|Proud captain, scared of his wife|Filipino|Pinoy|Male|Middle-aged|.75
 cora|Ate Cora|Makes everything a drama|Filipino|Pinoy|Female|Middle-aged|1.2
 nening|Nening|Smart girl who always asks why|Filipino|Pinoy|Female|Young|1.5
-pido|Tito Pido|Loud uncle with corny jokes|Filipino|Pinoy|Male|Middle-aged|.85`.split('\n').map((r,i)=>{const [id,name,desc,lang,cat,sex,age,pitch]=r.split('|');return{id,name,desc,lang,cat,sex,age,pitch:+pitch,i}});
+pido|Tito Pido|Loud uncle with corny jokes|Filipino|Pinoy|Male|Middle-aged|.85
+andoy|Tatay Andoy|Tired father who hides his sacrifices|Filipino|Pinoy|Male|Middle-aged|.8
+noy|Noy|Quiet boy who keeps his feelings inside|Filipino|Pinoy|Male|Young|1.5
+cj|CJ|Playful friend who teases everyone|Filipino|Pinoy|Male|Young|1.15
+teptep|Teptep|Little boy who follows his big brother|Filipino|Pinoy|Male|Young|1.5
+raizen|Raizen|Cool and quiet, always has a plan|Filipino|Pinoy|Male|Young|.95
+cedric|Cedric|Smart and polite, a little shy|Filipino|Pinoy|Male|Young|1.05
+ineng|Ineng|Gentle girl from the province|Filipino|Pinoy|Female|Young|1.2
+derek|Derek|Proud rich man who looks down on others|Filipino|Pinoy|Male|Middle-aged|.85
+renz|Renz|Romantic who waits no matter what|Filipino|Pinoy|Male|Young|.95
+jomar|Jomar|Hardworking, hides how tired he is|Filipino|Pinoy|Male|Young|.9
+carla|Carla|Brave friend who defends others|Filipino|Pinoy|Female|Young|1.15`.split('\n').map((r,i)=>{const [id,name,desc,lang,cat,sex,age,pitch]=r.split('|');return{id,name,desc,lang,cat,sex,age,pitch:+pitch,i}});
 /* Mga boses ng Boxaboos: id|pangalan|ugali|pitch ng device. Ang recording ay nasa boses/<id>.mp3. */
 const BX='Boxaboos';
 for(const r of `bx-mykie|Mykie|Helpful hero with an upside-down bag|1.2
@@ -324,7 +335,7 @@ const eng={state:'off',job:0,wait:new Map(),clips:new Map()},ENGINE=!GS&&locatio
 /* Voice Lab: VoxCPM2 sa local/server.py, o sa Apps Script (WEB) ang opisyal na online VoxCPM2 ng OpenBMB. */
 const WEB=GS,SPACE='https://openbmb-voxcpm-demo.hf.space/gradio_api/',REPO='https://raw.githubusercontent.com/mykel0428/new/claude/brave-brown-wzgoa1/';
 const SAID={"lira": "Kumusta! Ako si Lira. May maganda akong kuwento para sa iyo ngayon.", "tatang": "Halika, apo, maupo ka rito. Kukuwentuhan kita tungkol sa lumang bahay sa bukid.", "bituin": "Ipikit mo na ang mga mata mo, anak. Tahimik na ang gabi, at binabantayan ka ng mga bituin.", "kidlat": "Huwag kang matakot. Nandito ako, at sabay nating haharapin ito.", "gabi": "May kumatok sa pinto kagabi. Pero nang buksan ko, walang tao.", "bantay": "Uy, sandali lang! Hintayin mo naman ako, sasama ako sa inyo.", "aling": "Suki, tingnan mo itong mangga ko. Matamis na, mura pa, kasing tamis ng ngiti mo.", "mateo": "Magandang gabi, Pilipinas. Ito ang mga balitang dapat ninyong malaman ngayong araw.", "tala": "Ate, bakit po asul ang langit? Gusto ko pong malaman.", "ramon": "Sa bawat umaga, may bagong simula. Samahan ninyo kami sa bawat hakbang.", "mayumi": "Magandang umaga, mga bata. Buksan natin ang libro, at sabay tayong magbasa.", "pulo": "Alam mo, pare, hindi ka maniniwala sa nangyari sa akin kanina sa jeep.", "hiraya": "Maligayang pagdating sa aking hardin. Dito, lahat ng mabuting hiling ay natutupad.", "diego": "Ganito lang iyan kasimple. Una, ihanda ang mga gamit. Pagkatapos, sundan ang bawat hakbang.", "june": "Hey, it's so good to see you. Come on in, I just made some coffee.", "walt": "Long ago, before the river had a name, an old man lived at the edge of the forest.", "nova": "Meet the easiest way to plan your day. Simple, fast, and made for you.", "finch": "Um, are you sure this is a good idea? I think I heard something back there.", "harlan": "In the quiet of the early morning, the forest slowly begins to wake.", "posy": "Hello, friends! Today we are going to plant a tiny seed and watch it grow.", "elena": "Hola, qué gusto verte por aquí. Ven, siéntate, que te cuento una historia.", "bruno": "Buenas noches a todos. Esta es su música, y esta es su casa.", "haru": "むかしむかし、山のふもとに、ひとりのおじいさんが住んでいました。", "sora": "おはよう！今日はいい天気だね。いっしょに公園へ行こう。", "bx-mykie": "Hoy, mga kaibigan! Naku, baliktad na naman ang bag ko!", "bx-leia": "Halika, maglaro tayo! Ang saya-saya nito!", "bx-hoof": "Magandang umaga, mga bata. Huminga muna tayo nang malalim, tapos mag-isip.", "bx-iggy": "Wow! Cookie ba 'yan? Akin na lang, sige na!", "bx-aralie": "Tingnan mo ang mga pakpak ko! Kaya kong lumipad sa ibabaw ng mga puno.", "bx-lou": "Isa pang bloke, at ang taas-taas na ng tore ko!", "bx-jero": "Okay lang 'yan. Huwag kang magmadali. Nandito lang kami.", "bx-karlo": "Kaya mo 'yan, kaibigan. Tutulungan kita, ha?", "bx-riza": "Isang mansanas para sa iyo, at isang mansanas para sa akin!", "bx-clippy": "Bip bup! Kapag berde ang ilaw, pwede nang umandar!", "bx-gili": "Bakit asul ang langit? Gusto kong malaman!", "bx-zippy": "Panoorin mo akong tumakbo! Ako ang pinakamabilis na soro sa bayan!", "bx-meryll": "May nakita akong munting kulisap sa bintana ko.", "bx-meli": "Takdang-aralin muna, tapos isa pang cookie!", "bx-zumi": "Hindi ako natutulog. Pinapahinga ko lang ang mga mata ko.", "bx-prilly": "Ang daming pindutan! Teka. Mag-iisip muna ako."};
-Object.assign(SAID,{"marites": "Mare, may chika ako! Pero atin-atin lang, ha? Huwag mong sasabihin kahit kanino.", "teban": "Ano? Sampung piso? Naku, ang mahal naman! O sige na nga, sa iyo na iyan. Libre na.", "boyet": "Hindi po ako iyon! Si Bantay po ang kumain ng ulam. Joke lang po!", "inday": "Kaya ko iyan! Ako na ang bahala. Basta may sipag, may bukas tayong maganda.", "berto": "Mamaya na lang. Limang minuto pa. Nakakapagod din kasi ang magpahinga, pare.", "pacing": "Diyos ko, bata ka! Gabi na, nasa labas ka pa. Halika na at kumain ka muna.", "dodong": "Ah, eh, pasensya na po. Nahihiya po kasi ako. Pero tutulong po ako.", "junjun": "Nanay! Inagaw po ni Kuya ang laruan ko! Gusto ko po ng yakap.", "tomas": "Ako ang kapitan dito! Wala akong kinatatakutan! Maliban na lang sa misis ko.", "cora": "Bakit? Bakit ako pa? Ibinigay ko na ang lahat, pati ang huling pandesal!", "nening": "Alam n'yo po ba? Nabasa ko po iyan sa libro. May tanong lang po ako.", "pido": "Bakit malungkot ang libro? Kasi ang dami niyang problema! Ang galing ko, ano?"},{'story-nilo':'Araw-araw, alas-sais ng gabi, may text si Nanay. Akala ko noon, matigas lang ang puso niya.','story-nanay':'Anak, kung binabasa mo na ito, pasado ka na. Kumain ka na ba, anak?','story-rosa':'Patawad, iho. Limang buwan na siyang wala.'});
+Object.assign(SAID,{"andoy": "Malapit na iyan, anak. Kumain ka na muna. Busog pa naman ako, e.", "noy": "Tay, para saan po iyong isa? Bakit po walang nakasulat?", "cj": "Uy, pare. Nakita mo ba iyon? Grabe, ang lakas ng tawa ko kanina.", "teptep": "Kuya, puwede po bang sumama? Promise po, hindi ako iiyak.", "raizen": "Relaks ka lang. Ako na ang bahala diyan. Hindi tayo uuwing talo.", "cedric": "Sandali lang po. Binasa ko iyong libro kagabi, at may mali tayo rito.", "ineng": "Salamat po sa paghatid. Mag-iingat po kayo sa daan, ha? Madilim na.", "derek": "Alam mo ba kung magkano ang relo ko? Huwag mong hawakan, baka magasgas.", "renz": "Kanina pa kita hinihintay. Kahit umulan, hindi ako aalis dito.", "jomar": "Ayos lang ako, pare. Pagod, pero kaya pa. Para sa pamilya ko ito.", "carla": "Huwag mo siyang ganyanin. Kung may problema ka, sa akin ka humarap.", "marites": "Mare, may chika ako! Pero atin-atin lang, ha? Huwag mong sasabihin kahit kanino.", "teban": "Ano? Sampung piso? Naku, ang mahal naman! O sige na nga, sa iyo na iyan. Libre na.", "boyet": "Hindi po ako iyon! Si Bantay po ang kumain ng ulam. Joke lang po!", "inday": "Kaya ko iyan! Ako na ang bahala. Basta may sipag, may bukas tayong maganda.", "berto": "Mamaya na lang. Limang minuto pa. Nakakapagod din kasi ang magpahinga, pare.", "pacing": "Diyos ko, bata ka! Gabi na, nasa labas ka pa. Halika na at kumain ka muna.", "dodong": "Ah, eh, pasensya na po. Nahihiya po kasi ako. Pero tutulong po ako.", "junjun": "Nanay! Inagaw po ni Kuya ang laruan ko! Gusto ko po ng yakap.", "tomas": "Ako ang kapitan dito! Wala akong kinatatakutan! Maliban na lang sa misis ko.", "cora": "Bakit? Bakit ako pa? Ibinigay ko na ang lahat, pati ang huling pandesal!", "nening": "Alam n'yo po ba? Nabasa ko po iyan sa libro. May tanong lang po ako.", "pido": "Bakit malungkot ang libro? Kasi ang dami niyang problema! Ang galing ko, ano?"},{'story-nilo':'Araw-araw, alas-sais ng gabi, may text si Nanay. Akala ko noon, matigas lang ang puso niya.','story-nanay':'Anak, kung binabasa mo na ito, pasado ka na. Kumain ka na ba, anak?','story-rosa':'Patawad, iho. Limang buwan na siyang wala.'});
 /* Bawat boses sa listahan ay may sariling clip na gawa ng VoxCPM2. */
 const LIB=new Map(Object.entries(SAID).map(([id,said])=>[id,{id,said,mode:'ultimate',style:''}])),libURL=id=>(WEB?REPO:'')+'voices/'+id+'.mp3';
 const web={refs:new Map(),clips:new Map(),slots:3,line:[],pause:4000};
@@ -341,7 +352,7 @@ async function webPart(data,onstat,signal){const h=Math.random().toString(36).sl
   if(m.msg==='unexpected_error'||m.msg==='process_completed'&&!m.success)throw Error((m.output&&m.output.error)||m.message||'The voice was not made. Try again.');
   if(m.msg==='process_completed'){const f=m.output.data[0],a=await fetch(f.url||SPACE+'file='+f.path,{signal});if(!a.ok)throw Error('The audio could not be opened. Try again.');return a.arrayBuffer()}}}}finally{rd.cancel().catch(()=>{})}
  throw Error('The connection was cut. Try again.')}
-async function webSay(q,onstat=()=>{},signal){const t=actx(),x=q.voice?lab.voices.find(v=>v.id===q.voice)||LIB.get(q.voice):q,id=q.voice||q.clip,style=(x.style||'').replace(/[()]/g,' ').trim(),ult=x.mode==='ultimate';
+async function webSay(q,onstat=()=>{},signal){const t=actx(),x=q.voice?lab.voices.find(v=>v.id===q.voice)||LIB.get(q.voice):q,id=q.voice||q.clip,style=(FEEL[q.feel]||x.style||'').replace(/[()]/g,' ').trim(),ult=x.mode==='ultimate'&&!q.feel;
  const ctl=new AbortController(),stopAll=()=>ctl.abort(),sg=ctl.signal;if(signal){if(signal.aborted)stopAll();signal.addEventListener('abort',stopAll)}
  try{let ref=null;if(x.mode!=='design'){onstat('Sending the clip…');const had=web.refs.get(id);if(had&&Date.now()-had.at<6e5)ref=await had.p;else{const p=(async()=>{const f=new FormData();f.append('files',await webClip(id),'clip.wav');const u=await fetch(SPACE+'upload',{method:'POST',body:f});if(!u.ok)throw Error('The free voice service is not answering now. Try again in a few minutes.');return{path:(await u.json())[0],meta:{_type:'gradio.FileData'}}})();web.refs.set(id,{at:Date.now(),p});ref=await p}}
   const parts=[];for(const x of pieces(q.text)){if(typeof x==='number'){parts.push(x);continue}let a='';for(const c of x.match(/[^.!?…\n]+[.!?…\n]*/g)||[x]){if(a&&a.length+c.length>900){parts.push(a.trim());a=''}a+=c}parts.push(a.trim())}
@@ -352,7 +363,9 @@ async function webSay(q,onstat=()=>{},signal){const t=actx(),x=q.voice?lab.voice
  catch(e){web.refs.delete(id);stopAll();throw e}finally{if(signal)signal.removeEventListener('abort',stopAll)}}
 const joinAudio=async raw=>{const c=actx(),bs=[];for(const a of raw)bs.push(typeof a==='number'?a:mono(await c.decodeAudioData(a.slice(0))));const len=(x,i)=>Math.round(typeof x==='number'?x*c.sampleRate:x.length+(typeof bs[i+1]==='object'?.12*c.sampleRate:0)),b=c.createBuffer(1,bs.reduce((n,x,i)=>n+len(x,i),0),c.sampleRate);let o=0;bs.forEach((x,i)=>{if(typeof x==='object')b.copyToChannel(x.getChannelData(0),0,o);o+=len(x,i)});return b};
 /* Ang nagawa na ay itinatabi sa browser, para hindi na pumila ulit. */
-const webLine=async(x,text,onstat)=>{const k='say|'+x.id+'|'+text;let raw;try{raw=await adbDo('readonly',s=>s.get(k))}catch{}if(!raw){raw=await webSay({voice:x.id,text},onstat);adbDo('readwrite',s=>s.put(raw,k)).catch(()=>{})}return joinAudio(raw)};
+/* Kapag may nakasulat na damdamin, hinihiling iyon sa boses: (umiiyak), (pabulong), (pasigaw). */
+const FEEL={cry:'crying, trembling voice',sad:'sad, soft voice',angry:'angry voice',shock:'shocked voice',love:'warm, tender voice',cheer:'happy, cheerful voice',sleep:'sleepy, slow voice',whisper:'whispering softly, close to the microphone',shout:'strong voice, speaking loudly'},feelKey=l=>l.feel?'|'+l.feel:'';
+const webLine=async(x,text,onstat,feel)=>{const k='say|'+x.id+'|'+text+(feel?'|'+feel:'');let raw;try{raw=await adbDo('readonly',s=>s.get(k))}catch{}if(!raw){raw=await webSay({voice:x.id,text,feel},onstat);adbDo('readwrite',s=>s.put(raw,k)).catch(()=>{})}return joinAudio(raw)};
 let lastStat=0;const lineStat=m=>{if(Date.now()-lastStat<900)return;lastStat=Date.now();if(vid.on)vstat((vid.step||'')+m);else if(playing)toast(m)};
 const lab={on:false,step:'',voices:[],clips:[]},labOf=v=>lab.voices.find(x=>x.for===v.id)||lab.voices.find(x=>x.id===v.id)||LIB.get(v.id);
 const canSay=v=>lab.on&&lab.step==='ready'&&!!labOf(v)||eng.state==='on'&&!!KV[v.id];
@@ -373,7 +386,7 @@ function loadEngine(){if(eng.state==='on'||eng.state==='loading')return;eng.stat
 const say=async(body,onpart,signal)=>{const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json','X-InfinityLab':'1'},body:JSON.stringify(body),signal});if(!r.ok)throw Error((await r.json()).error);
  const rate=+r.headers.get('X-Rate'),rd=r.body.getReader(),all=[];let odd=null,n=0;for(;;){const {done,value}=await rd.read();if(done)break;let b=value;if(odd!==null){b=new Uint8Array(value.length+1);b[0]=odd;b.set(value,1)}odd=b.length%2?b[b.length-1]:null;const i=new Int16Array(b.slice(0,b.length&~1).buffer),f=Float32Array.from(i,x=>x/32768);if(f.length){all.push(f);n+=f.length;onpart&&onpart(f,rate)}}
  if(!n)throw Error('No sound was made. Try again.');const b=actx().createBuffer(1,n,rate);let o=0;for(const f of all){b.copyToChannel(f,0,o);o+=f.length}return b};
-const clip=(v,text)=>{let t=plain(text).trim();const k=v.id+'|'+t;if(lab.step==='ready'&&labOf(v)&&text.search(PAUSE)>=0)t=text.trim();if(lab.step==='ready'&&labOf(v)&&!eng.clips.has(k)){const p=(WEB?webLine(labOf(v),t,lineStat):say({voice:labOf(v).id,text:t,steps:8})).then(b=>p.done={buf:b,env:envelope(b),url:wavURL(b)});p.catch(()=>eng.clips.delete(k));eng.clips.set(k,p)}
+const clip=(v,text,feel)=>{let t=plain(text).trim();const k=v.id+'|'+t+(feel?'|'+feel:'');if(lab.step==='ready'&&labOf(v)&&text.search(PAUSE)>=0)t=text.trim();if(lab.step==='ready'&&labOf(v)&&!eng.clips.has(k)){const p=(WEB?webLine(labOf(v),t,lineStat,feel):say({voice:labOf(v).id,text:t,steps:8})).then(b=>p.done={buf:b,env:envelope(b),url:wavURL(b)});p.catch(()=>eng.clips.delete(k));eng.clips.set(k,p)}
  if(!eng.clips.has(k)){const [i,pitch,speed,uk]=KV[v.id],id=++eng.job;
  const p=new Promise((ok,no)=>{eng.wait.set(id,{ok,no,parts:[]});eng.worker.postMessage({type:'say',id,text:t,voice:i,pitch,speed,uk:!!uk})}).then(async parts=>{const c=actx(),bs=[];for(const w of parts)bs.push(await c.decodeAudioData(w));const gap=Math.round(c.sampleRate*.08),b=c.createBuffer(1,bs.reduce((a,x)=>a+x.length+gap,0),c.sampleRate);let o=0;for(const x of bs){b.copyToChannel(x.getChannelData(0),0,o);o+=x.length+gap}return p.done={buf:b,env:envelope(b),url:wavURL(b)}});
  p.catch(()=>eng.clips.delete(k));eng.clips.set(k,p)}return eng.clips.get(k)};
@@ -438,13 +451,28 @@ junjun|f0cfa8|2a1d22|boy|7fc4e8|e0503f|fff6e6|.66|kid
 tomas|d9a878|241b1f|neat|fff6e6|26324f|2b1b1f|1.06|stache sash
 cora|f3d3b0|5a1f2a|long|c4302b|c4302b|c4302b|1.02|flower duster
 nening|e9c39a|1f1a24|pigtail|f6efe2|2f62c0|2b1b1f|.76|kid glasses
-pido|deb186|2a1d22|neat|f0913f|3f8f86|4a3226|1.02|stache shades`.split('\n')){const [id,skin,hair,style,top,bot,shoe,s,x]=r.split('|');LOOK[id]={skin:'#'+skin,hair:'#'+hair,style,top:'#'+top,bot:'#'+bot,shoe:'#'+shoe,s:+s};for(const k of x.split(' '))LOOK[id][k]=1}
+pido|deb186|2a1d22|neat|f0913f|3f8f86|4a3226|1.02|stache shades
+andoy|c98f62|3a3230|neat|e8dcc0|5c5a4a|3b6ea5|1|towel tired
+noy|f6dfc4|221d2b|boy|f6efe2|2f4d8f|2b1b1f|.76|
+cj|deb186|1f1a24|cap|3f79c4|26324f|f1e4c8|.95|
+teptep|ecc6a0|2b1b1f|boy|ffc21a|3f8f86|c4302b|.72|kid
+raizen|f0dcc8|15131c|spiky|26324f|241f38|efe3c8|1.04|
+cedric|f3d3b0|2a1d22|neat|8fb3ff|4a5f8f|2b1b1f|1|glasses
+ineng|d8a877|1f1a24|long|e8a0b4|7b6bb0|7a4a2b|.95|flower
+derek|f6dfc4|3b2418|neat|3a3350|241f38|15131c|1.05|shades
+renz|e3bd95|3b2418|boy|c4405c|2f3a5a|4a3226|1.03|
+jomar|c98f62|1f1a24|spiky|6b8f5a|5c5a4a|3b2418|1.02|towel
+carla|e3b68c|4a2a22|ponytail|8a4fa3|2f4d8f|f1e4c8|1|`.split('\n')){const [id,skin,hair,style,top,bot,shoe,s,x]=r.split('|');LOOK[id]={skin:'#'+skin,hair:'#'+hair,style,top:'#'+top,bot:'#'+bot,shoe:'#'+shoe,s:+s};for(const k of x.split(' '))LOOK[id][k]=1}
 /* Ugali: kilos na madalas gawin ng bawat isa kapag walang sinasabing damdamin ang linya. */
-const HABIT={marites:['point','shock','talk'],teban:['shrug','angry','talk'],boyet:['jump','shrug','dance'],inday:['cheer','point','talk'],berto:['sleep','shrug','talk'],pacing:['point','angry','love'],dodong:['think','shrug','talk'],junjun:['cry','sad','talk'],tomas:['point','cheer','talk'],cora:['cry','shock','love'],nening:['point','think','talk'],pido:['cheer','dance','talk'],'story-nanay':['love','talk','sad'],'story-nilo':['think','talk','sad'],'story-rosa':['love','sad','talk'],tatang:['point','think','talk'],aling:['cheer','point','talk'],kidlat:['point','cheer','talk'],tala:['think','jump','talk'],mayumi:['point','love','talk'],lira:['wave','love','talk'],pulo:['shrug','dance','talk'],hiraya:['love','wave','talk'],bantay:['jump','cheer','talk']};
+const HABIT={andoy:['talk','think','point'],noy:['think','talk','sad'],cj:['dance','point','jump'],teptep:['jump','wave','think'],raizen:['think','talk','point'],cedric:['think','talk','shrug'],ineng:['wave','talk','love'],derek:['point','shrug','angry'],renz:['love','wave','talk'],jomar:['talk','shrug','think'],carla:['point','angry','cheer'],marites:['point','shock','talk'],teban:['shrug','angry','talk'],boyet:['jump','shrug','dance'],inday:['cheer','point','talk'],berto:['sleep','shrug','talk'],pacing:['point','angry','love'],dodong:['think','shrug','talk'],junjun:['cry','sad','talk'],tomas:['point','cheer','talk'],cora:['cry','shock','love'],nening:['point','think','talk'],pido:['cheer','dance','talk'],'story-nanay':['love','talk','sad'],'story-nilo':['think','talk','sad'],'story-rosa':['love','sad','talk'],tatang:['point','think','talk'],aling:['cheer','point','talk'],kidlat:['point','cheer','talk'],tala:['think','jump','talk'],mayumi:['point','love','talk'],lira:['wave','love','talk'],pulo:['shrug','dance','talk'],hiraya:['love','wave','talk'],bantay:['jump','cheer','talk']};
 const acts=(id,t,n)=>{const a=autoAct(t),h=HABIT[id];return a==='talk'&&h?h[n%h.length]:a};
 /* Mga boses na gawa ng user: pili mula sa mga anyo sa itaas. */
+/* Kayumanggi ang balat ng lahat, may kani-kaniyang tingkad. */
+for(const k in LOOK){const h=LOOK[k].skin,m=[0x8f,0x55,0x2d],c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));LOOK[k].skin='#'+c.map((x,i)=>Math.round(x*.5+m[i]*.5).toString(16).padStart(2,'0')).join('')}
 const lookOf=v=>LOOK[v.id]||LOOK[['pulo','lira','diego','june','kidlat','mayumi','haru','bituin'][v.i%8]];
 function limb(g,p,w,c=INK){g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(...p[0]);g.quadraticCurveTo(...p[1],...p[2]);g.stroke()}
+/* Braso at binti na kulay-balat, may manggas at guhit sa gilid. */
+const flesh=(g,p,w,c,sl,sw=w+16)=>{const Q=(u,i)=>(1-u)*(1-u)*p[0][i]+2*u*(1-u)*p[1][i]+u*u*p[2][i],run=(w,c,to)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(...p[0]);for(let u=.08;u<=to+.001;u+=.08)g.lineTo(Q(u,0),Q(u,1));g.stroke()};run(w+13,INK,1);run(w,c,1);if(sl){run(sw+13,INK,.42);run(sw,sl,.42)}};
 /* kilos: kamay [siko x,y, kamay x,y], damdamin, at galaw ng katawan */
 function pose(a,t){const q=t*PI*2,p={mood:'flat',L:[-150,-320,-118,-205+sin(t*2.3)*3],R:[150,-320,118,-205-sin(t*2.3)*3],y:0,x:0,tilt:0,nod:0};
  if(a==='talk'){p.R=[168,-330,140+sin(q*.9)*22,-420+sin(q*1.3)*26];p.nod=sin(q*.9)*.03;if(sin(t*.9)>0)p.L=[-165,-320,-135-sin(q*.7)*16,-375+sin(q*1.1)*20]}
@@ -466,24 +494,25 @@ function pose(a,t){const q=t*PI*2,p={mood:'flat',L:[-150,-320,-118,-205+sin(t*2.
 function man(g,v,o){const W=lookOf(v),{x,y,t=0,turn=0,talk=0}=o,a=o.act,p=a?pose(a,t):pose('idle',t),s=o.s*W.s,mood=o.mood||p.mood,ph=p.walk?t*p.walk:0,b=sin(t*2.3+x)*3;
  g.save();g.translate(x+p.x*s,y);g.fillStyle='rgba(20,8,20,.28)';g.beginPath();g.ellipse(6*s,4*s,(150+p.y*.5)*s,24*s,0,0,7);g.fill();g.scale(s,s);g.translate(0,p.y);
  const by=-190,bh=300,top=by-bh;
- for(const d of [-1,1]){const st=p.walk?sin(ph+(d>0?PI:0)):0,fx=d*48+st*62,fy=-Math.max(0,p.walk?cos(ph+(d>0?PI:0)):0)*26;limb(g,[[d*42,by-10],[d*46+st*20,by/2],[fx,fy-22]],17);oval(g,W.shoe,fx+(turn>=0?16:-16),fy-12,40,15,{n:3,lw:6})}
+ for(const d of [-1,1]){const st=p.walk?sin(ph+(d>0?PI:0)):0,fx=d*48+st*62,fy=-Math.max(0,p.walk?cos(ph+(d>0?PI:0)):0)*26;flesh(g,[[d*44,by-10],[d*47+st*20,by/2],[fx,fy-20]],27,W.skin);oval(g,W.shoe,fx+(turn>=0?16:-16),fy-12,40,15,{n:3,lw:6})}
  g.translate(0,b*.5+(p.walk?-Math.abs(sin(ph))*8:0));g.rotate(p.tilt*(turn<0?-1:1));
- const hand=(d,[ex,ey,hx,hy])=>{limb(g,[[d*78,top+62],[ex,ey],[hx,hy]],19);g.fillStyle=INK;g.beginPath();g.arc(hx,hy,18,0,7);g.fill();},flip=turn<0&&(a==='point'),L=flip?[-p.R[0],p.R[1],-p.R[2],p.R[3]]:p.L,Rr=flip?[-p.L[0],p.L[1],-p.L[2],p.L[3]]:p.R;
+ const hand=(d,[ex,ey,hx,hy])=>{flesh(g,[[d*74,top+66],[ex,ey],[hx,hy]],24,W.skin,W.top,44);g.fillStyle=W.skin;g.strokeStyle=INK;g.lineWidth=6.5;g.beginPath();g.arc(hx,hy,20,0,7);g.fill();g.stroke();},flip=turn<0&&(a==='point'),L=flip?[-p.R[0],p.R[1],-p.R[2],p.R[3]]:p.L,Rr=flip?[-p.L[0],p.L[1],-p.L[2],p.L[3]]:p.R;
  if(W.bag)box(g,'#c4302b',-118,top+30,236,190,{r:34,n:12,lw:9});
  if(p.back)hand(-1,L);
- const w1=W.duster?122:100,body=g=>{g.moveTo(-78,top+30);g.quadraticCurveTo(0,top-14,78,top+30);g.lineTo(w1,by+8);for(let i=0;i<4;i++)g.quadraticCurveTo(w1-w1/2*(i+.5),by+(i%2?10:30),w1-w1/2*(i+1),by+10);g.closePath()};
- paint(g,body,W.top,{x:-w1,y:top,w:w1*2,h:bh+40,n:24,k:.8,lw:9,lo:.42});g.save();g.beginPath();body(g);g.clip();
+ const w1=W.duster?122:100,body=g=>{g.moveTo(-82,top+34);g.quadraticCurveTo(0,top-14,82,top+34);g.lineTo(w1,by-14);g.quadraticCurveTo(w1,by+22,w1-34,by+22);g.lineTo(34-w1,by+22);g.quadraticCurveTo(-w1,by+22,-w1,by-14);g.closePath()};
+ paint(g,body,W.top,{x:-w1,y:top,w:w1*2,h:bh+40,n:0,lw:9,hi:.06,lo:.2});g.save();g.beginPath();body(g);g.clip();
  if(W.duster){for(let i=0;i<22;i++){const X=-110+rnd(i)*220,Y=top+50+rnd(i+40)*260;g.fillStyle=i%2?'#f6d86b':'#f3a7b4';for(let k=0;k<5;k++){g.beginPath();g.arc(X+cos(k*1.26)*8,Y+sin(k*1.26)*8,5.5,0,7);g.fill()}}g.strokeStyle='#fff2d8';g.lineWidth=9;g.beginPath();g.moveTo(-60,top+22);g.quadraticCurveTo(0,top+66,60,top+22);g.stroke()}
- else{box(g,W.bot,-120,by-72,240,120,{n:10,lw:7});if(W.apron)box(g,'#f1e4c8',-62,top+96,124,300,{r:20,n:10,lw:6});
+ else{box(g,W.bot,-120,by-72,240,120,{n:0,lw:7,hi:.04,lo:.18});if(W.apron)box(g,'#f1e4c8',-62,top+96,124,300,{r:20,n:10,lw:6});
   else if(W.tie){poly(g,'#f6efe2',[-44,top+4,44,top+4,0,top+110],{n:2,lw:6});poly(g,'#c4302b',[-12,top+34,12,top+34,20,top+130,0,top+156,-20,top+130],{n:3,lw:6})}
   else if(W.kid){g.strokeStyle=lite(W.top,.6);g.lineWidth=20;for(const k of [90,140,190]){g.beginPath();g.moveTo(-120,top+k);g.quadraticCurveTo(0,top+k+14,120,top+k);g.stroke()}}
+  else if(W.towel){g.lineCap='round';for(const [c,w] of [[INK,54],['#f4f1ea',40],['#8fb3ff',6]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(-64,top+150);g.quadraticCurveTo(-74,top+20,0,top+34);g.quadraticCurveTo(74,top+20,64,top+150);g.stroke()}}
   else if(W.sash){g.strokeStyle=INK;g.lineWidth=46;g.beginPath();g.moveTo(-80,top+10);g.lineTo(110,by-40);g.stroke();g.strokeStyle='#ffc928';g.lineWidth=34;g.stroke()}
   else{g.strokeStyle=INK;g.lineWidth=6;g.beginPath();g.moveTo(-40,top+18);g.lineTo(0,top+64);g.lineTo(40,top+18);g.stroke();g.strokeStyle=dark(W.top,.4);g.strokeRect(24,top+96,38,42)}}
  if(W.bag){g.strokeStyle='#8d2320';g.lineWidth=18;for(const d of [-1,1]){g.beginPath();g.moveTo(d*52,top);g.lineTo(d*60,top+170);g.stroke()}}
  g.restore();
  const high=L[3]>-420;if(!p.back&&high)hand(-1,L);if(Rr[3]>-420)hand(1,Rr);
  /* ulo */
- g.save();g.translate(0,top-92);g.rotate(p.nod*(turn<0?-1:1)+sin(t*1.7+x)*.012);const r=122,fx=turn*30,hair=(q,o2)=>paint(g,q,W.hair,{x:-170,y:-190,w:340,h:340,n:22,k:.7,lw:9,hi:.28,...o2}),back=()=>hair(g=>g.ellipse(-turn*12,-12,134,130,0,0,7));
+ g.save();g.translate(0,top-92);g.rotate(p.nod*(turn<0?-1:1)+sin(t*1.7+x)*.012);const r=122,fx=turn*30,hair=(q,o2)=>paint(g,q,W.hair,{x:-170,y:-190,w:340,h:340,n:0,lw:9,hi:.1,lo:.2,...o2,n:0}),back=()=>hair(g=>g.ellipse(-turn*12,-12,134,130,0,0,7));
  const curls=L=>{for(const q of [1,0])for(const [X,Y,z] of L){g.fillStyle=q?INK:W.hair;g.beginPath();g.arc(X,Y,z+(q?5:-4),0,7);g.fill();if(!q){g.strokeStyle='rgba(255,220,190,.16)';g.lineWidth=5;g.beginPath();g.arc(X,Y,z*.55,PI,PI*1.7);g.stroke()}}};
  if(W.style==='ponytail'){g.save();g.translate(-turn*60-60,-90);g.rotate(.5+sin(t*2.6)*.08);hair(g=>g.ellipse(0,70,40,96,0,0,7),{x:-50,y:-40,w:100,h:220,n:6});g.restore();back()}
  if(W.style==='bun'){hair(g=>g.ellipse(-turn*46,-132,52,46,0,0,7));hair(g=>g.ellipse(-turn*10,-14,136,132,0,0,7))}
@@ -493,8 +522,8 @@ function man(g,v,o){const W=lookOf(v),{x,y,t=0,turn=0,talk=0}=o,a=o.act,p=a?pose
  if(W.style==='bob')hair(g=>{g.moveTo(-138,-10);g.quadraticCurveTo(-140,-146,0,-146);g.quadraticCurveTo(140,-146,138,-10);g.lineTo(144,86);g.quadraticCurveTo(0,120,-144,86);g.closePath()});
  if(W.style==='pigtail'){for(const d of [-1,1]){g.save();g.translate(d*128,-54);g.rotate(-d*(.55+sin(t*2.6)*.06));hair(g=>g.ellipse(0,66,38,80,0,0,7),{x:-50,y:-30,w:100,h:190,n:6});oval(g,'#e0503f',0,0,20,16,{n:0,lw:6});g.restore()}back()}
  if(W.style==='bald')for(const d of [-1,1])hair(g=>g.ellipse(d*118-turn*10,10,34,56,0,0,7),{n:5});
- paint(g,g=>g.ellipse(turn*8,10,r,r-6,0,0,7),W.skin,{x:-r-6,y:-r,w:r*2+12,h:r*2.1,n:12,k:.7,lw:9,hi:.5,lo:.3});
- g.save();g.beginPath();g.ellipse(turn*8,10,r-3,r-9,0,0,7);g.clip();g.fillStyle='rgba(120,70,100,.14)';g.beginPath();g.ellipse(-turn*70-20,60,100,96,0,0,7);g.fill();g.restore();
+ paint(g,g=>g.ellipse(turn*8,10,r,r-6,0,0,7),W.skin,{x:-r-6,y:-r,w:r*2+12,h:r*2.1,n:0,lw:9,hi:.1,lo:.12});
+ g.save();g.beginPath();g.ellipse(turn*8,10,r-3,r-9,0,0,7);g.clip();g.fillStyle='rgba(80,30,40,.1)';g.beginPath();g.ellipse(-turn*70-20,60,100,96,0,0,7);g.fill();g.restore();
  if(W.style==='boy'||W.style==='spiky'){const k=W.style==='spiky'?1.25:1;hair(g=>{g.moveTo(-132,2);g.quadraticCurveTo(-150,-120,-60,-140);g.lineTo(-70,-172*k);g.lineTo(-22,-148);g.lineTo(-6,-186*k);g.lineTo(26,-150);g.lineTo(66,-172*k);g.lineTo(66,-138);g.quadraticCurveTo(148,-112,134,4);g.quadraticCurveTo(108,-44,92+fx,-66);g.lineTo(52+fx,-46);g.lineTo(30+fx,-78);g.lineTo(-10+fx,-48);g.lineTo(-36+fx,-78);g.lineTo(-70+fx*.6,-44);g.quadraticCurveTo(-112,-40,-132,2);g.closePath()},{y:-240,h:400})}
  if(W.style==='neat')hair(g=>{g.moveTo(-134,8);g.quadraticCurveTo(-150,-140,10,-146);g.quadraticCurveTo(146,-136,134,8);g.quadraticCurveTo(118,-40,104+fx*.6,-58);g.quadraticCurveTo(30+fx,-50,-54+fx,-92);g.quadraticCurveTo(-98,-64,-134,8);g.closePath()});
  if(W.style==='cap'){paint(g,g=>{g.moveTo(-136,-34);g.quadraticCurveTo(-130,-160,0,-160);g.quadraticCurveTo(130,-160,136,-34);g.quadraticCurveTo(0,-70,-136,-34);g.closePath()},'#c4302b',{x:-140,y:-160,w:280,h:130,n:8,lw:9});const d=turn<0?-1:1;paint(g,g=>g.ellipse(d*96,-44,92,18,d*.08,0,7),'#9c2420',{x:-190,y:-70,w:380,h:50,n:4,lw:8})}
@@ -509,8 +538,8 @@ function man(g,v,o){const W=lookOf(v),{x,y,t=0,turn=0,talk=0}=o,a=o.act,p=a?pose
  const E={flat:[0,0],happy:[-6,-.1],sad:[4,.36],cry:[8,.44],angry:[6,-.32],shock:[-18,.05],tired:[4,.14],love:[0,.24]}[mood],closed=(t*.27+rnd(v.i))%1<.03||p.shut&&!(mood==='happy'&&talk>.5),brow=INK;
  for(const d of [-1,1]){const ex=fx+d*40,ey=0;g.strokeStyle=brow;g.lineCap='round';
   if(closed){g.lineWidth=8;g.beginPath();mood==='happy'?g.arc(ex,ey+8,17,PI*1.1,PI*1.9):g.arc(ex,ey-8,17,PI*.12,PI*.88);g.stroke()}
-  else{const big=mood==='shock'?1.25:W.kid?1.14:1,lk=turn*8+(p.look?5:0)+(o.look||0)*4,dn=p.down?9:p.look?-5:2;g.fillStyle='#fff';g.beginPath();g.ellipse(ex,ey,22*big,27*big,0,0,7);g.fill();g.strokeStyle=INK;g.lineWidth=5;g.stroke();g.fillStyle=INK;g.beginPath();g.arc(ex+lk,ey+dn,mood==='shock'?8:13,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(ex+lk+5,ey+dn-5,4.5,0,7);g.fill();
-   if(['tired','sad','cry'].includes(mood)||W.lazy){g.fillStyle=W.skin;g.beginPath();g.ellipse(ex,ey-24,24,mood==='tired'||W.lazy?20:10,0,0,7);g.fill();g.beginPath();g.moveTo(ex-22,ey-(mood==='tired'||W.lazy?6:15)+(d<0?5:-5));g.lineTo(ex+22,ey-(mood==='tired'||W.lazy?6:15)+(d<0?-5:5));g.stroke()}}
+  else{const big=mood==='shock'?1.25:W.kid?1.14:1,lk=turn*8+(p.look?5:0)+(o.look||0)*4,dn=p.down?9:p.look?-5:2;const wide=mood==='shock'||mood==='cry';if(wide){g.fillStyle='#fff';g.beginPath();g.ellipse(ex,ey,23*big,26*big,0,0,7);g.fill();g.strokeStyle=INK;g.lineWidth=5;g.stroke()}g.fillStyle=INK;g.beginPath();g.ellipse(ex+lk,ey+dn,wide?8:11*big,wide?8:15*big,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(ex+lk+3,ey+dn-6,wide?2.5:4,0,7);g.fill();
+   if(['tired','sad','cry'].includes(mood)||W.lazy||W.tired){g.fillStyle=W.skin;g.beginPath();g.ellipse(ex,ey-24,24,mood==='tired'||W.lazy?20:W.tired&&mood!=='sad'&&mood!=='cry'?13:10,0,0,7);g.fill();g.beginPath();g.moveTo(ex-22,ey-(mood==='tired'||W.lazy?6:W.tired?12:15)+(d<0?5:-5));g.lineTo(ex+22,ey-(mood==='tired'||W.lazy?6:W.tired?12:15)+(d<0?-5:5));g.stroke()}}
   g.strokeStyle=brow;g.lineWidth=['long','bun','bob','pigtail','none'].includes(W.style)?7:10;g.save();g.translate(ex,-46+E[0]);g.rotate(d*E[1]);g.beginPath();g.moveTo(-23,3);g.quadraticCurveTo(0,-8,23,3);g.stroke();g.restore();
   if(W.old){g.strokeStyle='rgba(110,60,60,.45)';g.lineWidth=4;g.beginPath();g.arc(ex,ey+16,26,PI*.2,PI*.75);g.stroke()}
   if(W.glasses||W.shades){g.strokeStyle=W.shades?INK:'#5a2f22';g.lineWidth=7;g.beginPath();W.shades?g.roundRect(ex-37,ey-26,74,52,18):g.arc(ex,ey+2,35,0,7);if(W.shades){g.fillStyle='rgba(30,20,50,.82)';g.fill()}g.stroke();if(d>0){g.beginPath();g.moveTo(fx-6,0);g.lineTo(fx+6,0);g.stroke()}}
@@ -564,33 +593,52 @@ function air(g,n,W,H,f,t){if(n==='rain'){g.strokeStyle='rgba(215,232,245,.5)';g.
 /* Timeline: pamagat, saka bawat linya. */
 const vid={on:false,run:0,file:null};
 const vset=()=>{const p=cur();return p.video=p.video||{shape:'tall',place:'auto',cap:true}};
-const audioOf=l=>own.get(l.id)||(canSay(voice(l.v))?(eng.clips.get(l.v+'|'+plain(l.text).trim())||{}).done:null);
+const audioOf=l=>own.get(l.id)||(canSay(voice(l.v))?(eng.clips.get(l.v+'|'+plain(l.text).trim()+feelKey(l))||{}).done:null);
 const vlines=()=>cur().lines.filter(l=>plain(l.text).trim());
 /* Bawat linya ay hinahati sa pangungusap: may sariling kilos at tauhang nakatutok ang bawat isa. */
-function timeline(){let t=1.7,last=null;const p=cur(),all=castNow(),seen=all.length?all:[...new Set(vlines().map(l=>voice(l.v)))],keys=seen.map(v=>[v,[...new Set([(p.names||{})[v.id]||v.name,v.name].map(norm))]]);const it=vlines().map((l,i)=>{const a=audioOf(l),txt=plain(l.text).trim(),words=txt.split(/\s+/),d=a?a.buf.duration:Math.max(1.3,words.length*.36+.5),v=voice(l.v),off=l.v===p.nar,bits=txt.match(/[^.!?…\n]+[.!?…\n"”]*\s*/g)||[txt],sum=bits.reduce((n,x)=>n+x.length,0);let n=0;
-  const parts=bits.map((b,bi)=>{const at=n/sum;n+=b.length;let who=v;if(off){const m=' '+norm(b.replace(/[-,]/g,' '))+' ';who=(keys.map(([v,k])=>[v,Math.min(...k.map(x=>{const i=m.indexOf(' '+x+' ');return i<0?1e9:i}))]).filter(x=>x[1]<1e9).sort((a,b)=>a[1]-b[1])[0]||[])[0]||last||seen[0]}last=who;return{at,who,act:l.act||acts(l.v,b,i+bi)}});
-  const x={l,v,a,words,at:t+.15,d,off,parts,place:l.place};t+=d+.5;return x});return{it,end:t+.5,cast:seen}}
+/* Sa salaysay, mahinahon ang kilos: hindi sinasabayan ang bawat salita. */
+const calm=b=>{const a=autoAct(b);return ['cry','sad','walk','run','think','sleep'].includes(a)&&!/(^|[^\p{L}])(hindi|walang|wala|huwag|not|no)(?![\p{L}])/iu.test(b)?a:null};
+function timeline(){let t=1.7,last=null;const p=cur(),all=castNow(),seen=all.length?all:[...new Set(vlines().map(l=>voice(l.v)))],keys=seen.map(v=>[v,[...new Set([(p.names||{})[v.id]||v.name,v.name].map(norm))]]);const told=l=>{const m=' '+norm(plain(l.text).replace(/[-,]/g,' '))+' ';return keys.filter(([,k])=>k.some(x=>m.includes(' '+x+' '))).map(x=>x[0])},byScene=new Map(),stageOf=l=>{if(l.on)return l.on.map(voice);if(l.scene==null)return seen;if(!byScene.has(l.scene)){const a=vlines().filter(x=>x.scene===l.scene);let o=[...new Set(a.flatMap(x=>isOff(x)?told(x):[voice(x.v)]))];if(!o.length)o=p.nar&&p.names&&seen.includes(voice(p.nar))?[voice(p.nar)]:seen;byScene.set(l.scene,o)}return byScene.get(l.scene)};
+ const it=vlines().map((l,i)=>{const a=audioOf(l),txt=plain(l.text).trim(),words=txt.split(/\s+/),d=a?a.buf.duration:Math.max(1.3,words.length*.36+.5),v=voice(l.v),on=stageOf(l),off=isOff(l)||!on.includes(v),bits=txt.match(/[^.!?…\n]+[.!?…\n"”]*\s*/g)||[txt],sum=bits.reduce((n,x)=>n+x.length,0);let n=0;
+  const parts=bits.map((b,bi)=>{const at=n/sum;n+=b.length;let who=v;if(off){const m=' '+norm(b.replace(/[-,]/g,' '))+' ';who=(keys.filter(x=>on.includes(x[0])).map(([v,k])=>[v,Math.min(...k.map(x=>{const i=m.indexOf(' '+x+' ');return i<0?1e9:i}))]).filter(x=>x[1]<1e9).sort((a,b)=>a[1]-b[1])[0]||[])[0]||(on.includes(last)?last:on[0])}last=who;return{at,who,act:l.act||(off?calm(b):l.feel?'talk':acts(l.v,b,i+bi))}});
+  const x={l,v,a,words,at:t+.15,d,off,on,parts,place:l.place};t+=d+(off?.34:.45);return x});return{it,sad:it.some(x=>['sad','cry'].includes(x.l.feel)),ask:p.ask?t+.4:0,end:t+(p.ask?5.4:.5),cast:seen}}
 function frame(TL,t){const c=$('cv'),g=c.getContext('2d'),s=vset(),tall=c.height>c.width,W=tall?1080:1920,H=tall?1920:1080,f=tall?1400:890,K=c.width/W;g.setTransform(K,0,0,K,0,0);g.globalAlpha=1;
- let n=0;TL.it.forEach((x,i)=>{if(t>=x.at-.25)n=i});const now=TL.it[n],talk=now&&t>=now.at&&t<now.at+now.d,cast=TL.cast,pl=PLACE[s.place]?s.place:now&&PLACE[now.place]?now.place:'home';
- const part=now&&(now.parts.findLast(q=>t>=now.at+q.at*now.d)||now.parts[0]),star=part&&part.who||cast[0];
+ let n=0;TL.it.forEach((x,i)=>{if(t>=x.at-.25)n=i});const now=TL.it[n],talk=now&&t>=now.at&&t<now.at+now.d,cast=now?now.on:TL.cast,pl=PLACE[s.place]?s.place:now&&PLACE[now.place]?now.place:'home';
+ const part=now&&(now.parts.findLast(q=>t>=now.at+q.at*now.d)||now.parts[0]),star=part&&cast.includes(part.who)?part.who:cast[0];
+ {
  let on=cast;if(cast.length>3){const prev=TL.it.slice(0,n).reverse().flatMap(x=>x.parts.map(q=>q.who).reverse()).find(v=>v!==star)||cast.find(v=>v!==star);on=cast.filter(v=>v===star||v===prev)}
  const X=v=>W*(on.indexOf(v)+1)/(on.length+1)+(tall&&on.length===2?(on.indexOf(v)?34:-34):0),k=tall?[1.3,1.02,.86][Math.max(0,on.length-1)]:[1.02,1,.96][Math.max(0,on.length-1)],yy=tall?f+150:f+96;
  /* Kuha ng camera: malawak, saka malapitan. Sa mahabang linya, nagpapalit bawat ilang segundo. */
- const cuts=now?Math.max(1,Math.round(now.d/4.5)):1,cut=now?Math.min(cuts-1,Math.max(0,Math.floor((t-now.at)/now.d*cuts))):0,shot=n+cut,len=now?now.d/cuts:1,close=now&&star&&TL.it.length+cuts>2&&shot%3!==0,u=now?cl((t-now.at-cut*len+.25)/(len+.5)):0,Z=tall?[1.3,1.55,1.75][Math.min(3,Math.max(1,on.length))-1]:1.45,z=close?lerp(Z,Z+.1,ease(u)):lerp(tall&&on.length>1?1.14:1,tall&&on.length>1?1.22:1.06,ease(u)),LK=star&&lookOf(star).s,cx=close?lerp(W/2,X(star),tall?.96:.85):W/2,cy=close?yy-500*k*LK:H*.66,sy=close?H*(tall?.47:.5):H*.55,
+ const cuts=now?Math.max(1,Math.round(now.d/2.7)):1,cut=now?Math.min(cuts-1,Math.max(0,Math.floor((t-now.at)/now.d*cuts))):0,shot=n+cut,len=now?now.d/cuts:1,close=now&&star&&TL.it.length+cuts>2&&shot%4!==0,cam=cut&&shot%4===2&&on.length>1?on.find(v=>v!==star):star,big=shot%4===3?1.28:1,u=now?cl((t-now.at-cut*len+.25)/(len+.5)):0,Z=tall?[1.3,1.55,1.75][Math.min(3,Math.max(1,on.length))-1]:1.45,z=close?lerp(Z,Z+.1,ease(u))*big:lerp(tall&&on.length>1?1.14:1,tall&&on.length>1?1.22:1.06,ease(u)),LK=cam&&lookOf(cam).s,cx=close?lerp(W/2,X(cam),tall?.96:.85):W/2,cy=close?yy-500*k*LK:H*.66,sy=close?H*(tall?.47:.5):H*.55,
   tx=Math.min(0,Math.max(W-W*z,(close?W/2:cx)-cx*z)),ty=Math.min(0,Math.max(H-H*z,sy-cy*z)),act=part&&part.act,sh=act==='shock'&&t>now.at&&t<now.at+.5?sin(t*80)*10*(1-(t-now.at)*2):0;
  g.save();g.translate(tx+sh,ty);g.scale(z,z);place(g,pl,W,H,f);air(g,pl,W,H,f,t);
  const sad=['sad','cry'].includes(act),joy=['cheer','dance','love','wave'].includes(act);
  for(const v of [...on].sort((a,b)=>(a===star)-(b===star))){const me=v===star&&talk,e=me&&!now.off?(now.a?now.a.env[Math.floor((t-now.at)*30)]||0:Math.abs(sin(t*11)*sin(t*4.3))):0,x=X(v),to=star&&star!==v?X(star):on.length>1?on.filter(q=>q!==v).reduce((a,q)=>a+X(q),0)/(on.length-1):x,turn=on.length>1?Math.sign(to-x)*.5:sin(t*.45)*.22;
-  const o={x,y:yy+(on.length===3&&on[1]===v?-34:0),s:k,t:t+v.i*.31,turn,talk:cl(e*1.1),act:me?now.off&&act==='talk'?null:act:null,mood:!me&&now&&t>1.6?(sad?'sad':joy?'happy':act==='shock'?'shock':undefined):undefined},img=pics.get(v.id);img?drawn(g,img,o):man(g,v,o)}
+  const o={still:now&&now.off&&TL.sad,x,y:yy+(on.length===3&&on[1]===v?-34:0),s:k,t:t+v.i*.31,turn,talk:cl(e*1.1),act:me?now.off&&act==='talk'?null:act:null,mood:!me&&now&&t>1.6?(sad?'sad':joy?'happy':act==='shock'?'shock':undefined):undefined},img=pics.get(v.id);img?drawn(g,img,o):man(g,v,o)}
  g.restore();
- if(sad&&talk){g.fillStyle='rgba(20,30,80,.16)';g.fillRect(0,0,W,H)}
+ if(sad&&talk){g.fillStyle='rgba(20,30,80,.16)';g.fillRect(0,0,W,H)}}
+ if(now&&now.l.prop&&t>=now.at-.2&&t<now.at+now.d+.2)propCard(g,now.l.prop,W,H,t,now);
  const U=Math.min(W,H)/720;
  if(t<1.5){g.globalAlpha=Math.min(1,(1.5-t)*4);g.fillStyle='rgba(38,8,15,.72)';g.fillRect(0,0,W,H);g.textAlign='center';g.font=`800 ${84*U}px Anybody,sans-serif`;g.lineJoin='round';wrap(g,cur().name||'Untitled',W*.84).forEach((q,i,a)=>{const y=H/2+(i-(a.length-1)/2)*94*U,z=ease(t*3-i*.25);g.save();g.translate(W/2,y);g.scale(z,z);g.strokeStyle='#1d1a1f';g.lineWidth=18*U;g.strokeText(q,0,0);g.fillStyle='#ffc21a';g.fillText(q,0,0);g.restore()});g.globalAlpha=1}
+ else if(TL.ask&&t>TL.ask){const z=cl((t-TL.ask)*1.4);g.fillStyle=`rgba(14,10,24,${.66*z})`;g.fillRect(0,0,W,H);g.globalAlpha=z;g.font=`800 ${62*U}px Anybody,sans-serif`;g.textAlign='center';wrap(g,cur().ask,W*.82).forEach((q,i,a)=>{g.fillStyle='#fff';g.fillText(q,W/2,H/2+(i-(a.length-1)/2)*80*U)});g.globalAlpha=1}
  else if(s.cap&&now&&t>=now.at-.1&&t<now.at+now.d+.3){const w=now.words,size=tall?4:7,len=w.map(x=>x.length+2),sum=len.reduce((a,b)=>a+b,0);let q=Math.max(0,Math.min(.999,(t-now.at)/now.d))*sum,i=0;while(i<w.length-1&&q>=len[i])q-=len[i++];const a=Math.floor(i/size)*size,part=w.slice(a,a+size);
   g.font=`800 ${(tall?56:48)*U}px Anybody,sans-serif`;g.textAlign='left';const sp=g.measureText(' ').width,rows=[[]];let rw=0;part.forEach((x,m)=>{const z=g.measureText(x).width;if(rw+z>W*.84&&rows.at(-1).length){rows.push([]);rw=0}rows.at(-1).push([x,z,a+m===i]);rw+=z+sp});
-  const lh=70*U,y0=(tall?H*.87:H*.92)-(rows.length-1)*lh/2;g.lineJoin='round';rows.forEach((r,m)=>{const tw=r.reduce((z,x)=>z+x[1]+sp,-sp);let x=(W-tw)/2,y=y0+m*lh;for(const [z,zw,hot] of r){g.strokeStyle='#1d1a1f';g.lineWidth=15*U;g.strokeText(z,x,y);g.fillStyle=hot?'#ffc21a':'#fff';g.fillText(z,x,y);x+=zw+sp}})}}
+  const lh=70*U,y0=(tall?H*.78:H*.92)-(rows.length-1)*lh/2;g.lineJoin='round';rows.forEach((r,m)=>{const tw=r.reduce((z,x)=>z+x[1]+sp,-sp);let x=(W-tw)/2,y=y0+m*lh;for(const [z,zw,hot] of r){g.strokeStyle='#1d1a1f';g.lineWidth=15*U;g.strokeText(z,x,y);g.fillStyle=hot?'#ffc21a':'#fff';g.fillText(z,x,y);x+=zw+sp}})}}
+/* Malapitang kuha ng bagay: sulat, garapon, resibo, orasan, kalendaryo, sapatos, text. */
+function propShot(g,o,W,H,u,t,prog){box(g,'#5a3626',0,0,W,H,{n:160,k:1.8,lw:0,dir:'h'});for(let y=0;y<H;y+=H/7){g.fillStyle='rgba(20,8,10,.4)';g.fillRect(0,y,W,7)}glow(g,W/2,H*.5,Math.max(W,H)*.6,'rgba(255,205,120,A)',.5);
+ const S0=Math.min(W/1080,H/1130),z=lerp(.86,1,ease(u))+prog*.05;g.translate(W/2,H*.5);g.scale(S0*z,S0*z);const list=o.t.split(/\s*[,;]\s*/).filter(Boolean),hand=(t,x,y,s,c,al='center')=>{g.font=`700 ${s}px "Patrick Hand",cursive`;g.textAlign=al;g.fillStyle=c;g.fillText(t,x,y)},shade=(w,h)=>{g.fillStyle='rgba(10,4,10,.4)';g.beginPath();g.ellipse(14,h/2+12,w*.52,40,0,0,7);g.fill()};
+ if(o.k==='jar'){const n=Math.max(1,list.length),w=n>1?290:470,k=w/290;list.forEach((q,i)=>{const open=q==='?';g.save();g.translate((i-(n-1)/2)*330,40);g.scale(k,k);shade(290,430);box(g,'#dfeff2',-135,-190,270,400,{r:56,n:6,lw:10});g.save();g.beginPath();g.roundRect(-128,-184,256,388,50);g.clip();const lv=open?-90:60;if(n>1||open)for(let c=0;c<46;c++)oval(g,c%4?'#c9ccd2':'#e0b04a',-112+rnd(c+i*9)*224,lv+rnd(c+60+i)*(200-lv),26,15,{n:0,lw:4,rot:rnd(c)*3});else for(let c=0;c<9;c++){g.save();g.translate(-70+rnd(c)*140,-110+c*32);g.rotate((rnd(c+4)-.5)*1.1);box(g,'#fdf8ea',-62,-22,124,46,{n:1,lw:4});g.restore()}g.restore();box(g,'#c4302b',-122,-236,244,62,{r:14,n:6,lw:9});box(g,'#fff6dc',-102,-40,204,96,{r:6,n:3,lw:5});if(!open){let fs=62;g.font=`700 ${fs}px "Patrick Hand",cursive`;while(g.measureText(q).width>184&&fs>22)g.font=`700 ${--fs}px "Patrick Hand",cursive`;hand(q,0,8+fs*.3,fs,'#2b3a7a')}g.restore()})}
+ else if(o.k==='clock'){const [h,m]=(o.t.match(/\d+/g)||[12,0]).map(Number);oval(g,'#fff',0,0,390,390,{n:4,lw:36});for(let i=1;i<13;i++)txt(g,i,sin(i*PI/6)*300,-cos(i*PI/6)*300+26,74,INK);for(const [a,l,w] of [[((h%12)+(m||0)/60)*PI/6,190,26],[(m||0)*PI/30,280,18]])limb(g,[[0,0],[sin(a)*l/2,-cos(a)*l/2],[sin(a)*l,-cos(a)*l]],w);const a=Math.floor(t)*PI/30;limb(g,[[0,0],[sin(a)*130,-cos(a)*130],[sin(a)*290,-cos(a)*290]],6,'#c4302b')}
+ else if(o.k==='cal'){const m=o.t.match(/\d+/),n=m?+m[0]:0;g.rotate(-.03);box(g,'#fffaf0',-400,-460,800,900,{n:10,lw:9});box(g,'#c4302b',-400,-460,800,200,{n:10,lw:9});txt(g,o.t.replace(/\d+/,'').trim().toUpperCase(),0,-325,104,'#fff');for(let i=1;i<32;i++){const x=-318+(i%7)*106,y=-170+Math.floor(i/7)*132;txt(g,i,x,y+20,54,i%7?'#3a3340':'#c4302b');if(i<n||i===n&&prog>.35){g.strokeStyle='#d4264a';g.lineWidth=12;g.lineCap='round';for(const d of [-1,1]){g.beginPath();g.moveTo(x-34*d,y-34);g.lineTo(x+34*d,y+34);g.stroke()}}}}
+ else if(o.k==='shoes'){for(const d of [-1,1]){g.save();g.translate(d*190,60+d*26);g.rotate(d*.06);shade(330,150);paint(g,g=>{g.moveTo(-160,60);g.quadraticCurveTo(-176,-150,-66,-150);g.quadraticCurveTo(-34,-60,60,-44);g.quadraticCurveTo(178,-26,172,60);g.closePath()},'#3a2620',{x:-170,y:-150,w:350,h:220,n:10,lw:11,hi:.6});box(g,'#1d1418',-164,54,340,30,{r:10,n:2,lw:8});for(let i=0;i<3;i++)limb(g,[[-46+i*34,-92+i*20],[-24+i*34,-100+i*22],[-8+i*34,-64+i*16]],8,'#d8c9a8');g.restore()}}
+ else if(o.k==='sms'){box(g,'#1d1a2a',-300,-520,600,1040,{r:70,n:4,lw:12});box(g,'#eaf0f8',-264,-450,528,900,{r:26,n:0,lw:5});g.font='600 50px Onest,sans-serif';const q=wrap(g,o.t,400);g.fillStyle='#2447d6';g.beginPath();g.roundRect(-236,-380,472,q.length*66+54,34);g.fill();g.fillStyle='#fff';g.textAlign='left';q.forEach((x,i)=>g.fillText(x,-204,-312+i*66))}
+ else{const bill=o.k==='bill',w=bill?620:820;g.rotate(bill?.025:-.035);g.font=`700 ${bill?70:80}px "Patrick Hand",cursive`;const rows=bill?list:longWrap(g,o.t,w-130),h=Math.max(bill?620:560,rows.length*(bill?112:98)+230);shade(w,h);box(g,bill?'#fbfaf4':'#fff3cf',-w/2,-h/2,w,h,{r:8,n:12,lw:9});if(!bill)for(let y=-h/2+120;y<h/2-40;y+=98){g.fillStyle='rgba(60,90,170,.2)';g.fillRect(-w/2+30,y+26,w-60,4)}if(bill)txt(g,'RESIBO',0,-h/2+104,66,'#3a3340');
+  let left=Math.ceil(rows.join('').length*cl(prog*1.5+.08));rows.forEach((q,i)=>{const x=q.slice(0,Math.max(0,left));left-=q.length;hand(x,-w/2+64,-h/2+(bill?210:146)+i*(bill?112:98),bill?70:80,bill?'#2c2a33':'#23357a','left')})}}
+/* Lumalabas na parang larawan sa ibabaw ng eksena. */
+function propCard(g,o,W,H,t,now){const u=ease(cl((t-now.at+.2)/.35)),tall=H>W,w=tall?W*.86:W*.5,h=tall?H*.56:H*.74,x=(W-w)/2,y=tall?H*.1:H*.05;g.save();g.fillStyle=`rgba(14,10,24,${.42*u})`;g.fillRect(0,0,W,H);g.translate(W/2,y+h/2);g.scale(.7+.3*u,.7+.3*u);g.rotate((1-u)*-.08);g.globalAlpha=u;g.translate(-w/2,-h/2);g.beginPath();g.roundRect(0,0,w,h,44);g.fillStyle=INK;g.fill();g.save();g.beginPath();g.roundRect(0,0,w,h,44);g.clip();propShot(g,o,w,h,1,t,cl((t-now.at)/now.d));g.restore();g.beginPath();g.roundRect(0,0,w,h,44);g.strokeStyle=INK;g.lineWidth=26;g.stroke();g.strokeStyle='#f3ead6';g.lineWidth=13;g.stroke();g.restore()}
+const longWrap=(g,t,w)=>{const o=[''];for(const x of t.split(/\s+/)){const y=(o.at(-1)+' '+x).trim();if(o.at(-1)&&g.measureText(y).width>w)o.push(x);else o[o.length-1]=y}return o};
 /* Sariling guhit para sa bawat tauhan. */
-const pics=new Map(),castNow=()=>[...new Set([...vlines().filter(l=>l.v!==cur().nar).map(l=>voice(l.v)),...(cur().extra||[]).map(voice)])];
+const pics=new Map(),isOff=l=>l.off??l.v===cur().nar,castNow=()=>[...new Set([...vlines().filter(l=>!isOff(l)).map(l=>voice(l.v)),...vlines().flatMap(l=>l.on||[]).map(voice),...(cur().extra||[]).map(voice)])];
 const loadPics=async()=>{let got=false;for(const v of castNow())if(!pics.has(v.id))try{const b=await adbDo('readonly',s=>s.get('pic|'+v.id));if(b){pics.set(v.id,await createImageBitmap(b));got=true}}catch{}if(got){drawCast();vready()}};
 function drawCast(){const p=cur(),nar=p.nar&&vlines().some(l=>l.v===p.nar)?[voice(p.nar)]:[],opts=on=>[...V].sort((a,b)=>!!b.local-!!a.local||rank(a)-rank(b)).map(v=>`<option value="${v.id}"${v.id===on?' selected':''}>${v.name}</option>`).join('');
  $('vcast').innerHTML=[...castNow(),...nar].map(v=>`<li data-id="${v.id}">${orb(v)}<b>${nameOf(v)}</b><select id="vc-${v.id}" aria-label="Voice for ${nameOf(v)}">${opts(v.id)}</select>${v.id===p.nar?'':`<label>${pics.has(v.id)?'Change drawing':'Use my drawing'}<input type="file" accept="image/*" aria-label="Drawing for ${nameOf(v)}"></label>${pics.has(v.id)?'<button>Remove drawing</button>':''}`}</li>`).join('')}
@@ -608,10 +656,10 @@ const party=()=>{if(still.matches)return;const b=document.createElement('div');b
 async function vstart(rec){stop();const me=vid.run;let bad=0,lock=null;rec=rec&&!!window.MediaRecorder;vid.file=null;vid.on=true;actx();vready();vprog(0);$('vstat').scrollIntoView({block:'nearest'});
  try{lock=await navigator.wakeLock.request('screen')}catch{}if(me!==vid.run){if(lock)lock.release();return}
  try{const todo=vlines().filter(l=>!own.has(l.id)&&canSay(voice(l.v))&&chunks(plain(l.text)).length&&!audioOf(l));
-  if(todo.length){let ok=0,err;vid.wait=true;rehearse(me);const tell=()=>{vid.step=`Making the voices, ${ok} of ${todo.length} lines done. `;vprog((ok+.05)/todo.length*(rec?.7:1));vstat(vid.step)},one=async l=>{try{await clip(voice(l.v),l.text)}catch(e){bad++;err=e}ok++;if(me===vid.run)tell()};tell();
+  if(todo.length){let ok=0,err;vid.wait=true;rehearse(me);const tell=()=>{vid.step=`Making the voices, ${ok} of ${todo.length} lines done. `;vprog((ok+.05)/todo.length*(rec?.7:1));vstat(vid.step)},one=async l=>{try{await clip(voice(l.v),l.text,l.feel)}catch(e){bad++;err=e}ok++;if(me===vid.run)tell()};tell();
    if(WEB)await Promise.all(todo.map(one));else for(const l of todo){await one(l);if(me!==vid.run)return}
    vid.wait=false;if(me!==vid.run)return;if(bad===todo.length)throw err}
-  if(document.fonts)await Promise.all(['800 40px Anybody'].map(f=>document.fonts.load(f).catch(()=>{})));if(me!==vid.run)return;
+  if(document.fonts)await Promise.all(['800 40px Anybody','700 40px "Patrick Hand"'].map(f=>document.fonts.load(f).catch(()=>{})));if(me!==vid.run)return;
   const TL=timeline(),c=actx(),out=c.createGain(),t0=c.currentTime+.15;out.connect(c.destination);let done;
   if(rec){vid.file=null;const dest=c.createMediaStreamDestination(),st=$('cv').captureStream(30);out.connect(dest);for(const k of dest.stream.getAudioTracks())st.addTrack(k);
    const type=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x)),r=vid.rec=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:5e6}),got=[];vid.cancel=false;r.ondataavailable=e=>e.data.size&&got.push(e.data);
@@ -705,8 +753,8 @@ async function startLab(){if(WEB){Object.assign(lab,{on:true,step:'ready'});view
  if(!/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return;let s;try{s=await(await fetch('/api/status')).json()}catch{return}if(s.app!=='InfinityLab')return;Object.assign(lab,s,{on:true});views.push(['lab','Voice Lab']);drawNav();$('golab').hidden=false;await loadMine();show();poll()}
 
 /* Tagabasa ng script: tauhan, kilos, lugar at tagapagsalaysay mula sa idinikit na text. */
-const ROLES=[['narrator|nareytor|tagapagsalaysay|salaysay|narration|voice ?over|v\\.?o\\.?|kwentista','ramon diego mateo'],['lola|impo','pacing aling bituin story-nanay'],['nanay|inay|nay|mama|mommy|mom|ina|ermat|mother','story-nanay bituin mayumi aling'],['lolo|tatang|mang|ingkong|matandang lalaki|grandpa','tatang teban walt'],['tatay|itay|tay|papa|daddy|dad|ama|erpat|father','diego ramon mateo'],['teacher|titser|guro|ma\'?am|maestra','mayumi lira'],['propesor|professor|prof|sir|doktor|doctor|dr|pulis|reporter','mateo diego harlan'],['kapitan|kapitana|kap|mayor','tomas ramon'],['tsismosa|aling|tindera|ale|tita|tiya|kapitbahay','marites aling story-rosa bituin'],['tito|tiyo|boss|amo','pido ramon mateo diego'],['ate|dalaga|babae','inday lira hiraya mayumi'],['kuya|binata|lalaki|tambay','berto kidlat pulo story-nilo'],['batang babae|bata|bunso|girl|child','nening tala posy'],['batang lalaki|boy|utoy|totoy','boyet junjun bantay'],['multo|white lady|ghost|kaluluwa','gabi hiraya'],['diwata|engkanto|fairy','hiraya'],['lahat|all|mga bata','tala']].map(([r,v],i)=>[RegExp('^(?:'+r+')(?![\\p{L}])','iu'),v.split(' '),i]);
-const GIRLS='inday lira cora mayumi hiraya bituin gabi june nova elena'.split(' '),BOYS='dodong story-nilo pulo berto kidlat diego mateo bantay harlan bruno finch'.split(' ');
+const ROLES=[['narrator|nareytor|tagapagsalaysay|salaysay|narration|voice ?over|v\\.?o\\.?|kwentista','ramon diego mateo'],['lola|impo','pacing aling bituin story-nanay'],['nanay|inay|nay|mama|mommy|mom|ina|ermat|mother','story-nanay bituin mayumi aling'],['lolo|tatang|mang|ingkong|matandang lalaki|grandpa','tatang teban walt'],['tatay|itay|tay|papa|daddy|dad|ama|erpat|father','andoy diego ramon mateo'],['teacher|titser|guro|ma\'?am|maestra','mayumi lira'],['propesor|professor|prof|sir|doktor|doctor|dr|pulis|reporter','mateo diego harlan'],['kapitan|kapitana|kap|mayor','tomas ramon'],['tsismosa|aling|tindera|ale|tita|tiya|kapitbahay','marites aling story-rosa bituin'],['tito|tiyo|boss|amo','pido ramon mateo diego'],['ate|dalaga|babae','inday lira hiraya mayumi'],['kuya|binata|lalaki|tambay','berto kidlat pulo story-nilo'],['batang babae|bata|bunso|girl|child','nening tala posy'],['batang lalaki|boy|utoy|totoy','noy boyet junjun bantay'],['multo|white lady|ghost|kaluluwa','gabi hiraya'],['diwata|engkanto|fairy','hiraya'],['lahat|all|mga bata','tala']].map(([r,v],i)=>[RegExp('^(?:'+r+')(?![\\p{L}])','iu'),v.split(' '),i]);
+const GIRLS='carla ineng inday lira cora mayumi hiraya bituin gabi june nova elena'.split(' '),BOYS='story-nilo cj renz raizen jomar cedric dodong pulo berto kidlat diego mateo bantay harlan bruno finch'.split(' ');
 const norm=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N} ]/gu,'').trim(),isGirl=n=>/(a|ie|lyn|line|beth|joy|rose|grace|jane|ann|anne|faith|hope|mae|may|luz|belle|liz|mary|iris|fe|nica|cel|marites|lourdes|mercedes|dolores|cherry|jenny|nelly|apple|princess|angel|gemma|nene|inday)$/i.test(n.split(' ').at(-1))&&!/(joshua|luca|ezra|elisha)$/i.test(n);
 /* Lugar na nabanggit; ang oras ay nagpapalit ng umaga at gabi. */
 const spot=(t,was)=>{const h=[[/\b(umuulan|ulan|bagyo|bumabagyo|rain|raining|storm)/i,'rain'],[/\b(dagat|dalampasigan|isla|beach|sea|ocean|island)\b/i,'beach'],[/\b(paaralan|eskwela|eskwelahan|iskul|silid-aralan|klase|klasrum|school|classroom|class)\b/i,'classroom'],[/\b(tindahan|sari-sari|palengke|kanto|kalye|kalsada|store|market|street|road)\b/i,'street'],[/\b(bukid|bukirin|palayan|probinsya|baryo|bundok|farm|field|mountain|village)\b/i,'farm'],[/\b(siyudad|lungsod|maynila|manila|opisina|ospital|city|office|hospital)\b/i,'city'],[/\b(parke|park|hardin|gubat|ilog|palaruan|garden|forest|river|playground)\b/i,'park'],[/\b(bahay|kusina|kuwarto|kwarto|sala|silid|hapag|house|home|kitchen|room|bedroom)\b/i,'home']].find(([r])=>r.test(t)),dark=/\b(gabi|hatinggabi|gabing|night|midnight|evening)\b/i.test(t),light=/\b(umaga|kinabukasan|tanghali|hapon|morning|noon|afternoon|next day)\b/i.test(t);let p=h?h[1]:was;if(dark)p=!p||p==='home'?'homenight':['park','farm','beach'].includes(p)?'night':p==='street'?'city':p;else if(light&&!h)p={homenight:'home',night:'park',rain:'park'}[p]||p;return p};
@@ -716,18 +764,23 @@ const mood=t=>{const a=autoAct(t.replace(/[!?]/g,''));return a==='talk'?'':a};
 function readScript(raw){
  const rows=raw.replace(/\r/g,'').replace(/\*+|__+|`+/g,'').split('\n').map(s=>s.trim().replace(/^(?:[-•–]\s+|\d{1,3}[.)]\s+)/,'').replace(/^[[(]?\d{1,2}:\d{2}(?::\d{2})?(?:\s*[-–—]\s*\d{1,2}:\d{2}(?::\d{2})?)?[\])]?\s*[-–—:]?\s*/,''));
  const SAY=/^([^:：]{1,40}?)\s*(?:[([]([^)\]]*)[)\]])?\s*[:：]\s*(.*)$/,HEAD=/^[[(]?\s*(?:(?:scene|eksena|tagpo|sequence)\s*[\dIVX]*\s*(?:[:.\-–—\])]|$)|(?:int|ext)\s*[./]|(?:setting|lugar|lokasyon|location|place)\s*[:：])/i,META=/^(?:visual|visuals|action|aksyon|kilos|music|musika|bgm|sfx|sound|sounds|camera|shot|caption|captions|note|tala ng direktor|transition|characters?|mga tauhan|cast|duration|genre|hashtags?)\s*[:：]/i;
- const out=[];let name='',at=0,place='',act='',who=null,gap=false;
+ const PROP=/^[[(]\s*(sulat|liham|letter|garapon|jars?|resibo|receipt|orasan|clock|kalendaryo|calendar|sapatos|shoes|text|message)\s*(?:[:：]\s*([^\])]*))?[\])]$/i,KIND={sulat:'note',liham:'note',letter:'note',garapon:'jar',jar:'jar',jars:'jar',resibo:'bill',receipt:'bill',orasan:'clock',clock:'clock',kalendaryo:'cal',calendar:'cal',sapatos:'shoes',shoes:'shoes',text:'sms',message:'sms'};
+ const feels=t=>/\b(bulong|pabulong|bumubulong|bumulong|mahina|whisper\w*|softly)\b/i.test(t)?'whisper':/\b(sigaw|pasigaw|sumisigaw|shout\w*|yell\w*)\b/i.test(t)?'shout':'';
+ const out=[];let name='',at=0,place='',act='',who=null,gap=false,scene=0,stage=null,prop=null,ask='',narAs='';
  while(at<rows.length&&!rows[at])at++;
  const first=rows[at]||'',t=first.match(/^(?:#+\s*)?(?:title|pamagat|kuwento|kwento|story)\s*[:：–-]\s*(.+)/i)||first.match(/^#+\s*(.+)/);
  if(t){name=t[1];at++}else if(first&&first.length<61&&!/[.!?…:：,]$/.test(first)&&!SAY.test(first)&&!HEAD.test(first)&&!/^[([]/.test(first)&&rows.slice(at+1).some(Boolean)&&(!rows[at+1]||SAY.test(rows[at+1])||rows.length<4||/^[([]/.test(rows[at+1]))){name=first;at++}
- const put=(n,text,a)=>{const cue=[];text=text.replace(/[([]([^)\]]*)[)\]]/g,m=>{if(m.match(PAUSE))return m;cue.push(m);return' '}).replace(/^["“]([^"“”]+)["”]$/,'$1').replace(/[ \t]+/g,' ').trim();if(!/[\p{L}\p{N}]/u.test(plain(text)))return;out.push({n,text,act:a||mood(cue.join(' '))||act,place});act=''};
+ const put=(n,text,a,cueText='')=>{const cue=[cueText];text=text.replace(/[([]([^)\]]*)[)\]]/g,m=>{if(m.match(PAUSE))return m;cue.push(m);return' '}).replace(/^["“]([^"“”]+)["”]$/,'$1').replace(/[ \t]+/g,' ').trim();if(!/[\p{L}\p{N}]/u.test(plain(text)))return;const how=a||mood(cue.join(' '))||act;out.push({n,text,act:how,feel:feels(cue.join(' '))||(FEEL[how]?how:''),place,scene,stage,prop});act='';prop=null};
  for(;at<rows.length;at++){const r=rows[at].replace(/^#+\s*/,'');if(!r){gap=true;continue}
   if(r.match(PAUSE)&&!plain(r).trim()){if(out.length)out.at(-1).text+='\n'+r;continue}
-  if(HEAD.test(r)||META.test(r)){if(!/^(?:characters?|mga tauhan|cast|genre|hashtags?)/i.test(r)){place=spot(r.replace(/^[^:]*:/,m=>HEAD.test(r)?m:''),place);if(!HEAD.test(r))act=mood(r.replace(/^[^:]*:/,''))||act}who=null;continue}
-  if(/^[([].*[)\]]$/.test(r)&&!/[)\]].*[([]/.test(r)){place=spot(r,place);act=mood(r)||act;continue}
+  const nm=r.match(/^(?:narrator|nagsasalaysay|tagapagsalaysay)\s*=\s*(.+)$/i),pr=r.match(PROP),qa=r.match(/^[[(]\s*(?:tanong|question)\s*[:：]\s*(.+?)[\])]$/i);
+  if(nm){narAs=nm[1].trim();continue}if(pr){prop={k:KIND[pr[1].toLowerCase()],t:(pr[2]||'').trim()};continue}if(qa){ask=qa[1].trim();continue}
+  if(/^\[.*\|.*\]$/.test(r)){const [w,c]=r.slice(1,-1).split('|');scene++;place=spot(w,place);stage=c.split(',').map(x=>x.trim()).filter(Boolean);who=null;continue}
+  if(HEAD.test(r)||META.test(r)){if(HEAD.test(r)){scene++;stage=null}if(!/^(?:characters?|mga tauhan|cast|genre|hashtags?)/i.test(r)){place=spot(r.replace(/^[^:]*:/,m=>HEAD.test(r)?m:''),place);if(!HEAD.test(r))act=mood(r.replace(/^[^:]*:/,''))||act}who=null;continue}
+  if(/^[([].*[)\]]$/.test(r)&&!/[)\]].*[([]/.test(r)){const q=spot(r,place);if(q!==place){scene++;stage=null}place=q;act=mood(r)||act;continue}
   if(/^[#@]\p{L}/u.test(rows[at]))continue;
   const m=r.match(SAY);let n=m&&m[1].trim().replace(TAG,'');
-  if(m&&isName(n)){who=n;gap=false;if(m[3])put(n,m[3],mood(m[2]||''));else act=mood(m[2]||'')||act;continue}
+  if(m&&isName(n)){who=n;gap=false;if(m[3])put(n,m[3],mood(m[2]||''),m[2]||'');else act=mood(m[2]||'')||act;continue}
   const caps=r.match(/^([\p{Lu}][\p{Lu}\d .'-]{1,28}?)\s*(?:\(([^)]*)\))?$/u);
   if(caps&&!/[.!?]$/.test(caps[1])&&rows[at+1]&&caps[1].split(' ').length<4){who=caps[1].toLowerCase().replace(/(^|[ -])\p{L}/gu,x=>x.toUpperCase());act=mood(caps[2]||'')||act;gap=false;continue}
   if(who&&!gap){put(who,r);continue}
@@ -738,21 +791,21 @@ function readScript(raw){
   for(let i=0;i<bits.length;i++){if(i%2){const before=bits.slice(0,i).filter((_,k)=>k%2===0).join(' '),after=(bits[i+1]||'').slice(0,70),by=/^[\s,]*(?:[\p{L}-]+\s+){0,4}(?:ni|ng|si)\s/u.test(after)&&near(after)||near(before,true)||near(out.map(o=>o.text).join(' '),true);put(by?by[0].toUpperCase()+by.slice(1):'',bits[i].replace(/,$/,'.'));}
    else{let s=bits[i].replace(/^[\s,.]+/,'').replace(/^(?:sabi|tanong|sagot|wika|ani|bulong|sigaw)(?:ng)?\s+(?:ni|ng)\s+[\p{L}-]{2,20}[.!?]\s+/iu,'');s=s&&s[0].toUpperCase()+s.slice(1);if(s&&!/^(?:(?:na|pa|at)\s+)?(?:sabi|tanong|sagot|wika|ani|bulong|sigaw)(?:ng)?\s+(?:ni|ng)\s+[\p{L} -]{2,24}[.!?,]?\s*$/iu.test(s))put('',s)}}}
  /* Pagsamahin ang maiikli, hatiin ang mahahaba. */
- const lines=[];for(const o of out){const p=lines.at(-1);if(p&&p.n===o.n&&p.place===o.place&&!o.act&&p.text.length+o.text.length<280){p.text+=(/[.!?…\]]$/.test(p.text)?' ':'. ')+o.text;continue}
+ const lines=[];for(const o of out){const p=lines.at(-1);if(p&&p.n===o.n&&p.place===o.place&&p.scene===o.scene&&!o.act&&!o.feel&&!o.prop&&!p.prop&&!p.feel&&p.text.length+o.text.length<280){p.text+=(/[.!?…\]]$/.test(p.text)?' ':'. ')+o.text;continue}
   if(o.text.length<340){lines.push(o);continue}let a='';for(const s of o.text.match(/[^.!?…\n]+[.!?…\n"”]*\s*/g)||[o.text]){if(a&&a.length+s.length>280){lines.push({...o,text:a.trim()});a=''}a+=s}if(a.trim())lines.push({...o,text:a.trim()})}
  /* Tauhan -> boses. */
  const ids=new Map(),names={},used=new Set(),free=a=>a.find(id=>V.some(v=>v.id===id)&&!used.has(id));
  const give=n=>{const k=norm(n).replace(/^(?:si|ang|kay) /,'');if(ids.has(k))return ids.get(k);const role=ROLES.find(([r])=>r.test(k));let id=(V.find(v=>v.cat==='Pinoy'&&norm(v.name).split(' ').at(-1)===k.split(' ').at(-1))||V.find(v=>v.local&&norm(v.name)===k)||V.find(v=>v.cat!==BX&&norm(v.name)===k)||!role&&V.find(v=>v.lang==='Filipino'&&v.cat!==BX&&norm(v.name).split(' ').includes(k))||{}).id;
-  if(!id||used.has(id))id=role&&free(role[1])||free((role?[1,2,8,10].includes(role[2]):isGirl(k))?GIRLS:BOYS)||free([...GIRLS,...BOYS])||free(V.filter(v=>v.cat!==BX).map(v=>v.id))||'lira';ids.set(k,id);used.add(id);names[id]=n===n.toUpperCase()?n.toLowerCase().replace(/(^|[ -])\p{L}/gu,x=>x.toUpperCase()):n;return id};
- const narr=n=>!n||ROLES[0][0].test(norm(n)),talkers=[...new Set(lines.filter(l=>!narr(l.n)).map(l=>l.n))];for(const n of talkers)give(n);
+  if(!id||used.has(id))id=role&&free(role[1])||free((role?[1,2,8,10].includes(role[2]):isGirl(k))?GIRLS:BOYS)||free([...GIRLS,...BOYS])||free(V.filter(v=>v.cat!==BX).map(v=>v.id))||'lira';ids.set(k,id);used.add(id);names[id]=n.length>2&&n===n.toUpperCase()?n.toLowerCase().replace(/(^|[ -])\p{L}/gu,x=>x.toUpperCase()):n;return id};
+ const narr=n=>!n||ROLES[0][0].test(norm(n)),talkers=[...new Set(lines.filter(l=>!narr(l.n)).map(l=>l.n))];for(const n of talkers)give(n);const as=narAs&&give(narAs),staged=[...new Set(lines.flatMap(l=>l.stage||[]))].map(give);
  const told=lines.filter(l=>narr(l.n)).map(l=>l.text).join(' '),me=/(^|[^\p{L}])(ako|ko|akin|aking|kong|akong|my|me|i)(?![\p{L}])/iu.test(told),extra=new Map();
  const see=n=>{if(n&&![...ids.keys()].some(k=>k===norm(n)||k.split(' ').includes(norm(n))))extra.set(n,(extra.get(n)||0)+1)};
  for(const m of told.matchAll(/(?:^|[^\p{L}])(?:si|sina|ni|nina|kay|kina|Si|Sina)\s+((?:(?:Aling|Mang|Ate|Kuya|Lola|Lolo|Tita|Tito|Nanay|Tatay)\s+)?\p{Lu}[\p{L}-]+)(?:\s+at\s+(?:si\s+)?(\p{Lu}[\p{L}-]+))?/gu)){see(m[1]);see(m[2])}
  for(const m of told.matchAll(/(?:^|[^\p{L}])(nanay|tatay|lola|lolo|ate|kuya|guro|batang babae|batang lalaki|bata(?! pa))(?![\p{L}])/giu))see(m[1][0].toUpperCase()+m[1].slice(1).toLowerCase());
- const more=[...extra].sort((a,b)=>b[1]-a[1]).slice(0,Math.max(0,3-talkers.length-(me?1:0))).map(x=>give(x[0]));
- const hasN=lines.some(l=>narr(l.n)),nar=hasN?(()=>{const id=free(me?['story-nilo','pulo','lira']:['ramon','mateo','diego','tatang'])||'ramon';used.add(id);names[id]=me?'Storyteller':'Narrator';return id})():'';
+ const more=staged.length?staged.filter(x=>x!==as&&!talkers.some(n=>give(n)===x)):[...extra].sort((a,b)=>b[1]-a[1]).slice(0,Math.max(0,3-talkers.length-(me?1:0))).map(x=>give(x[0]));
+ const hasN=lines.some(l=>narr(l.n)),nar=as||(hasN?(()=>{const id=free(me?['story-nilo','pulo','lira']:['ramon','mateo','diego','tatang'])||'ramon';used.add(id);names[id]=me?'Storyteller':'Narrator';return id})():'');
  const start=(lines.find(l=>l.place)||{}).place||'home';
- return{name:name.replace(/^["“]|["”]$/g,'').slice(0,80),nar:nar&&!me&&(talkers.length||more.length)?nar:'',extra:more,names,lines:lines.map(l=>({v:narr(l.n)?nar:give(l.n),text:l.text,...(l.act&&{act:l.act}),place:l.place||start}))}}
+ return{name:name.replace(/^["“]|["”]$/g,'').slice(0,80),ask,nar:as||(nar&&!me&&(talkers.length||more.length)?nar:''),extra:more,names,lines:lines.map(l=>({v:narr(l.n)?nar:give(l.n),text:l.text,...(l.act&&{act:l.act}),...(l.feel&&{feel:l.feel}),...(l.prop&&{prop:l.prop}),...(as&&{off:narr(l.n)}),...(l.stage&&{on:l.stage.map(give)}),scene:l.scene,place:l.place||start}))}}
 
 /* Actions */
 function create(text,v){const p={id:uid(),name:'New video',speed:1,at:Date.now(),lines:[{id:uid(),v:v||S.fav[0]||'marites',text}]};S.projects.push(p);S.cur=p.id;save();go('script');setTimeout(()=>{const t=$('lines').querySelector('textarea');if(t&&!text)t.focus()})}
@@ -760,9 +813,82 @@ function create(text,v){const p={id:uid(),name:'New video',speed:1,at:Date.now()
 let shape0='tall';$('shape0').onclick=e=>{const b=e.target.closest('button');if(!b)return;shape0=b.dataset.s;for(const x of $('shape0').children)x.setAttribute('aria-pressed',x===b)};
 const fewWords=t=>{const w=plain(t).trim().split(/\s+/);return w.slice(0,6).join(' ').replace(/[.,!?…]+$/,'')+(w.length>6?'…':'')};
 $('startform').onsubmit=e=>{e.preventDefault();const r=readScript($('quick').value);if(!r.lines.length){$('quick').focus();return toast('Paste or write your script first.')}
- const p={id:uid(),name:r.name||fewWords(r.lines[0].text),speed:1,at:Date.now(),nar:r.nar,extra:r.extra,names:r.names,video:{shape:shape0,place:'auto',cap:true},lines:r.lines.map(l=>({id:uid(),...l}))};S.projects.push(p);S.cur=p.id;save();$('quick').value='';hearScript();actx();vid.auto=true;go('video')};
+ const p={id:uid(),name:r.name||fewWords(r.lines[0].text),speed:1,at:Date.now(),nar:r.nar,ask:r.ask,extra:r.extra,names:r.names,video:{shape:shape0,place:'auto',cap:true},lines:r.lines.map(l=>({id:uid(),...l}))};S.projects.push(p);S.cur=p.id;save();$('quick').value='';hearScript();actx();vid.auto=true;go('video')};
 $('remake').onclick=()=>{if(!vlines().length)return toast('Write a line first.');actx();vid.auto=true;go('video')};
-const EX=[`Pamagat: Ang Lihim ni Mang Teban
+const EX=[`Pamagat: Ang Pangatlong Garapon
+Narrator = John
+
+[Sa paaralan | Noy, Tatay]
+Narrator: Hindi ko po siya kilala.
+Narrator: Iyan ang sinabi ko tungkol sa tatay ko. Sa harap ng buong klase. Narinig niya. At ngumiti lang siya.
+[Gabi sa bahay | John]
+Narrator: Pagkalipas ng labinlimang taon, nalaman ko kung bakit.
+
+[Umaga sa tindahan | Tatay]
+Narrator: Ako si John. Noy ang tawag sa akin ni Tatay. Magtataho siya. Alas kuwatro pa lang, gising na siya.
+[Orasan: 4:00]
+Narrator: Araw-araw. Kahit may lagnat.
+Tatay (pasigaw): Taho! Tahooo!
+Narrator: Sa buong kalye, boses niya ang orasan.
+
+[Gabi sa bahay | Noy, Tatay]
+Narrator: Gabi-gabi, nagbibilang siya ng barya.
+[Garapon: Bigas, Kuryente, ?]
+Narrator: Tatlo ang garapon niya. Bigas. Kuryente. Iyong pangatlo, walang nakasulat.
+Noy: Tay, para saan po iyong pangatlo?
+Tatay: Malapit na iyan, anak. Kumain ka na. Busog pa ako.
+Narrator: Lagi siyang busog. Akala ko, totoo.
+
+[Sa paaralan | Noy, Tatay, Guro]
+Narrator: Grade four ako noon. Naiwan ko ang project ko. Biglang may kumatok. Si Tatay. Basa ng pawis. Hawak niya ang project ko, nakabalot sa plastik para hindi madumihan.
+CJ: Hala! Sino iyan? Amoy taho!
+Narrator: Nagtawanan sila.
+Guro: Noy, kilala mo ba siya?
+Noy (malungkot): Hindi ko po siya kilala.
+Narrator: Tumahimik ang lahat. Tiningnan ako ni Tatay. Tapos, ngumiti siya.
+Tatay (pabulong): Pasensya na po, Ma'am. Mali po ako ng silid.
+
+[Gabi sa bahay | Noy, Tatay]
+Narrator: Hinintay kong magalit siya. Hindi siya nagalit.
+Tatay: Kumain ka na, anak. Busog pa ako.
+
+[Umaga sa kalye | Tatay]
+Narrator: Mula noon, hindi na siya sumigaw sa tapat ng paaralan. Umiikot siya sa malayo. Isang oras na lakad. Para lang walang makakilala sa akin.
+
+[Sa siyudad | John, Tatay]
+Narrator: Graduation ko sa kolehiyo. Nasa labas lang siya ng gate. Suot ang polong hiniram niya.
+John: Tay, bakit hindi po kayo pumasok?
+Tatay (pabulong): Baka may makakilala sa iyo, anak.
+Narrator: Doon dapat ako humingi ng tawad. Ang nasabi ko lang, tara na po.
+
+[Umaga sa bahay | John]
+Narrator: Pagkalipas ng tatlong buwan, tahimik ang umaga. Walang sumigaw ng taho.
+Narrator (malungkot): Nasa mesa pa ang tasa niya. Hindi ko maigalaw.
+Narrator: Naiwan ang tatlong garapon. Iyong pangatlo, puno. Sa unang pagkakataon, inikot ko. May nakasulat pala sa likod.
+[Sulat: Pambili ng sapatos at polo. Para hindi na mahiya si Noy.]
+Tatay (pabulong): Pambili ng sapatos at polo. Para hindi na mahiya si Noy.
+Narrator: Nauna ang garapon. Bago pa ako magsinungaling, alam na niya.
+[Garapon: Sapatos]
+Narrator: Pero hindi barya ang laman. Mga resibo.
+[Resibo: Enrollment ni Noy, Libro ni Noy, Toga ni Noy]
+Narrator: Enrollment ko. Libro ko. Toga ko.
+Narrator (malungkot): Tuwing mapupuno ang garapon, ako ang binibili niya.
+
+[Sa paaralan | John, Teptep]
+Narrator: Guro na ako ngayon. Doon din, sa dating silid. Isang umaga, may narinig ako sa labas.
+Jomar (pasigaw): Taho! Tahooo!
+Narrator: May isang batang yumuko. Namumula. Nagtatawanan ang katabi niya.
+Teptep (malungkot): Sir, hindi ko po siya kilala.
+Narrator: Hindi ako nakapagsalita. Tapos, binuksan ko ang bintana.
+John (pasigaw): Manong! Taho po, para sa buong klase!
+Narrator: Lumuhod ako sa tabi ng bata.
+John (pabulong): Kilalanin mo siya. Habang sumisigaw pa siya.
+
+[Gabi sa bahay | John]
+[Sapatos]
+Narrator: Pag-uwi ko, bumili ako ng sapatos. Sukat ni Tatay. Inilagay ko sa tabi ng garapon.
+John (umiiyak): Tatay ko po siya. Kilala ko po siya.
+[Tanong: Kung maririnig ka niya ngayon, ano ang sasabihin mo sa tatay mo?]`,`Pamagat: Ang Lihim ni Mang Teban
 [Sa tindahan]
 Aling Marites: Mare, alam mo ba? Ang yaman-yaman ni Mang Teban, pero hindi man lang mag-ambag sa fiesta!
 Boyet: Mang Teban! Pahingi po ng kendi!
@@ -792,7 +918,7 @@ Boyet: Joke lang po!`];let ex=0;
 $('example').onclick=()=>{$('quick').value=EX[ex++%EX.length];hearScript()};
 $('txtfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('quick').value=(await f.text()).slice(0,60000);e.target.value='';hearScript()};
 let hearing;$('quick').oninput=()=>{clearTimeout(hearing);hearing=setTimeout(hearScript,350)};
-function hearScript(){const r=readScript($('quick').value),n=r.lines.length;if(!n){$('heard').textContent='';return liveCast(HOMECAST,'')}const ids=[...new Set([...r.lines.map(l=>l.v).filter(v=>v!==r.nar),...r.extra])],sec=Math.round(r.lines.reduce((a,l)=>a+plain(l.text).trim().split(/\s+/).length*.42+.6,2)/5)*5;
+function hearScript(){const r=readScript($('quick').value),n=r.lines.length;if(!n){$('heard').textContent='';return liveCast(HOMECAST,'')}const ids=[...new Set([...r.lines.map(l=>l.v).filter(v=>v!==r.nar),...r.extra,...(r.lines[0].on||[])])],sec=Math.round(r.lines.reduce((a,l)=>a+plain(l.text).trim().split(/\s+/).length*.42+.6,2)/5)*5;
  $('heard').textContent=`${[...ids,r.nar].filter(Boolean).map(i=>r.names[i]||voice(i).name).join(', ')}. About ${sec<90?sec+' seconds':Math.round(sec/60)+' minutes'} long.`;liveCast(ids,r.lines[0].place)}
 /* Buhay na entablado sa Home: pumapasok, kumakaway, sumusunod sa daliri, at nagsasalita kapag pinindot. */
 const HOMECAST=['marites','boyet','tomas','pacing','pido','nening'],live={who:[],ids:HOMECAST,place:'',px:null,on:false,old:0};

@@ -4,6 +4,7 @@ Voice studio web app: script na may maraming speaker, voice library (kasama ang 
 
 - **`index.html`**: ang buong app. Boses ng device ang bumabasa sa mga linya, o ang AI voices kapag may `engine/` sa tabi nito.
 - **Home**: i-paste ang script at kusa itong nagiging video. Mga taong Pinoy na may kanya-kanyang ugali ang tauhan. Boses lang ang Boxaboos dito, hindi sila lumalabas sa animation.
+- **Script**: `[Sa bahay | John, Tatay]` ang lugar at mga tao sa eksena; `(umiiyak)`, `(pabulong)`, `(pasigaw)` ang damdamin ng boses; `[Sulat: ...]`, `[Garapon: ...]`, `[Resibo: ...]`, `[Orasan: 4:00]`, `[Kalendaryo: Oktubre 7]`, `[Sapatos]`, `[Text: ...]` ang malapitang kuha; `Narrator = John` ang tagapagsalaysay; `[Tanong: ...]` ang tanong sa dulo.
 - **Video page**: ginagawang animation ang script: pininturahang tauhan at lugar, damdamin, galaw ng camera at captions. Puwede ring gamitin ang sariling guhit ng bawat tauhan, at nase-save bilang video file. Puwedeng maglagay ng sariling audio sa bawat linya.
 - **`apps-script/`**: ang app bilang Google Apps Script web app. Naka-save ang mga proyekto sa Google account ng may-ari.
 - **`demo/`**: demo ng boses na ginagawa mismo sa device gamit ang Kokoro-82M (Apache-2.0). Ito rin ang makina ng `engine/`.
