@@ -1,6 +1,6 @@
 # InfinityLab
 
-Voice studio web app: script na may maraming speaker, voice library (kasama ang 16 na character ng Boxaboos), at mga proyekto. English ang interface. Walang kinokonektang voice service.
+Voice studio web app: script na may maraming speaker, voice library (kasama ang 16 na character ng Boxaboos), at mga proyekto. English ang interface. Ang Voice Lab ay may VoxCPM2: online sa Apps Script, o sa sariling computer (`local/`).
 
 - **`index.html`**: ang buong app. Boses ng device ang bumabasa sa mga linya, o ang AI voices kapag may `engine/` sa tabi nito.
 - **Video page**: ginagawang stickman animation ang script, may captions at lugar, at nase-save bilang video file. Puwedeng maglagay ng sariling audio sa bawat linya.
@@ -9,9 +9,10 @@ Voice studio web app: script na may maraming speaker, voice library (kasama ang 
 
 ## Pag-deploy sa Apps Script
 
-1. Baguhin ang `index.html`, saka patakbuhin ang `python3 build.py` para magawa ang `apps-script/Index.html`.
-2. Gumawa ng project sa script.google.com at ilagay ang `Code.gs`, `Index.html`, at `appsscript.json`.
-3. Deploy, New deployment, Web app. Execute as: Me. Who has access: Only myself.
+1. Gumawa ng project sa script.google.com at i-paste ang `apps-script/Code.gs`. Iyon lang: ang page ay kinukuha sa repo na ito.
+2. Deploy, New deployment, Web app. Execute as: Me. Who has access: Only myself.
+
+Sa bersyong ito, ang Voice Lab ay gumagamit ng libreng online VoxCPM2 ng OpenBMB (`huggingface.co/spaces/openbmb/VoxCPM-Demo`). Ipinapadala roon ang clip at mga salita. Ang mga naka-save na boses ay nasa folder na "InfinityLab Voices" sa Drive ng may-ari.
 
 ## Pagbuo ng demo
 
