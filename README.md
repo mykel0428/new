@@ -3,7 +3,7 @@
 Voice studio web app: script na may maraming speaker, voice library (kasama ang 16 na character ng Boxaboos), at mga proyekto. English ang interface. Ang Voice Lab ay may VoxCPM2: online sa Apps Script, o sa sariling computer (`local/`).
 
 - **`index.html`**: ang buong app. Boses ng device ang bumabasa sa mga linya, o ang AI voices kapag may `engine/` sa tabi nito.
-- **Video page**: ginagawang stickman animation ang script, may captions at lugar, at nase-save bilang video file. Puwedeng maglagay ng sariling audio sa bawat linya.
+- **Video page**: ginagawang animation ang script: pininturahang tauhan at lugar, damdamin, galaw ng camera at captions. Puwede ring gamitin ang sariling guhit ng bawat tauhan, at nase-save bilang video file. Puwedeng maglagay ng sariling audio sa bawat linya.
 - **`apps-script/`**: ang app bilang Google Apps Script web app. Naka-save ang mga proyekto sa Google account ng may-ari.
 - **`demo/`**: demo ng boses na ginagawa mismo sa device gamit ang Kokoro-82M (Apache-2.0). Ito rin ang makina ng `engine/`.
 
@@ -24,3 +24,4 @@ Para sa app, ilagay ang parehong mga file (`engine.js`, `voices.bin`, `ort.js`, 
 ## Mga recording
 
 Ang mga sample ng Boxaboos ay nasa `boses/<id>.mp3` at `apps-script/Samples.html`. Hindi sila kasama sa repo dahil public ito. Kapag wala sila, boses ng device ang tutunog.
+- **voices/**: isang maikling clip bawat boses, gawa ng VoxCPM2. Ito ang sample at ang batayan ng boses sa Script at Video. Nasa `said.json` ang eksaktong sinabi.

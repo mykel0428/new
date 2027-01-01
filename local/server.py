@@ -278,7 +278,7 @@ class Web(BaseHTTPRequestHandler):
             return self.send({'app': 'InfinityLab', **state, 'waiting': jobs.qsize()})
         if path == '/api/voices':
             return self.send(voices())
-        m = re.match(r'/(api/voices/([\w-]+)/clip\.wav|index\.html|boses/[\w-]+\.mp3|engine/[\w./-]+)?$', path)
+        m = re.match(r'/(api/voices/([\w-]+)/clip\.wav|index\.html|(?:boses|voices)/[\w-]+\.mp3|engine/[\w./-]+)?$', path)
         f = m and ((VOICES / m[2] / 'clip.wav') if m[2] else WEB / (m[1] or 'index.html'))
         if not f or '..' in path or not f.is_file():
             return self.send({'error': 'Not found.'}, code=404)
@@ -316,9 +316,13 @@ class Web(BaseHTTPRequestHandler):
         r = dict(text=text[:5000], steps=max(4, min(30, int(q.get('steps') or 10))), live=bool(q.get('live')), keep=bool(q.get('keep')),
                  style=q.get('style'), seed=q.get('seed'), mode='design', said='', name=words(q.get('name'), 40))
         if q.get('voice'):
-            d = folder(q['voice'])
-            v = json.loads((d / 'voice.json').read_text('utf-8'))
-            r.update(wav=d / 'clip.wav', mode=v['mode'], said=v.get('said', ''), style=q.get('style') or v.get('style'), name=v['name'])
+            lib = json.loads((WEB / 'voices' / 'said.json').read_text('utf-8'))
+            if q['voice'] in lib:
+                wav, v = WEB / 'voices' / f"{q['voice']}.mp3", dict(name=q['voice'], mode='ultimate', said=lib[q['voice']])
+            else:
+                d = folder(q['voice'])
+                wav, v = d / 'clip.wav', json.loads((d / 'voice.json').read_text('utf-8'))
+            r.update(wav=wav, mode=v['mode'], said=v.get('said', ''), style=q.get('style') or v.get('style'), name=v['name'])
         elif q.get('mode') in ('ultimate', 'clone'):
             r.update(wav=clip(q.get('clip')), mode=q['mode'], said=str(q.get('said') or '').strip()[:1000])
         if r['mode'] == 'ultimate' and not r['said']:
