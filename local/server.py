@@ -107,6 +107,24 @@ def split(text, most=220):
     return parts
 
 
+PAUSE = re.compile(r'[\[(<{][^\])>}\n]*\b(?:pause|silence|break)\b[^\])>}\n]*[\])>}]|^[ \t]*(?:(?:very|extra)[ \t]+)?(?:(?:long|short|medium)[ \t]+)?pause[ \t.…]*$', re.I | re.M)
+
+
+def plain(text):
+    return re.sub(r'\s+', ' ', re.sub(r'\[[^\]]*\]', ' ', PAUSE.sub(' ', text))).strip()
+
+
+def pieces(text):
+    """Salita o bilang ng segundo. Ang [long pause] ay katahimikan, hindi binabasa."""
+    out, at = [], 0
+    for m in PAUSE.finditer(text):
+        out += split(plain(text[at:m.start()]))
+        t, n = m[0].lower(), re.search(r'(\d+(?:\.\d+)?)\s*(ms)?', m[0], re.I)
+        out.append(min(10, max(.1, float(n[1]) / (1000 if n[2] else 1))) if n else 2.5 if 'very' in t or 'extra' in t else 1.5 if 'long' in t else .4 if 'short' in t else .8)
+        at = m.end()
+    return out + split(plain(text[at:]))
+
+
 def prompt(wav, mode, said):
     """Ang pagbasa ng reference ay itinatabi, kaya isang beses lang ginagawa bawat boses."""
     key = (str(wav), os.path.getmtime(wav), mode, said if mode == 'ultimate' else '')
@@ -124,7 +142,7 @@ def pcm(a):
 
 
 def speak(req):
-    text, mode, style = re.sub(r'\s+', ' ', req['text']).strip(), req['mode'], re.sub(r'[()\s]+', ' ', req.get('style') or '').strip()
+    text, mode, style = plain(req['text']), req['mode'], re.sub(r'[()\s]+', ' ', req.get('style') or '').strip()
     steps, live, seed = req['steps'], req['live'], req.get('seed')
 
     def run(box):
@@ -133,7 +151,12 @@ def speak(req):
         t, rate, got = time.time(), model.tts_model.sample_rate, []
         cache = prompt(req['wav'], mode, req['said']) if req.get('wav') else None
         box.put(('rate', rate))
-        for part in split(text) or [text]:
+        for part in pieces(req['text']):
+            if not isinstance(part, str):
+                gap = np.zeros(int(rate * part), 'float32')
+                got.append(gap)
+                box.put(('pcm', pcm(gap)))
+                continue
             say = f'({style}){part}' if style and mode != 'ultimate' else part
             args = dict(target_text=say, prompt_cache=cache, inference_timesteps=steps, cfg_value=2.0,
                         max_len=int(40 + len(part) * 1.6))
@@ -288,7 +311,7 @@ class Web(BaseHTTPRequestHandler):
 
     def do_generate_api(self, q):
         text = str(q.get('text') or '').strip()
-        if not re.search(r'\w', text):
+        if not re.search(r'\w', plain(text)):
             raise ValueError('Write what the voice should say.')
         r = dict(text=text[:5000], steps=max(4, min(30, int(q.get('steps') or 10))), live=bool(q.get('live')), keep=bool(q.get('keep')),
                  style=q.get('style'), seed=q.get('seed'), mode='design', said='', name=words(q.get('name'), 40))

@@ -150,7 +150,7 @@ main{margin-left:212px;padding-bottom:24px}.hero .logo{display:none}.dock{bottom
    <div id="lsaidbox"><label class="f" for="lsaid">Exact words in this part</label><textarea id="lsaid" maxlength="1000" placeholder="Type what the voice says, word for word"></textarea><button id="lasr" style="margin-top:8px">Write it for me</button></div>
    <div class="ok"><input type="checkbox" id="lok"><label for="lok">This voice is mine, was made by AI for me, or its owner said I may copy it.</label></div></div>
   <div id="lstylebox"><label class="f" for="lstyle">Describe the voice in English</label><input type="text" id="lstyle" maxlength="300"></div>
-  <label class="f" for="ltext">What should it say?</label><textarea id="ltext" maxlength="5000"></textarea>
+  <label class="f" for="ltext">What should it say?</label><textarea id="ltext" maxlength="5000" aria-describedby="ltip"></textarea><p class="small" id="ltip" style="margin-top:6px">Write [pause] or [long pause] for silence. It is not read aloud.</p>
   <label class="f" for="lsteps">Speed</label><select id="lsteps"><option value="5">Fastest</option><option value="8" selected>Balanced</option><option value="14">Best sound, slower</option></select>
   <div class="acts" style="margin-top:18px"><button class="main" id="lgo">Generate</button></div><p class="small" id="lstat" role="status" style="margin-top:12px"></p>
  </div><div>
@@ -248,7 +248,10 @@ const toast=(m,undo)=>{clearTimeout(tt);$('tmsg').textContent=m;$('undo').hidden
 /* Engine: boses ng device. May recording ang bawat Boxaboos para sa sample. */
 const synth=window.speechSynthesis;
 let run=0,playing=null;
-const audio=new Audio(),plain=t=>t.replace(/\[[^\]]*\]/g,' ');
+const audio=new Audio(),PAUSE=/[\[(<{][^\])>}\n]*\b(?:pause|silence|break)\b[^\])>}\n]*[\])>}]|^[ \t]*(?:(?:very|extra)[ \t]+)?(?:(?:long|short|medium)[ \t]+)?pause[ \t.…]*$/gim,plain=t=>t.replace(PAUSE,' ').replace(/\[[^\]]*\]/g,' ');
+/* Ang [long pause], [pause], (pause 2s) at <break time="1s"/> ay katahimikan, hindi salita. */
+const gapOf=m=>{const n=m.match(/(\d+(?:\.\d+)?)\s*(ms|s)?/i);return n?Math.min(10,Math.max(.1,n[1]/(/ms/i.test(n[2]||'')?1000:1))):/very|extra/i.test(m)?2.5:/long/i.test(m)?1.5:/short/i.test(m)?.4:.8};
+const pieces=t=>{const out=[];let at=0;const put=x=>{x=plain(x).trim();if(/[\p{L}\p{N}]/u.test(x))out.push(x)};for(const m of t.matchAll(PAUSE)){put(t.slice(at,m.index));const g=gapOf(m[0]);typeof out.at(-1)==='number'?out[out.length-1]=Math.max(g,out.at(-1)):out.push(g);at=m.index+m[0].length}put(t.slice(at));return out};
 const mp3=b=>'data:audio/mpeg;base64,'+b;
 const sound=(src,speed)=>new Promise((ok,no)=>{audio.onended=ok;audio.onerror=()=>no(Error('audio'));audio.src=src;audio.playbackRate=audio.defaultPlaybackRate=speed;audio.play().catch(no)});
 const devVoice=l=>{const vs=synth?synth.getVoices():[],c=LANG[l].slice(0,2)==='fi'?['fil','tl']:[LANG[l].slice(0,2)];return vs.find(v=>c.includes(v.lang.toLowerCase().split(/[-_]/)[0]))};
@@ -310,7 +313,7 @@ const eng={state:'off',job:0,wait:new Map(),clips:new Map()},ENGINE=!GS&&locatio
 /* Voice Lab: VoxCPM2 sa local/server.py, o sa Apps Script (WEB) ang opisyal na online VoxCPM2 ng OpenBMB. */
 const WEB=GS,SPACE='https://openbmb-voxcpm-demo.hf.space/gradio_api/',STORY='https://raw.githubusercontent.com/mykel0428/new/claude/brave-brown-wzgoa1/local/voices/';
 const BUILTIN=[['nilo','Nilo','Araw-araw, alas-sais ng gabi, may text si Nanay. Akala ko noon, matigas lang ang puso niya.'],['nanay','Nanay','Anak, kung binabasa mo na ito, pasado ka na. Kumain ka na ba, anak?'],['rosa','Aling Rosa','Patawad, iho. Limang buwan na siyang wala.']].map(([k,name,said])=>({id:'story-'+k,name,said,mode:'ultimate',style:'',fixed:true}));
-const web={clips:new Map(),slots:2,line:[]};
+const web={clips:new Map(),slots:3,line:[],pause:4000};
 const unb64=(b,type)=>new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt())],{type});
 const b64=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(b)});
 const webClip=async id=>{if(!web.clips.has(id)){let b;if(id.startsWith('story-')){const r=await fetch(STORY+id+'/clip.wav');if(!r.ok)throw Error('That voice could not be opened. Try again.');b=await r.blob()}else b=unb64(await server('voiceClip',id),'audio/wav');web.clips.set(id,b)}return web.clips.get(id)};
@@ -325,12 +328,15 @@ async function webPart(data,onstat,signal){const h=Math.random().toString(36).sl
   if(m.msg==='process_completed'){const f=m.output.data[0],a=await fetch(f.url||SPACE+'file='+f.path,{signal});if(!a.ok)throw Error('The audio could not be opened. Try again.');return a.arrayBuffer()}}}}finally{rd.cancel().catch(()=>{})}
  throw Error('The connection was cut. Try again.')}
 async function webSay(q,onstat=()=>{},signal){const t=actx(),x=q.voice?lab.voices.find(v=>v.id===q.voice):q,id=q.voice||q.clip,style=(x.style||'').replace(/[()]/g,' ').trim(),ult=x.mode==='ultimate';
- while(web.slots<1)await new Promise(ok=>web.line.push(ok));web.slots--;
- try{if(signal&&signal.aborted)throw Error('Stopped.');let ref=null;if(x.mode!=='design'){onstat('Sending the clip…');const f=new FormData();f.append('files',await webClip(id),'clip.wav');const u=await fetch(SPACE+'upload',{method:'POST',body:f,signal});if(!u.ok)throw Error('The free voice service is not answering now. Try again in a few minutes.');ref={path:(await u.json())[0],meta:{_type:'gradio.FileData'}}}
-  const parts=[''];for(const c of q.text.match(/[^.!?…\n]+[.!?…\n]*/g)||[q.text])parts.at(-1).length+c.length>900&&parts.at(-1)?parts.push(c):parts[parts.length-1]+=c;
-  const raw=[];for(const [i,p] of parts.entries())raw.push(await webPart([p.trim(),ult?'':style,ref,ult,ult?x.said:'',2,false,false],m=>onstat(parts.length>1?`Part ${i+1} of ${parts.length}. ${m}`:m),signal));return raw}
- finally{web.slots++;const n=web.line.shift();if(n)n()}}
-const joinAudio=async raw=>{const c=actx(),bs=[];for(const a of raw)bs.push(mono(await c.decodeAudioData(a.slice(0))));const gap=Math.round(c.sampleRate*.12),b=c.createBuffer(1,bs.reduce((n,x)=>n+x.length+gap,0),c.sampleRate);let o=0;for(const x of bs){b.copyToChannel(x.getChannelData(0),0,o);o+=x.length+gap}return b};
+ const ctl=new AbortController(),stopAll=()=>ctl.abort(),sg=ctl.signal;if(signal){if(signal.aborted)stopAll();signal.addEventListener('abort',stopAll)}
+ try{let ref=null;if(x.mode!=='design'){onstat('Sending the clip…');const f=new FormData();f.append('files',await webClip(id),'clip.wav');const u=await fetch(SPACE+'upload',{method:'POST',body:f,signal:sg});if(!u.ok)throw Error('The free voice service is not answering now. Try again in a few minutes.');ref={path:(await u.json())[0],meta:{_type:'gradio.FileData'}}}
+  const parts=[];for(const x of pieces(q.text)){if(typeof x==='number'){parts.push(x);continue}let a='';for(const c of x.match(/[^.!?…\n]+[.!?…\n]*/g)||[x]){if(a&&a.length+c.length>900){parts.push(a.trim());a=''}a+=c}parts.push(a.trim())}
+  const total=parts.filter(p=>typeof p==='string').length;if(!total)throw Error('Write what the voice should say.');let done=0;const tell=m=>onstat(total>1?`${done} of ${total} parts ready. ${m}`:m);
+  /* Hanggang tatlo ang sabay sa pila. Kapag pumalya ang isa, inuulit iyon lang. */
+  const one=async p=>{while(web.slots<1)await new Promise(ok=>web.line.push(ok));web.slots--;try{for(let n=0;;n++){if(sg.aborted)throw Error('Stopped.');try{const a=await webPart([p,ult?'':style,ref,ult,ult?plain(x.said).trim():'',2,false,false],tell,sg);done++;return a}catch(e){if(sg.aborted||n>1)throw e;await new Promise(ok=>setTimeout(ok,web.pause))}}}finally{web.slots++;const n=web.line.shift();if(n)n()}};
+  return await Promise.all(parts.map(p=>typeof p==='number'?p:one(p)))}
+ catch(e){stopAll();throw e}finally{if(signal)signal.removeEventListener('abort',stopAll)}}
+const joinAudio=async raw=>{const c=actx(),bs=[];for(const a of raw)bs.push(typeof a==='number'?a:mono(await c.decodeAudioData(a.slice(0))));const len=(x,i)=>Math.round(typeof x==='number'?x*c.sampleRate:x.length+(typeof bs[i+1]==='object'?.12*c.sampleRate:0)),b=c.createBuffer(1,bs.reduce((n,x,i)=>n+len(x,i),0),c.sampleRate);let o=0;bs.forEach((x,i)=>{if(typeof x==='object')b.copyToChannel(x.getChannelData(0),0,o);o+=len(x,i)});return b};
 /* Ang nagawa na ay itinatabi sa browser, para hindi na pumila ulit. */
 const webLine=async(x,text,onstat)=>{const k='say|'+x.id+'|'+text;let raw;try{raw=await adbDo('readonly',s=>s.get(k))}catch{}if(!raw){raw=await webSay({voice:x.id,text},onstat);adbDo('readwrite',s=>s.put(raw,k)).catch(()=>{})}return joinAudio(raw)};
 let lastStat=0;const lineStat=m=>{if(Date.now()-lastStat<900)return;lastStat=Date.now();if(vid.on)vstat((vid.step||'')+m);else if(playing)toast(m)};
@@ -353,7 +359,7 @@ function loadEngine(){if(eng.state==='on'||eng.state==='loading')return;eng.stat
 const say=async(body,onpart,signal)=>{const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json','X-InfinityLab':'1'},body:JSON.stringify(body),signal});if(!r.ok)throw Error((await r.json()).error);
  const rate=+r.headers.get('X-Rate'),rd=r.body.getReader(),all=[];let odd=null,n=0;for(;;){const {done,value}=await rd.read();if(done)break;let b=value;if(odd!==null){b=new Uint8Array(value.length+1);b[0]=odd;b.set(value,1)}odd=b.length%2?b[b.length-1]:null;const i=new Int16Array(b.slice(0,b.length&~1).buffer),f=Float32Array.from(i,x=>x/32768);if(f.length){all.push(f);n+=f.length;onpart&&onpart(f,rate)}}
  if(!n)throw Error('No sound was made. Try again.');const b=actx().createBuffer(1,n,rate);let o=0;for(const f of all){b.copyToChannel(f,0,o);o+=f.length}return b};
-const clip=(v,text)=>{const t=plain(text).trim(),k=v.id+'|'+t;if(lab.step==='ready'&&labOf(v)&&!eng.clips.has(k)){const p=(WEB?webLine(labOf(v),t,lineStat):say({voice:labOf(v).id,text:t,steps:8})).then(b=>p.done={buf:b,env:envelope(b),url:wavURL(b)});p.catch(()=>eng.clips.delete(k));eng.clips.set(k,p)}
+const clip=(v,text)=>{let t=plain(text).trim();const k=v.id+'|'+t;if(lab.step==='ready'&&labOf(v)&&text.search(PAUSE)>=0)t=text.trim();if(lab.step==='ready'&&labOf(v)&&!eng.clips.has(k)){const p=(WEB?webLine(labOf(v),t,lineStat):say({voice:labOf(v).id,text:t,steps:8})).then(b=>p.done={buf:b,env:envelope(b),url:wavURL(b)});p.catch(()=>eng.clips.delete(k));eng.clips.set(k,p)}
  if(!eng.clips.has(k)){const [i,pitch,speed,uk]=KV[v.id],id=++eng.job;
  const p=new Promise((ok,no)=>{eng.wait.set(id,{ok,no,parts:[]});eng.worker.postMessage({type:'say',id,text:t,voice:i,pitch,speed,uk:!!uk})}).then(async parts=>{const c=actx(),bs=[];for(const w of parts)bs.push(await c.decodeAudioData(w));const gap=Math.round(c.sampleRate*.08),b=c.createBuffer(1,bs.reduce((a,x)=>a+x.length+gap,0),c.sampleRate);let o=0;for(const x of bs){b.copyToChannel(x.getChannelData(0),0,o);o+=x.length+gap}return p.done={buf:b,env:envelope(b),url:wavURL(b)}});
  p.catch(()=>eng.clips.delete(k));eng.clips.set(k,p)}return eng.clips.get(k)};
