@@ -2,3 +2,9 @@
 boses/
 apps-script/Samples.html
 apps-script/infinitylab.json
+local/Generated/
+local/temp/
+local/Removed voices/
+local/voices/my-*/
+local/log.txt
+engine-files/
