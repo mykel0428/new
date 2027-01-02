@@ -9,7 +9,8 @@ import { drawSphere, fire, makeMesh } from '../lib/neuralSphere';
 import { isAccentHex, isGreyish, readableAccent } from '../lib/accent';
 import { awake, giveUp, playOut } from '../lib/awake';
 import { moodOf } from '../lib/mood';
-import { voiceShape } from '../lib/voiceShape';
+import { watchSides, type Side } from '../lib/soundSide';
+import { voiceLevel } from '../lib/voiceLevel';
 import { isHindi, replyIn, replyLanguage } from '../lib/language';
 import { isBargeIn, isPastEcho, shouldBargeIn, STOP_WORDS } from '../lib/echo';
 import { afterReply, backoff, BANNER, isDown, type Refusal } from '../lib/refusal';
@@ -523,6 +524,21 @@ export function UltronPage() {
     setToolMenu(false);
     document.getElementById('jv-input')?.focus();
   };
+  // 18+ talk: off every time Finn opens. While on, answers come from this PC only, and they are
+  // neither voiced (the voice is an online service) nor saved.
+  const [mature, setMature] = useState(false);
+  const matureRef = useRef(false);
+  const toggleMature = () => {
+    const on = !mature;
+    if (on && !window.confirm('18+ mode\n\nPara lang sa 18 taong gulang pataas. Text lang ang sagot ni Finn dito: hindi binibigkas, hindi sine-save, at dito lang sa laptop. Hindi gumagana ang mga utos (apps, files, email) habang naka-on.\n\n18 ka na ba at gusto mo itong i-on?')) return;
+    interrupt();
+    historyRef.current = []; // neither side of the switch sees the other's talk
+    replyRef.current = '';
+    setLog([]);
+    matureRef.current = on;
+    setMature(on);
+    resume();
+  };
   // Owner lock: when on, only this window can change or restart Finn.
   const [locked, setLocked] = useState(() => !!localStorage.getItem('ultron.owner'));
   // Kept on the PC, so it also applies to the desktop voice and Telegram. null: no PC to ask.
@@ -666,6 +682,7 @@ export function UltronPage() {
   const resumeRef = useRef<() => void>(() => {});
   const stopMicRef = useRef<() => void>(() => {});
   const micAnalyserRef = useRef<AnalyserNode | null>(null);
+  const stopSidesRef = useRef<(() => void) | null>(null);
   const pcmRef = useRef<Ring | null>(null); // the last seconds of mic audio
   const outAnalyserRef = useRef<AnalyserNode | null>(null);
   const earsOnRef = useRef(false); // the local ears are waiting for a sentence
@@ -763,15 +780,15 @@ export function UltronPage() {
         .then((d) => { desktop = DESKTOP[d?.state] ?? 'idle'; push(true); })
         .catch(() => undefined);
     }, 700);
-    // His lips follow the sound that is playing right now.
+    // He nods with the sound that is playing right now.
     let beat = 0;
-    const lips = () => {
-      beat = requestAnimationFrame(lips);
+    const follow = () => {
+      beat = requestAnimationFrame(follow);
       const out = outAnalyserRef.current;
       if (phaseRef.current === 'speaking' && out && sourceRef.current)
-        humanoidRef.current?.contentWindow?.postMessage(voiceShape(out), '*');
+        humanoidRef.current?.contentWindow?.postMessage({ level: voiceLevel(out) }, '*');
     };
-    beat = requestAnimationFrame(lips);
+    beat = requestAnimationFrame(follow);
     return () => { clearInterval(fast); clearInterval(slow); cancelAnimationFrame(beat); };
   }, [look, humanoidOrigin]);
   // Which side panels are folded away, remembered between visits.
@@ -1219,7 +1236,9 @@ export function UltronPage() {
       let playing: Promise<void> = Promise.resolve();
       // Phone away from the PC: no PC voice, so Android's own (playBrowser -> native).
       const engine = isSynced() ? s.engine : 'browser';
+      const adult = matureRef.current;
       const speak = (sentence: string) => {
+        if (adult) return;
         const clean = cleanForSpeech(sentence, s.creator);
         if (!/[a-z0-9\u0900-\u097f]/i.test(clean)) return; // Hindi-only sentences are speech too
         const audio =
@@ -1257,8 +1276,8 @@ export function UltronPage() {
         return resume();
       }
       const body = { model: s.model, messages, temperature: 0.6, max_tokens: s.replyStyle === 'short' ? 300 : 900 };
-      const routes: Array<[string, object, HeadersInit]> = !isSynced()
-        ? [] // the phone's own brains answer below
+      const routes: Array<[string, object, HeadersInit]> = !isSynced() || adult
+        ? [] // the phone's own brains answer below; 18+ talk has the PC's brain only
         : onPhone()
           ? [[`${hub()}/v1/chat/completions`, { ...body, model: LOCAL_MODEL }, authHeaders()]] // /omni is the PC's dev proxy only
           : s.model === LOCAL_MODEL
@@ -1319,7 +1338,7 @@ export function UltronPage() {
       let emptyResponse = false;
       let brainReportedError = false;
       let lastError = '';
-      if (s.model !== LOCAL_MODEL && isSynced()) {
+      if ((s.model !== LOCAL_MODEL || adult) && isSynced()) {
         try {
           const r = await fetch(hub() + '/v1/ultron/reply/stream', {
             method: 'POST',
@@ -1331,6 +1350,7 @@ export function UltronPage() {
               messages,
               events: true,
               image: image || undefined,
+              mature: adult || undefined,
             }),
             signal: abort.signal,
           });
@@ -1453,7 +1473,7 @@ export function UltronPage() {
       orbRef.current.effort = 'easy';
       // History goes back to the cloud, so store it without the creator's name.
       historyRef.current.push({ role: 'assistant', content: cleanForSpeech(full) });
-      if (full && !onPhone()) void logTurn(text, cleanForSpeech(full, s.creator)); // PC and phone share it
+      if (full && !onPhone() && !adult) void logTurn(text, cleanForSpeech(full, s.creator)); // PC and phone share it
       awakeRef.current = Date.now() + FOLLOW_UP_MS;
       markSpoke();
       setAwakeUntil(awakeRef.current);
@@ -1633,6 +1653,11 @@ export function UltronPage() {
       streamRef.current = stream;
       micAnalyserRef.current = mic;
       vadRef.current.floor = 0.01;
+      // Which side you speak from, for Finn's ears. Extra: without it he raises both.
+      if (!onPhone())
+        void watchSides(ctx, (side: Side) => humanoidRef.current?.contentWindow?.postMessage({ side }, '*'))
+          .then((stop) => (streamRef.current === stream ? (stopSidesRef.current = stop) : stop()))
+          .catch(() => undefined);
       // Say so now rather than on the next 4 s poll: until the server knows, the
       // desktop app's own mic may take this same sentence and answer it twice (#227).
       pollRef.current?.();
@@ -1645,6 +1670,8 @@ export function UltronPage() {
 
   const stopMic = useCallback(() => {
     stopEars();
+    stopSidesRef.current?.();
+    stopSidesRef.current = null;
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
     pcmRef.current?.stop();
@@ -2248,6 +2275,13 @@ export function UltronPage() {
                   aria-pressed={!!pilot}
                 >
                   <Crosshair size={16} aria-hidden /> {pilot ? `Pilot · ${pilot.slice(0, 28)}` : 'Pilot mode'}
+                </button>
+              </Tip>
+            )}
+            {!onPhone() && (
+              <Tip text="18+ talk: text only, from this laptop only, not voiced and not saved. Off every time Finn opens.">
+                <button className={`jv-vis-pill ${mature ? 'jv-on' : ''}`} onClick={toggleMature} aria-pressed={mature}>
+                  {mature ? '18+ on' : '18+'}
                 </button>
               </Tip>
             )}

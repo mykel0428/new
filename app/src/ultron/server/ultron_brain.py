@@ -1083,10 +1083,11 @@ def _local_tools(messages: list[dict[str, Any]]) -> dict[str, Any] | None:
     return {"role": "assistant", "content": content, "tool_calls": calls or None}
 
 
-def _local_stream(messages: list[dict[str, Any]]):
-    """Answer on this PC: the tool model for requests to act, the chat model for the rest.
+def _local_stream(messages: list[dict[str, Any]], talk: bool = False):
+    """Answer on this PC: the tool model for requests to act, the chat model for the rest
+    (for everything when `talk`).
     Streams tokens from Ollama's native /api/chat so speech starts fast."""
-    if _wants_tool_model(messages):
+    if not talk and _wants_tool_model(messages):
         done = _local_tools(messages)
         if done is not None:
             if done["content"]:
@@ -2757,6 +2758,8 @@ class _ReplyRequest(BaseModel):
     image: str | None = Field(None, max_length=3_000_000)
     # Heard rather than typed: answering a pending action then needs a voice match.
     spoken: bool = False
+    # The HUD's 18+ switch is on (see mature_mode).
+    mature: bool = False
 
 
 # A status frame in the reply stream: ASCII record separator, one JSON line.
@@ -2864,7 +2867,9 @@ def ultron_reply_stream(req: _ReplyRequest, request: Request) -> StreamingRespon
         from ultron.server import assistant_tools
 
         said = ""  # each sentence is remembered as soon as it's complete
-        if _unverified_spoken_reply(req.conversation_id, req.spoken, req.messages):
+        if not req.mature and _unverified_spoken_reply(
+            req.conversation_id, req.spoken, req.messages
+        ):
             yield _UNVERIFIED
             return
         try:
@@ -2880,7 +2885,7 @@ def ultron_reply_stream(req: _ReplyRequest, request: Request) -> StreamingRespon
                 "",
             )
             # Vision mode: look first, then the brain answers as usual (not for PC commands)
-            if req.image and not vision_mode.is_command(str(last)):
+            if req.image and not req.mature and not vision_mode.is_command(str(last)):
                 if req.events:
                     yield event_frame(
                         {"type": "tool", "name": "look", "phase": "start"}
@@ -2890,7 +2895,13 @@ def ultron_reply_stream(req: _ReplyRequest, request: Request) -> StreamingRespon
                     yield event_frame({"type": "tool", "name": "look", "phase": "end"})
                 logger.info("Vision mode saw: %s", seen[:160])
                 messages = vision_mode.with_view(messages, seen)
-            for item in reply_events(req.conversation_id, messages):
+            from ultron.server import mature_mode
+
+            for item in (
+                mature_mode.reply(messages)
+                if req.mature
+                else reply_events(req.conversation_id, messages)
+            ):
                 if isinstance(item, str):
                     said += item
                     if re.search(r"[.!?।]\s*$", said):

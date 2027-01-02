@@ -28,6 +28,12 @@
   const bU = curve([[595, 518.3], [607, 510.7], [620, 500], [630, 495], [643, 493.3], [658, 496], [673, 503.3], [685, 512.7], [695, 521]]);
   const bL = curve([[595, 518.7], [603, 521.7], [613, 520.3], [627, 523.3], [645, 525.7], [663, 523.3], [680, 521], [695, 521.5]]);
 
+  // each ear's left and right edge, from where it leaves the hair (y = 470) to its tip
+  const earLl = curve([[470, 183], [512, 152], [552, 129], [592, 107], [652, 84], [712, 65], [772, 50], [832, 36], [892, 30], [932, 34], [972, 42], [1012, 56], [1040, 74], [1066, 95]]);
+  const earLr = curve([[470, 216], [512, 222], [552, 229], [612, 235], [652, 246], [692, 262], [732, 268], [772, 267], [832, 255], [892, 234], [932, 214], [972, 187], [1012, 159], [1040, 136], [1066, 114]]);
+  const earRl = curve([[470, 862], [512, 856], [560, 862], [605, 859], [645, 845], [685, 813], [725, 799], [785, 803], [845, 813], [905, 837], [945, 852], [985, 872], [1025, 901], [1060, 929], [1084, 948]]);
+  const earRr = curve([[470, 886], [505, 918], [545, 935], [605, 961], [665, 980], [745, 1004], [805, 1014], [885, 1021], [945, 1016], [985, 1009], [1025, 998], [1060, 982], [1084, 965]]);
+
   const VS = '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   const FS = `#version 300 es
 precision highp float;
@@ -36,7 +42,8 @@ uniform vec4 view;                       // scale, left, top, lean
 uniform vec2 mouth, gaze; uniform vec3 head; uniform vec2 ears;
 uniform vec2 lids; uniform vec4 brows;   // brows: inner left, inner right, outer left, outer right, in pixels up
 uniform float smile, widen, blush, furrow, breath, glow, cheek, rise;
-uniform float lipU[${N}], lipL[${N}], aU[${N}], aL[${N}], bU[${N}], bL[${N}];
+uniform float lipU[${N}], lipL[${N}], aU[${N}], aL[${N}], bU[${N}], bL[${N}], earLl[${N}], earLr[${N}], earRl[${N}], earRr[${N}];
+uniform vec4 lift;                       // left, right: 0 hanging .. 1 raised; then how far each tip trails
 out vec4 o;
 const vec2 SIZE=vec2(${W}.,${H}.);
 #define AT(arr,t,r){float f_=clamp(t,0.,1.)*${N - 1}.;int i_=int(min(f_,${N - 2}.));r=mix(arr[i_],arr[i_+1],f_-float(i_));}
@@ -66,20 +73,65 @@ vec3 lower(vec3 c,vec3 lid,vec2 q,float u,float l){
   c=mix(c,skin,lid.x); return mix(c,vec3(.15,.08,.06),lid.y*.72);
 }
 
-// from a place on the drawn face to the place in the picture it came from
-vec2 unmove(vec2 p){
-  // shoulders rise and fall; the head rides on them
-  p.y+=breath*4.5*smoothstep(1480.,950.,p.y);
-  float low=max(0.,p.y-800.), hang=smoothstep(480.,570.,p.y)*smoothstep(1115.,1075.,p.y);
-  float earL=smoothstep(305.,275.,p.x+low*.45)*hang, earR=smoothstep(770.,800.,p.x-low*.5)*hang;
-  float skull=smoothstep(1.14,.84,length((p-vec2(537.,430.))/vec2(470.,540.)))*smoothstep(1060.,880.,p.y);
-  float w=max(skull,max(earL,earR)*.96);
+// the head turns, nods and tilts; w: how much of it this spot follows
+vec2 ride(vec2 p,float w){
   // the face is nearer than the hair and ears, the nose nearest: turning shifts them by different amounts
   vec2 f=(p-vec2(539.,600.))/vec2(250.,330.);
   float z=.45+.55*sqrt(max(0.,1.-dot(f,f)))+.28*bell(p-vec2(533.,615.),vec2(52.,70.));
   vec2 piv=vec2(537.,920.), d=p-piv;
   float a=-head.z*w; d=mat2(cos(a),sin(a),-sin(a),cos(a))*d;
-  vec2 q=piv+d-head.xy*z*w-vec2(0.,rise*w);   // rise: the whole head lifts or bows
+  return piv+d-head.xy*z*w-vec2(0.,rise*w);   // rise: the whole head lifts or bows
+}
+
+// how far inside an ear of the picture this spot is, in pixels (below 0: outside)
+float inEar(vec2 q,bool left){
+  float l,r_,end=left?1066.:1084.,t=(q.y-470.)/(end-470.);
+  if(left){AT(earLl,t,l) AT(earLr,t,r_)} else {AT(earRl,t,l) AT(earRr,t,r_)}
+  vec3 tip=left?vec3(104.,1034.,32.):vec3(956.,1051.,32.);     // rounded off
+  float e=min(q.x-l,r_-q.x);
+  return mix(e,min(e,tip.z-length(q-tip.xy)),smoothstep(tip.y-14.,tip.y+6.,q.y));
+}
+// the ear itself, swung up around its root: his own fur, cut out of the picture
+vec4 raisedEar(vec2 p,bool left){
+  float up=left?lift.x:lift.y, side=left?1.:-1.; if(up<=.001) return vec4(0.);
+  vec2 root=left?vec2(232.,545.):vec2(848.,552.), d=ride(p,1.)-root-up*vec2(-side*34.,-78.); float r=length(d)/540.;
+  if(r>1.15) return vec4(0.);
+  float a=side*(up*2.56-(left?lift.z:lift.w)*r-up*.14*r*r);   // the tip stays a little soft
+  vec2 q=root+vec2(d.x*cos(a)+d.y*sin(a),-d.x*sin(a)+d.y*cos(a));
+  q.x-=(left?ears.x:ears.y)*(1.-min(up,1.)*.5)*pow(clamp((q.y-520.)/420.,0.,1.),1.4);
+  float in_=inEar(q,left); if(in_<-16.) return vec4(0.);
+  vec3 c=tex(q);
+  // loose hairs of the fur stand out against the wall; over the shirt the outline decides
+  float shirt=smoothstep(890.,930.,q.y), fur=smoothstep(.16,.42,dot(c,vec3(.35,.4,.25)));
+  float a_=mix(max(smoothstep(0.,5.,in_),smoothstep(-16.,-3.,in_)*fur),smoothstep(-1.,3.5,in_),shirt);
+  a_*=smoothstep(474.,520.,q.y)*smoothstep(0.,.02,up);          // in place before the one below it goes
+  return vec4(c,a_);
+}
+// the spot an ear has left: 1 where it hung, and the shirt that was behind it
+float gone(vec2 q,bool left){
+  float up=left?lift.x:lift.y, in_=inEar(q,left); if(up<=.001||in_<-26.||q.y<440.) return 0.;
+  float fur=smoothstep(.22,.36,textureLod(pic,q/SIZE,2.5).b); // brown curls in front of it stay
+  float m=mix(smoothstep(-22.,-10.,in_)*fur*smoothstep(468.,505.,q.y),smoothstep(-24.,-4.,in_),smoothstep(600.,660.,q.y));
+  float rim=left?200.-.5*(q.y-470.)-q.x:q.x-860.-.6*(q.y-470.);   // no curls on its outer edge
+  m=max(m,smoothstep(-24.,-8.,in_)*smoothstep(0.,16.,rim)*smoothstep(505.,530.,q.y));
+  return mix(m,smoothstep(-28.,-10.,in_),smoothstep(890.,930.,q.y))*smoothstep(.02,.05,up);
+}
+vec3 shirtBehind(vec2 q,bool left){
+  vec2 off=left?vec2(0.,310.):vec2(-60.,215.);                // its weave from lower down, its light from both sides
+  vec3 lit=left?mix(textureLod(pic,vec2(60.,1100.)/SIZE,5.).rgb,textureLod(pic,vec2(262.,1010.)/SIZE,5.).rgb,smoothstep(30.,230.,q.x))
+               :mix(textureLod(pic,vec2(810.,985.)/SIZE,5.).rgb,textureLod(pic,vec2(950.,1140.)/SIZE,5.).rgb,smoothstep(820.,960.,q.x));
+  return tex(q+off)*lit/max(textureLod(pic,(q+off)/SIZE,3.5).rgb,.02);
+}
+
+// from a place on the drawn face to the place in the picture it came from
+vec2 unmove(vec2 p){
+  // shoulders rise and fall; the head rides on them
+  p.y+=breath*4.5*smoothstep(1480.,950.,p.y);
+  float low=max(0.,p.y-800.), hang=smoothstep(480.,570.,p.y)*smoothstep(1115.,1075.,p.y);
+  float earL=smoothstep(305.,275.,p.x+low*.45)*hang*(1.-smoothstep(0.,.7,lift.x)), earR=smoothstep(770.,800.,p.x-low*.5)*hang*(1.-smoothstep(0.,.7,lift.y));
+  float skull=smoothstep(1.14,.84,length((p-vec2(537.,430.))/vec2(470.,540.)))*smoothstep(1060.,880.,p.y);
+  float w=max(skull,max(earL,earR)*.96);
+  vec2 q=ride(p,w);
   // ears swing from where they hang
   q.x-=ears.x*earL*pow(clamp((q.y-520.)/420.,0.,1.),1.4);
   q.x-=ears.y*earR*pow(clamp((q.y-520.)/420.,0.,1.),1.4);
@@ -152,14 +204,26 @@ void main(){
   float edge=mix(30.,170.,smoothstep(1060.,1230.,p.y));   // ears reach the edge of the picture, shoulders run past it
   float inside=smoothstep(0.,edge,p.x)*smoothstep(${W}.,${W}.-edge,p.x)*smoothstep(-2.,34.,p.y)*smoothstep(${H}.,1300.,p.y);
   vec2 vg=px/res-.5; room*=1.-.55*dot(vg,vg);
-  vec3 c=room;
+  vec3 c=room; bool left=p.x<537.;
+  vec4 ear=raisedEar(p,left);
   if(inside>0.){
     // only he comes forward: the dark wall behind him melts into the room well before the picture ends
     vec2 q=unmove(p); float wall=smoothstep(20.,300.,p.x)*smoothstep(${W}.-20.,${W}.-300.,p.x)*smoothstep(0.,160.,p.y);
     float him=max(smoothstep(.17,.36,dot(textureLod(pic,q/SIZE,2.).rgb,vec3(.4,.4,.2))),smoothstep(1.05,.9,length((p-vec2(537.,430.))/vec2(405.,440.))));
+    vec3 body=face(q); float off=gone(q,left), line=left?1030.-.53*q.x:905.+.40*(q.x-830.);
+    // with the ear away, the wall it hid melts into the room like the rest
+    wall*=1.-smoothstep(0.,.3,left?lift.x:lift.y)*smoothstep(560.,680.,q.y)*smoothstep(line+4.,line-24.,q.y);
     inside*=max(wall,him);
-    c=mix(room,face(q),inside);
-  }
+    float cloth=off*smoothstep(line-3.,line+3.,q.y);
+    if(cloth>0.) body=mix(body,shirtBehind(q,left),cloth);
+    float here=inside*(1.-off+cloth);
+    vec3 curl=textureLod(pic,q/SIZE,1.5).rgb;                  // brown strands, not the grey wall between them
+    float mane=max(smoothstep(.25,.42,dot(curl,vec3(.4,.4,.2)))*smoothstep(1.3,1.9,curl.r/max(curl.b,.02)),smoothstep(.97,.84,length((p-vec2(537.,430.))/vec2(405.,440.))));
+    c=mix(mix(room,body,here),ear.rgb,ear.a);
+    // his hair falls over its root
+    c=mix(c,body,here*mane*smoothstep(900.,760.,q.y)*smoothstep(1.12,1.,length((p-vec2(537.,430.))/vec2(430.,460.))));
+    inside=max(here,ear.a);
+  } else c=mix(c,ear.rgb,ear.a);
   // moonlight that warms to violet with his voice
   float halo=exp(-pow(length((p-vec2(537.,520.))/vec2(760.,720.)),4.));
   c+=vec3(.20,.13,.42)*glow*(1.-inside*.86)*halo*.55;
@@ -195,8 +259,8 @@ void main(){
     gl.vertexAttribPointer(gl.getAttribLocation(prog, 'a'), 2, gl.FLOAT, false, 0, 0);
     texture(0, img);
     uni = (name) => gl.getUniformLocation(prog, name);
-    for (const [k, v] of Object.entries({ lipU, lipL, aU, aL, bU, bL })) gl.uniform1fv(uni(k), v);
-    const names = ['res', 'time', 'view', 'mouth', 'gaze', 'head', 'ears', 'lids', 'brows', 'smile', 'widen', 'blush', 'furrow', 'breath', 'glow', 'cheek', 'rise'];
+    for (const [k, v] of Object.entries({ lipU, lipL, aU, aL, bU, bL, earLl, earLr, earRl, earRr })) gl.uniform1fv(uni(k), v);
+    const names = ['res', 'time', 'view', 'mouth', 'gaze', 'head', 'ears', 'lids', 'brows', 'smile', 'widen', 'blush', 'furrow', 'breath', 'glow', 'cheek', 'rise', 'lift'];
     const loc = Object.fromEntries(names.map((k) => [k, uni(k)]));
     uni = (k) => loc[k];
   }
@@ -205,11 +269,13 @@ void main(){
     const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     gl.viewport(0, 0, w, h);
-    const s = Math.min(w / 1040, h / 1200); // ears and all, on a phone or a wide screen
+    const up = Math.min(1, Math.max(p.liftL, p.liftR)); // he steps back a little to fit raised ears
+    const s = Math.min(w / (1040 + 330 * up), h / (1200 + 230 * up)); // ears and all, on a phone or a wide screen
     gl.uniform2f(uni('res'), w, h); gl.uniform1f(uni('time'), time);
     gl.uniform4f(uni('view'), s, w / 2 - 532 * s, h * .46 - 556 * s, p.lean);
-    gl.uniform2f(uni('mouth'), p.open, p.wide); gl.uniform2f(uni('gaze'), p.gazeX, p.gazeY);
+    gl.uniform2f(uni('mouth'), p.open, 0); gl.uniform2f(uni('gaze'), p.gazeX, p.gazeY);
     gl.uniform3f(uni('head'), p.yaw, p.pitch, p.roll); gl.uniform2f(uni('ears'), p.earL, p.earR);
+    gl.uniform4f(uni('lift'), p.liftL, p.liftR, p.curlL, p.curlR);
     gl.uniform2f(uni('lids'), Math.max(p.blink, p.lidL), Math.max(p.blink, p.lidR));
     gl.uniform4f(uni('brows'), p.brow * 8 + p.inL, p.brow * 8 + p.inR, p.brow * 8 + p.outL, p.brow * 8 + p.outR);
     for (const k of ['smile', 'widen', 'blush', 'furrow', 'breath', 'glow', 'cheek', 'rise']) gl.uniform1f(uni(k), p[k]);
@@ -222,7 +288,8 @@ void main(){
     if (!allowed.includes(e.origin) || !e.data) return;
     if (typeof e.data.state === 'string') motion.setState(e.data.state);
     if (typeof e.data.mood === 'string') motion.setMood(e.data.mood);
-    if (typeof e.data.level === 'number' && Array.isArray(e.data.bands)) motion.setVoice(e.data.level, e.data.bands);
+    if (typeof e.data.level === 'number') motion.setVoice(e.data.level);
+    if (typeof e.data.side === 'string') motion.hear(e.data.side);
   });
   canvas.addEventListener('webglcontextlost', () => { tell(false); location.reload(); });
 

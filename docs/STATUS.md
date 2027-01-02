@@ -11,10 +11,13 @@ that returns fixed answers, so the real models were not tested inside the app.
 | Finn's live face: blinks, breathes, looks about, ears swing | working in the test machine |
 | 30 expressions from the owner's sheet, chosen from the words of his reply | working in the test machine; gentle on purpose, so his face keeps its proportions |
 | Large head turns, full body | not started |
-| Lips follow the sound the window plays | working in the test machine, with a test voice |
-| Lips when the desktop app (wake word) speaks | partial: a talking rhythm, not the real sound |
+| Closed smile while he talks; head and brows follow the sound | working in the test machine, with a test voice |
+| Ears rise when he listens | working in the test machine |
+| Ear on the side a sound comes from | partial: works in the test machine with a two-channel test sound. Needs a laptop whose two microphones reach the browser separately; otherwise both ears rise. Window only, not the wake-word app |
+| 18+ talk switch | partial: switch, limits and privacy checked with a stand-in model; the real model may still answer shyly or refuse |
+| Making pictures | not started: only an unused cloud tool (DALL-E, needs a paid key) came with the base app |
 | SEA-LION for talk, Qwen 4B for tools, files, coding | partial: routing and one tool call ran, real models not tried |
-| Tests: server and top-level Python (1,412), interface (668) | passing; other Python test folders not run |
+| Tests: server and top-level Python (1,420), interface (669) | passing; other Python test folders not run |
 | Filipino voice (Edge TTS, needs internet) | not tested: its host is blocked in the test machine |
 | Hearing, wake word | partial: patterns checked, not tried with a voice |
 | Filipino yes/no words | partial: draft, the owner must check them |
