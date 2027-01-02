@@ -1,14 +1,14 @@
-"""What `Start Ultron.cmd` runs: start the Ultron desktop app from a console window,
+"""What `Start Finn.cmd` runs: start the Finn desktop app from a console window,
 and say plainly what is wrong when something is.
 
 1. First start (no cloud-keys.env yet), or --setup: the setup questions (skippable).
 2. Checks: which AI is set up, Ollama and the offline model, the window's packages.
-   They only warn: Ultron can still start without each of them.
+   They only warn: Finn can still start without each of them.
 3. A copy already running: open its window; a stuck one: offer to stop it.
 4. Start the desktop app (tray icon, orb, window) hidden, and follow desktop.log
-   until Ultron is up, reports an error, or takes too long.
+   until Finn is up, reports an error, or takes too long.
 
-Exit code 0: Ultron is running. 1: it isn't (the console stays open to read why).
+Exit code 0: Finn is running. 1: it isn't (the console stays open to read why).
 """
 
 from __future__ import annotations
@@ -40,20 +40,20 @@ EARS_GRACE_S = 45  # after the server is up, how long to wait for the microphone
 # desktop.log lines worth showing while starting, as plain progress.
 _PROGRESS = {
     "Starting OmniRoute": "Starting OmniRoute (model router)...",
-    "Starting Ultron server": "Starting the Ultron server...",
-    "Starting Ultron HUD": "Starting the Ultron window...",
+    "Starting Finn server": "Starting the Finn server...",
+    "Starting Finn HUD": "Starting the Finn window...",
     "Ears ready": "Microphone ready.",
 }
 _LINE = re.compile(r"^\S+ \S+ (?P<level>[A-Z]+) (?P<name>[\w.]+): (?P<msg>.*)$")
-_PORTS = re.compile(r"Ultron uses API (\d+), HUD (\d+)")
-_FAILED = ("Ultron isn't running", "keeps crashing", "Ultron desktop crashed")
+_PORTS = re.compile(r"Finn uses API (\d+), HUD (\d+)")
+_FAILED = ("Finn isn't running", "keeps crashing", "Finn desktop crashed")
 
 
 # The shortcut Windows users look for, and the console script it starts. The console is
-# deliberate: on a first start it is what shows the setup questions and, if Ultron can't
+# deliberate: on a first start it is what shows the setup questions and, if Finn can't
 # start, the reason — a shortcut that opens nothing and says nothing is worse than none.
-SHORTCUT_NAME = "Ultron"
-TARGET_NAME = "Start Ultron.cmd"
+SHORTCUT_NAME = "Finn"
+TARGET_NAME = "Start Finn.cmd"
 
 # Windows' .lnk format is undocumented and pywin32 is not one of this app's extras, so
 # the shortcut is written by asking Windows to write it: CLSID_ShellLink's IShellLinkW
@@ -62,7 +62,7 @@ TARGET_NAME = "Start Ultron.cmd"
 # a profile called José or नितीश or Łukasz keeps its name: VBScript's cscript read the
 # script as ANSI and could not.
 SHORTCUT_DESCRIPTION = (
-    "Start Ultron: the tray icon, the floating orb and the Ultron window"
+    "Start Finn: the tray icon, the floating orb and the Finn window"
 )
 _CLSID_SHELL_LINK = "00021401-0000-0000-C000-000000000046"
 _IID_SHELL_LINK_W = "000214F9-0000-0000-C000-000000000046"
@@ -85,7 +85,7 @@ _SL_SET_PATH = 20
 # IPersistFile, after IUnknown and GetClassID: IsDirty, Load, Save.
 _IPF_SAVE = 6
 
-# The two folders a user finds Ultron in, by the names both SHGetKnownFolderPath and the
+# The two folders a user finds Finn in, by the names both SHGetKnownFolderPath and the
 # registry's "User Shell Folders" know them by, and their GUIDs (FOLDERID_Programs,
 # FOLDERID_Desktop).
 _FOLDER_IDS = {
@@ -159,7 +159,7 @@ def check_ai(keys: dict[str, str]) -> list[Check]:
 
 
 def check_local(keys: dict[str, str]) -> list[Check]:
-    """The Ollama Ultron will use (the keys file's OLLAMA_HOST wins, as in the app)
+    """The Ollama Finn will use (the keys file's OLLAMA_HOST wins, as in the app)
     and its two models: the one that answers, and the one that reads the screen."""
     setup = f"run: {first_run.SETUP_HINT}"
     found = []
@@ -201,7 +201,7 @@ def check_install() -> list[Check]:
         found.append(
             Check(
                 False,
-                "The Ultron window's packages aren't installed",
+                "The Finn window's packages aren't installed",
                 "cd frontend && npm install",
             )
         )
@@ -209,7 +209,7 @@ def check_install() -> list[Check]:
         found.append(
             Check(
                 False,
-                "Node.js isn't on PATH: the Ultron window can't open",
+                "Node.js isn't on PATH: the Finn window can't open",
                 "install Node.js 22+ from https://nodejs.org, then open a new window",
             )
         )
@@ -227,7 +227,7 @@ def report(checks: list[Check]) -> None:
 
 
 def desktop_processes() -> list:
-    """Running Ultron desktop apps (the watchdog and its child), not this launcher."""
+    """Running Finn desktop apps (the watchdog and its child), not this launcher."""
     import psutil
 
     found = []
@@ -297,7 +297,7 @@ def wait_for_start(procs: list) -> bool:
     except (psutil.Error, ValueError):
         return False
     if time.time() - started < START_TIMEOUT_S:
-        say("An Ultron copy is still starting: waiting for it...")
+        say("A Finn copy is still starting: waiting for it...")
     while time.time() - started < START_TIMEOUT_S:
         if server_up():
             return True
@@ -374,19 +374,19 @@ def follow(proc: subprocess.Popen, log: Path, offset: int) -> bool:
             if level in ("ERROR", "CRITICAL") and msg.startswith(_FAILED):
                 return False
         if proc.poll() is not None:
-            say(f"  [X] Ultron stopped (exit code {proc.returncode}).")
+            say(f"  [X] Finn stopped (exit code {proc.returncode}).")
             return False
         now = time.time()
         if not up_at and server_up(port):
             up_at = now
-            say("  The Ultron server is up.")
+            say("  The Finn server is up.")
         if up_at and ears:
             return True
         if up_at and now - up_at > EARS_GRACE_S:
-            say("  [!] The microphone is still loading; Ultron is running anyway.")
+            say("  [!] The microphone is still loading; Finn is running anyway.")
             return True
         if now - start > START_TIMEOUT_S:
-            say(f"  [X] Ultron didn't come up within {START_TIMEOUT_S // 60} minutes.")
+            say(f"  [X] Finn didn't come up within {START_TIMEOUT_S // 60} minutes.")
             return False
         time.sleep(0.5)
 
@@ -404,11 +404,11 @@ def show_log_tail(log: Path, offset: int) -> None:
 
 
 def shortcut_dirs() -> list[Path]:
-    """Where a user goes looking for Ultron: Start Menu first, then the Desktop.
+    """Where a user goes looking for Finn: Start Menu first, then the Desktop.
 
     Both come from Windows, so a Desktop that OneDrive backs up (or that a policy moved)
     is the one written to. A folder Windows can't name, or that isn't there, is left
-    out: a "Desktop" Ultron invented is one the user never sees, and the caller prints
+    out: a "Desktop" Finn invented is one the user never sees, and the caller prints
     the paths it really used.
     """
     found = (_shell_folder("Programs"), _shell_folder("Desktop"))
@@ -632,7 +632,7 @@ def write_shortcut(lnk: Path) -> Path:
     """
     target = ROOT / TARGET_NAME
     if not target.exists():
-        raise OSError(f"{target} is missing: Ultron isn't installed in {ROOT}")
+        raise OSError(f"{target} is missing: Finn isn't installed in {ROOT}")
     if not lnk.parent.is_dir():
         raise OSError(f"{lnk.parent} isn't a folder: nowhere to put the shortcut")
     _com_save_link(lnk, target, ROOT)
@@ -642,10 +642,10 @@ def write_shortcut(lnk: Path) -> Path:
 
 
 def install_shortcuts() -> list[Path]:
-    """Put Ultron on the Desktop and in the Start Menu, replacing earlier shortcuts.
+    """Put Finn on the Desktop and in the Start Menu, replacing earlier shortcuts.
 
     Both carry the same name, so a user who moves or deletes one is not surprised by a
-    second Ultron entry appearing somewhere else later; writing again is harmless.
+    second Finn entry appearing somewhere else later; writing again is harmless.
     """
     return [write_shortcut(d / f"{SHORTCUT_NAME}.lnk") for d in shortcut_dirs()]
 
@@ -654,7 +654,7 @@ def install_shortcuts() -> list[Path]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="Start Ultron.cmd")
+    ap = argparse.ArgumentParser(prog="Start Finn.cmd")
     ap.add_argument(
         "--setup", action="store_true", help="ask the setup questions again"
     )
@@ -662,11 +662,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--shortcut",
         action="store_true",
-        help="add Ultron to the Desktop and the Start Menu, then exit",
+        help="add Finn to the Desktop and the Start Menu, then exit",
     )
     args = ap.parse_args(argv)
 
-    say("Ultron")
+    say("Finn")
     say("------")
     if args.shortcut:
         return create_shortcuts()
@@ -687,13 +687,13 @@ def main(argv: list[str] | None = None) -> int:
     say("")
     running = desktop_processes()
     if running and (server_up() or wait_for_start(running)):
-        say("Ultron is already running: opening its window.")
+        say("Finn is already running: opening its window.")
         start_app()  # a second copy only brings the window to the front
         return 0
     running = desktop_processes()  # one that was starting may have exited meanwhile
     if running:
-        say("[!] An Ultron copy is running but isn't working (no server).")
-        say("    It has to stop before Ultron can start again.")
+        say("[!] A Finn copy is running but isn't working (no server).")
+        say("    It has to stop before Finn can start again.")
         if not interactive or not first_run._yes(input, "Stop it now?", False):
             say(
                 "    Quit it from the tray icon (right-click > Quit), then start again."
@@ -709,20 +709,20 @@ def main(argv: list[str] | None = None) -> int:
 
     log = get_config_dir() / "desktop.log"
     offset = log.stat().st_size if log.exists() else 0
-    say("Starting Ultron (the first start can take a minute)...")
+    say("Starting Finn (the first start can take a minute)...")
     try:
         proc = start_app()
     except OSError as e:
-        say(f"[X] Couldn't start Ultron: {e}")
+        say(f"[X] Couldn't start Finn: {e}")
         return 1
     if not follow(proc, log, offset):
         show_log_tail(log, offset)
         say("")
-        say("Ultron didn't start. The lines above say why; desktop.log and")
+        say("Finn didn't start. The lines above say why; desktop.log and")
         say(f"desktop-services.log in {get_config_dir()} have the details.")
         return 1
     say("")
-    say('[OK] Ultron is running. Say "Ultron", or click the orb.')
+    say('[OK] Finn is running. Say "Finn", or click the orb.')
     say("     The tray icon (near the clock) has Quit and other options.")
     return 0
 
@@ -741,7 +741,7 @@ def create_shortcuts() -> int:
         say(f"  [OK] {link}")
     say("")
     say(
-        f'Double-click {SHORTCUT_NAME} to start it, or say "Ultron" once it is running.'
+        f'Double-click {SHORTCUT_NAME} to start it, or say "Finn" once it is running.'
     )
     return 0
 

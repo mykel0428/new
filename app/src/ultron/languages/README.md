@@ -1,6 +1,6 @@
 # Language packs
 
-One small JSON file per language. The words that decide what Ultron does (yes, no,
+One small JSON file per language. The words that decide what Finn does (yes, no,
 remember, forget, remind) and the voice it speaks with live here, not in the code.
 
 **A language is added only after a person who speaks it has checked every phrase.**

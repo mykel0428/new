@@ -32,7 +32,7 @@ it.each(['', 'make me a coffee', 'volume 40 and make me a coffee', 'and then'])(
 
 it.each([
   ['When I say movie time, volume 40, turn off the flashlight and open YouTube.', 'movie time', ['volume 40', 'turn off the flashlight', 'open YouTube']],
-  ['hey Ultron, when I say movie time volume 40 and open YouTube', 'movie time', ['volume 40', 'open YouTube']], // as speech arrives
+  ['hey Finn, when I say movie time volume 40 and open YouTube', 'movie time', ['volume 40', 'open YouTube']], // as speech arrives
   ['whenever I say “gym time”: play music and volume 80', 'gym time', ['play music', 'volume 80']],
   ['mute and set an alarm for 6 am when I say good night', 'good night', ['mute', 'set an alarm for 6 am']],
   ['create a routine called focus mute and set a timer for 25 minutes', 'focus', ['mute', 'set a timer for 25 minutes']],
@@ -47,7 +47,7 @@ it.each([
 
 it('does the steps in order when you say the phrase, however it is written', async () => {
   await routineCommand('when I get home, volume 60, turn on the flashlight and open Maps');
-  expect(await routineCommand('Ultron, I am home!')).toBe('volume. torch. open.');
+  expect(await routineCommand('Finn, I am home!')).toBe('volume. torch. open.');
   expect(actions()).toEqual(['volume', 'torch', 'open']);
   expect(await routineCommand('I am home now, what should I cook?')).toBeNull();
 });

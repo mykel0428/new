@@ -191,7 +191,7 @@ def _request_feed(url: str, target: _FeedTarget) -> httpx.Response:
                         "application/rss+xml, application/atom+xml, "
                         "application/xml, text/xml;q=0.9, */*;q=0.1"
                     ),
-                    "User-Agent": "Ultron-RSS/1.0",
+                    "User-Agent": "Finn-RSS/1.0",
                     "Connection": "close",
                 },
             )

@@ -23,8 +23,8 @@ Provide a concise, accurate answer based solely on the documents above."""
 
 _RECORDS = [
     {
-        "documents": "Ultron Architecture Guide (v2.9):\nUltron is organized around five composable primitives: Intelligence, Engine, Agents, Tools, and Learning. The Intelligence primitive handles model definition and catalog management via ModelRegistry. The Engine primitive provides inference through backends including Ollama, vLLM, SGLang, llama.cpp, MLX, and LM Studio. All engines implement the InferenceEngine ABC with generate(), stream(), list_models(), and health() methods.",
-        "question": "What are the five primitives of Ultron and what does the Engine primitive provide?",
+        "documents": "Finn Architecture Guide (v2.9):\nUltron is organized around five composable primitives: Intelligence, Engine, Agents, Tools, and Learning. The Intelligence primitive handles model definition and catalog management via ModelRegistry. The Engine primitive provides inference through backends including Ollama, vLLM, SGLang, llama.cpp, MLX, and LM Studio. All engines implement the InferenceEngine ABC with generate(), stream(), list_models(), and health() methods.",
+        "question": "What are the five primitives of Finn and what does the Engine primitive provide?",
         "answer": "The five primitives are Intelligence, Engine, Agents, Tools, and Learning. The Engine primitive provides inference through backends including Ollama, vLLM, SGLang, llama.cpp, MLX, and LM Studio.",
     },
     {
@@ -59,7 +59,7 @@ _RECORDS = [
     },
     {
         "documents": "MCP Integration Guide:\nThe Model Context Protocol (MCP) is used for all tool management. MCPToolAdapter wraps external MCP tools as native BaseTool instances. MCPToolProvider discovers tools from MCP servers. The built-in MCP server exposes all tools via JSON-RPC tools/list and tools/call endpoints following the MCP spec 2025-11-25. Tool templates in tools/templates/ allow dynamic tool construction from TOML specifications with 10 builtin templates.",
-        "question": "How does Ultron integrate with external MCP tools?",
+        "question": "How does Finn integrate with external MCP tools?",
         "answer": "MCPToolAdapter wraps external MCP tools as native BaseTool instances, and MCPToolProvider discovers tools from MCP servers.",
     },
     {
@@ -79,8 +79,8 @@ _RECORDS = [
     },
     {
         "documents": "Channel System Architecture:\nUltron supports multi-platform messaging via the BaseChannel ABC. Available channels include WhatsAppBaileysChannel, LINEChannel, ViberChannel, MessengerChannel, RedditChannel, MastodonChannel, XMPPChannel, RocketChatChannel, ZulipChannel, TwitchChannel, and NostrChannel. All channels use @ChannelRegistry.register() for discovery and integrate with the EventBus.",
-        "question": "How many messaging channels does Ultron support and how are they discovered?",
-        "answer": "Ultron supports 11 messaging channels. They are discovered via the @ChannelRegistry.register() decorator.",
+        "question": "How many messaging channels does Finn support and how are they discovered?",
+        "answer": "Finn supports 11 messaging channels. They are discovered via the @ChannelRegistry.register() decorator.",
     },
     {
         "documents": "Eval Framework Guide:\nThe evaluation framework includes 15 real benchmark datasets from IPW: SuperGPQA, GPQA, MMLU-Pro, MATH-500, Natural Reasoning, HLE, SimpleQA, WildChat, IPW, GAIA, FRAMES, SWE-bench, SWEfficiency, TerminalBench, and TerminalBench Native. Scorer types include MCQ letter extraction, LLM-judge, exact match, and structural validation. EvalRunner supports parallel execution.",
@@ -93,7 +93,7 @@ _RECORDS = [
         "answer": "Sessions are managed via SessionStore using SQLite with SessionIdentity for canonical user identification across channels. Storage is reduced through the consolidate() method which summarizes old messages.",
     },
     {
-        "documents": "Desktop Application Guide:\nThe Ultron desktop app uses Tauri 2.0. It includes 5 dashboard panels: EnergyDashboard (real-time power monitoring with recharts), TraceDebugger (timeline inspection with step-type color coding), LearningCurve (policy visualization for GRPO/bandit stats), MemoryBrowser (search and stats), and AdminPanel (health, agents, server control). Tauri commands proxy to the Ultron REST API.",
+        "documents": "Desktop Application Guide:\nThe Finn desktop app uses Tauri 2.0. It includes 5 dashboard panels: EnergyDashboard (real-time power monitoring with recharts), TraceDebugger (timeline inspection with step-type color coding), LearningCurve (policy visualization for GRPO/bandit stats), MemoryBrowser (search and stats), and AdminPanel (health, agents, server control). Tauri commands proxy to the Finn REST API.",
         "question": "What framework does the desktop app use and what are the 5 dashboard panels?",
         "answer": "The desktop app uses Tauri 2.0. The 5 panels are EnergyDashboard, TraceDebugger, LearningCurve, MemoryBrowser, and AdminPanel.",
     },
@@ -130,7 +130,7 @@ _RECORDS = [
     {
         "documents": "Deployment Guide:\nUltron provides three Docker variants: Dockerfile (Python 3.12-slim for CPU), Dockerfile.gpu (NVIDIA CUDA 12.4), and Dockerfile.gpu.rocm (AMD ROCm 7.2). The docker-compose.yml runs two services: ultron on port 8000 and ollama on port 11434. SystemD and launchd service files are also provided for system-level deployment.",
         "question": "What Docker variants are available and what ports do the services use?",
-        "answer": "Three Docker variants: CPU (Python 3.12-slim), NVIDIA (CUDA 12.4), and AMD (ROCm 7.2). Ultron runs on port 8000 and Ollama on port 11434.",
+        "answer": "Three Docker variants: CPU (Python 3.12-slim), NVIDIA (CUDA 12.4), and AMD (ROCm 7.2). Finn runs on port 8000 and Ollama on port 11434.",
     },
     {
         "documents": "Event System Reference:\nThe EventBus provides synchronous pub/sub event dispatch. Approximately 30 EventType values cover inference, tools, memory, agents, telemetry, traces, channels, security, scheduler, workflow, skills, sessions, and A2A. Subscribers register handlers for specific event types. Events are dispatched synchronously within the publishing thread.",
@@ -144,8 +144,8 @@ _RECORDS = [
     },
     {
         "documents": "Hardware Detection System:\nUltron auto-detects GPU vendor, model, and VRAM using platform-specific tools: nvidia-smi for NVIDIA GPUs, rocm-smi for AMD GPUs, system_profiler for Apple Silicon, and /proc/cpuinfo for CPU features. Based on detection, it recommends the appropriate inference engine (vLLM for NVIDIA, MLX for Apple, llama.cpp for CPU-only).",
-        "question": "How does Ultron detect hardware and what engine is recommended for Apple Silicon?",
-        "answer": "Ultron detects hardware using nvidia-smi, rocm-smi, system_profiler, and /proc/cpuinfo. MLX is recommended for Apple Silicon.",
+        "question": "How does Finn detect hardware and what engine is recommended for Apple Silicon?",
+        "answer": "Finn detects hardware using nvidia-smi, rocm-smi, system_profiler, and /proc/cpuinfo. MLX is recommended for Apple Silicon.",
     },
     {
         "documents": "Template System Documentation:\nAgent templates are pre-configured TOML manifests with system prompts, tool sets, and behavioral parameters. 15 built-in templates exist including code-reviewer, debugger, architect, deep-researcher, fact-checker, and summarizer. Templates are loaded via load_template() and discovered via discover_templates(). Each template specifies the agent type, tools, and generation parameters.",
@@ -168,9 +168,9 @@ _RECORDS = [
         "answer": "8 MCP server templates are available. Configuration is saved to ~/.openjarvis/mcp/.",
     },
     {
-        "documents": "Composition Layer Documentation:\nSystemBuilder provides a fluent builder pattern that produces UltronSystem instances. The builder wires together engine, model, agent, tools, telemetry, traces, workflow, sessions, and capability policy. UltronSystem exposes ask() for queries and close() for resource cleanup. The SDK (Ultron class) wraps SystemBuilder with a simplified sync API.",
-        "question": "What is the relationship between SystemBuilder, UltronSystem, and the Ultron SDK class?",
-        "answer": "SystemBuilder is a fluent builder that produces UltronSystem instances. The Ultron SDK class wraps SystemBuilder with a simplified synchronous API.",
+        "documents": "Composition Layer Documentation:\nSystemBuilder provides a fluent builder pattern that produces UltronSystem instances. The builder wires together engine, model, agent, tools, telemetry, traces, workflow, sessions, and capability policy. UltronSystem exposes ask() for queries and close() for resource cleanup. The SDK (Finn class) wraps SystemBuilder with a simplified sync API.",
+        "question": "What is the relationship between SystemBuilder, UltronSystem, and the Finn SDK class?",
+        "answer": "SystemBuilder is a fluent builder that produces UltronSystem instances. The Finn SDK class wraps SystemBuilder with a simplified synchronous API.",
     },
 ]
 

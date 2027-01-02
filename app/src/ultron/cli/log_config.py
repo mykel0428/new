@@ -1,4 +1,4 @@
-"""Global logging configuration for the Ultron CLI."""
+"""Global logging configuration for the Finn CLI."""
 
 from __future__ import annotations
 

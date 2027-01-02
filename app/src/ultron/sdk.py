@@ -1,4 +1,4 @@
-"""High-level Python SDK for Ultron."""
+"""High-level Python SDK for Finn."""
 
 from __future__ import annotations
 
@@ -121,14 +121,14 @@ class MemoryHandle:
         self.close()
 
 
-class Ultron:
-    """High-level Ultron SDK.
+class Finn:
+    """High-level Finn SDK.
 
     Usage::
 
-        from ultron import Ultron
+        from ultron import Finn
 
-        with Ultron() as j:
+        with Finn() as j:
             response = j.ask("Hello, what can you do?")
             print(response)
 
@@ -136,7 +136,7 @@ class Ultron:
         import asyncio
 
         async def main():
-            j = Ultron()
+            j = Finn()
             async for token in j.ask_stream("Tell me a joke"):
                 print(token, end="", flush=True)
             j.close()
@@ -144,7 +144,7 @@ class Ultron:
         asyncio.run(main())
 
         # Or without context manager:
-        j = Ultron()
+        j = Finn()
         response = j.ask("Hello")
         j.close()
     """
@@ -191,7 +191,7 @@ class Ultron:
 
     @property
     def version(self) -> str:
-        """Return the Ultron version string."""
+        """Return the Finn version string."""
         return ultron.__version__
 
     def _ensure_engine(self) -> None:
@@ -667,11 +667,11 @@ class Ultron:
             finally:
                 self._engine = None
 
-    def __enter__(self) -> Ultron:
+    def __enter__(self) -> Finn:
         return self
 
     def __exit__(self, *exc: Any) -> None:
         self.close()
 
 
-__all__ = ["Ultron", "UltronSystem", "MemoryHandle", "SystemBuilder"]
+__all__ = ["Finn", "UltronSystem", "MemoryHandle", "SystemBuilder"]

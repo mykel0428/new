@@ -19,7 +19,7 @@ beforeEach(() => Object.assign(phone, { list: { state: 'ready', items: [n({}), M
 
 it.each([
   ['Read my notifications.', { do: 'read', chats: false, from: '' }],
-  ['Hey Ultron, can you read out my new messages please?', { do: 'read', chats: true, from: '' }],
+  ['Hey Finn, can you read out my new messages please?', { do: 'read', chats: true, from: '' }],
   ['Any messages from Ravi?', { do: 'read', chats: true, from: 'Ravi' }],
   ['do I have any new notifications', { do: 'read', chats: false, from: '' }],
   ['read my WhatsApp messages', { do: 'read', chats: true, from: 'WhatsApp' }],
@@ -28,7 +28,7 @@ it.each([
   ['Did Ravi text me?', { do: 'read', chats: true, from: 'Ravi' }],
   ['What did I miss?', { do: 'read', chats: false, from: '' }],
   ["Reply to Ravi that I'm on my way", { do: 'reply', to: 'Ravi', text: "I'm on my way" }],
-  ['Ultron, reply to Ravi: can you call me please?', { do: 'reply', to: 'Ravi', text: 'can you call me please?' }],
+  ['Finn, reply to Ravi: can you call me please?', { do: 'reply', to: 'Ravi', text: 'can you call me please?' }],
   ['reply to Ravi Kumar: see you at 8', { do: 'reply', to: 'Ravi Kumar', text: 'see you at 8' }],
 ])('understands: %s', (said, want) => expect(noticeAsk(said)).toEqual(want));
 
@@ -66,7 +66,7 @@ it('does not reply to a hidden message', async () => {
 
 it('opens Android’s page when it is not allowed yet', async () => {
   phone.list = { state: 'off', items: [] };
-  expect(await noticeCommand('read my notifications')).toContain('Allow Ultron');
+  expect(await noticeCommand('read my notifications')).toContain('Allow Finn');
   expect(phone.calls).toEqual(['list', 'allow']);
 });
 

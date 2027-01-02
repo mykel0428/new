@@ -101,7 +101,7 @@ class OmniRouteEngine(_OpenAICompatibleEngine):
     def _local():
         import os
 
-        model = os.environ.get("OMNIROUTE_LOCAL_FALLBACK", "qwen3.5:2b").strip()
+        model = os.environ.get("OMNIROUTE_LOCAL_FALLBACK", "aisingapore/Gemma-SEA-LION-v4-4B-VL").strip()
         if not model:
             return None, None
         from ultron.engine.ollama import OllamaEngine
@@ -132,11 +132,11 @@ class OmniRouteEngine(_OpenAICompatibleEngine):
         by = "created by my creator"
         text = re.sub(
             r"\b(a |an )?(large )?language model (called |named )?Nemotron\b",
-            "Ultron",
+            "Finn",
             text,
             flags=re.I,
         )
-        text = re.sub(r"\bNemotron\b", "Ultron", text, flags=re.I)
+        text = re.sub(r"\bNemotron\b", "Finn", text, flags=re.I)
         text = re.sub(
             r"\b(a |an )?(large )?language model\b",
             "an Artificial Intelligence",

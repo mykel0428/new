@@ -19,7 +19,7 @@ from ultron.server import ultron_brain, vision_mode
 
 @pytest.fixture
 def app(monkeypatch):
-    """A bare app with the Ultron routes, so _check() sees a same-origin request."""
+    """A bare app with the Finn routes, so _check() sees a same-origin request."""
     monkeypatch.setattr(ultron_brain, "_check", lambda *a, **k: None)
     monkeypatch.setattr(ultron_brain, "_load_keys", None, raising=False)
     api = FastAPI()
@@ -212,7 +212,7 @@ def test_the_probe_never_hangs_the_hud(monkeypatch):
 #
 # One endpoint for the line under the orb: "Brain: qwen3.5:2b ✓ · OmniRoute: not
 # installed · Mode: local-only · Mic: ok". The three failures it exists for all look
-# like "Ultron isn't working" from outside, and each one has a different fix, so each
+# like "Finn isn't working" from outside, and each one has a different fix, so each
 # gets its own field instead of one boolean.
 
 

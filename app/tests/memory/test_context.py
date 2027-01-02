@@ -241,7 +241,7 @@ def test_inject_context_prioritizes_newest_facts_within_token_budget():
 
 def test_inject_context_merges_with_existing_system_message():
     messages = [
-        Message(role=Role.SYSTEM, content="You are Ultron."),
+        Message(role=Role.SYSTEM, content="You are Finn."),
         Message(role=Role.USER, content="What is my favorite color?"),
     ]
     facts = [Fact(text="The user's favorite color is blue")]
@@ -250,9 +250,9 @@ def test_inject_context_merges_with_existing_system_message():
 
     system_messages = [m for m in augmented if m.role == Role.SYSTEM]
     assert len(system_messages) == 1
-    assert "You are Ultron." in system_messages[0].content
+    assert "You are Finn." in system_messages[0].content
     assert "favorite color is blue" in system_messages[0].content
-    assert messages[0].content == "You are Ultron."
+    assert messages[0].content == "You are Finn."
 
 
 def test_inject_context_collapses_multiple_system_messages():

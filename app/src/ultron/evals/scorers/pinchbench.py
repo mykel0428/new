@@ -1,6 +1,6 @@
 """PinchBench grading helpers and scorer.
 
-Provides transcript translation (Ultron events → PinchBench format),
+Provides transcript translation (Finn events → PinchBench format),
 automated grading (exec of embedded Python), LLM judge grading, and
 hybrid combination. Used by PinchBenchTaskEnv.run_tests() and the
 standalone PinchBenchScorer.
@@ -22,7 +22,7 @@ from ultron.evals.core.types import EvalRecord
 LOGGER = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
-# Tool name mapping: Ultron name → PinchBench-expected name
+# Tool name mapping: Finn name → PinchBench-expected name
 # ---------------------------------------------------------------------------
 _TOOL_NAME_MAP: Dict[str, str] = {
     "file_read": "read_file",

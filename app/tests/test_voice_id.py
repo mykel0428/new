@@ -63,10 +63,10 @@ def test_voice_routes_and_forget_command(tmp_path, monkeypatch):
         ).status_code
         == 403
     )
-    assert "answer any voice" in ultron_brain._instant("t", "Ultron, forget my voice.")
+    assert "answer any voice" in ultron_brain._instant("t", "Finn, forget my voice.")
     assert not voice_id.PRINT.exists()
     assert "nothing to forget" in ultron_brain._instant("t", "forget my voice")
-    assert "voice setup" in ultron_brain._instant("t", "Ultron, learn my voice.")
+    assert "voice setup" in ultron_brain._instant("t", "Finn, learn my voice.")
 
 
 def test_voice_check_takes_raw_pcm(tmp_path, monkeypatch):

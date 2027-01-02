@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 
 def _openjarvis_home() -> Path:
-    """Resolve the Ultron root, honoring OPENJARVIS_HOME / XDG_DATA_HOME."""
+    """Resolve the Finn root, honoring OPENJARVIS_HOME / XDG_DATA_HOME."""
     return get_config_dir()
 
 

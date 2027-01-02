@@ -1,4 +1,4 @@
-"""Benchmarking framework for Ultron inference engines."""
+"""Benchmarking framework for Finn inference engines."""
 
 from __future__ import annotations
 

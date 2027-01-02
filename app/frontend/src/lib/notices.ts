@@ -9,7 +9,7 @@ type Ask = { do: 'read'; chats: boolean; from: string } | { do: 'reply'; to: str
 
 // Not \W: that also strips Hindi letters.
 const START = /^[^\p{L}\p{M}\p{N}]*(?:(?:hey|ok|okay)\s+)?(?:ultron[\s,.!]+)?(?:(?:please|can you|could you)\s+)*/iu;
-const END = /(?:[\s,]+(?:please|ultron|sir))*[\s.!?।]*$/iu;
+const END = /(?:[\s,]+(?:please|finn|sir))*[\s.!?।]*$/iu;
 const WHAT = '(?:text )?(notifications?|messages?|texts)'; // not "text": "read the text" is for the camera
 const FROM = '(?: (?:from|on|in) (?:my )?(.{2,40}?))?';
 const READ: [RegExp, (m: RegExpMatchArray) => [string, string | undefined]][] = [
@@ -49,7 +49,7 @@ const short = (s: string, most: number) => (s.length > most ? `${s.slice(0, most
 const speakable = (s: string) => s.replace(/https?:\/\/\S+/gi, 'a link').replace(/\s+/g, ' ').trim();
 const stop = (s: string) => (/[.!?…।]$/.test(s) ? s : `${s}.`);
 
-/** Android 15 and newer hide some messages from apps like Ultron, and who wrote them. */
+/** Android 15 and newer hide some messages from apps like Finn, and who wrote them. */
 const secret = (app: string, many: number, chat: boolean) => {
   const [what, it] = many > 1 ? [`${many} ${chat ? 'messages' : 'notifications'}`, 'them'] : [`this ${chat ? 'message' : 'notification'}`, 'it'];
   return `Android hides ${what} from me. Open ${app || 'the app'} to read ${it}.`;
@@ -81,14 +81,14 @@ export function readOut(all: Notice[], ask: { chats: boolean; from: string }): s
   return [count, ...lines.map((l) => l.say), more > 0 ? `And ${more} more. Say an app or a name to hear those.` : ''].filter(Boolean).join(' ');
 }
 
-const OFF = 'Allow Ultron on the page I opened, then ask me again. Android calls it notification access. I read them only when you ask, and no AI sees them.';
+const OFF = 'Allow Finn on the page I opened, then ask me again. Android calls it notification access. I read them only when you ask, and no AI sees them.';
 const WAIT = 60_000;
 const YES = /^(?:yes|yeah|yep|sure|ok|okay|send|send it|yes send it|go ahead|हाँ|हां|भेजो|haan|sim|sí)$/;
 const NO = /^(?:no|nope|cancel|stop|don t(?: send(?: it)?)?|do not send(?: it)?|नहीं|नही|nahi|nahin|não)$/;
 /** The reply that waits for your yes. */
 let waiting: { key: string; to: string; text: string; until: number } | null = null;
 export const replyWaits = (): boolean => !!waiting;
-/** "Stop" and "cancel" silence Ultron before anything else hears them: they are a no as well. */
+/** "Stop" and "cancel" silence Finn before anything else hears them: they are a no as well. */
 export const dropReply = (): void => void (waiting = null);
 
 async function notices(): Promise<Notice[] | string> {
@@ -121,7 +121,7 @@ async function decide(said: string): Promise<string | null> {
   );
 }
 
-/** Does it: what Ultron says, or null when it was about something else. */
+/** Does it: what Finn says, or null when it was about something else. */
 export async function noticeCommand(said: string, linked = false): Promise<string | null> {
   const decided = await decide(said);
   if (decided) return decided;

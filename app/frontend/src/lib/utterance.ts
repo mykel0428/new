@@ -117,5 +117,6 @@ export function onlyEnglish(
  * offer every language, so it only means English for somebody who speaks nothing else.
  */
 export function sttLanguage(lang: string, english: boolean): string {
+  if (lang === 'fil-PH') return 'tl'; // Whisper's code for Filipino
   return lang === 'en-IN' && !english ? '' : lang.split('-')[0];
 }

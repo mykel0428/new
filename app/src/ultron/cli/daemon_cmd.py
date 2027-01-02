@@ -224,7 +224,7 @@ def _ports_file() -> Path:
     """The published ports, beside the state that justifies them.
 
     A dev HUD is served by Vite, which proxies /v1 to a fixed target and cannot learn
-    that Ultron moved to another port because 8000 or 5173 was taken; a production build
+    that Finn moved to another port because 8000 or 5173 was taken; a production build
     is same-origin and needs neither. Derived from the state file, so pointing the state
     at another directory (tests, a second home) moves this with it.
     """
@@ -446,7 +446,7 @@ def clear_server_state(pid: int) -> None:
 
 @click.group()
 def daemon() -> None:
-    """Manage the Ultron server daemon."""
+    """Manage the Finn server daemon."""
 
 
 @daemon.command()
@@ -462,7 +462,7 @@ def start(
     model_name: str | None,
     agent_name: str | None,
 ) -> None:
-    """Start the Ultron server as a background daemon."""
+    """Start the Finn server as a background daemon."""
     console = Console(stderr=True)
 
     existing = _read_pid()
@@ -547,7 +547,7 @@ def start(
         raise click.ClickException(str(registration_error)) from registration_error
 
     console.print(
-        f"[green]Ultron server starting[/green] (launch PID {proc.pid})\n"
+        f"[green]Finn server starting[/green] (launch PID {proc.pid})\n"
         f"  Requested URL: {_server_url(bind_host, bind_port)}\n"
         f"  Log: {_LOG_FILE}"
     )
@@ -555,7 +555,7 @@ def start(
 
 @daemon.command()
 def stop() -> None:
-    """Stop the running Ultron server daemon."""
+    """Stop the running Finn server daemon."""
     console = Console(stderr=True)
     # Stop the graphical frontend too. It is a sibling process, not a child of
     # the daemon, so it otherwise outlives `stop` and keeps holding its port —
@@ -585,7 +585,7 @@ def stop() -> None:
 @daemon.command()
 @click.pass_context
 def restart(ctx: click.Context) -> None:
-    """Restart the Ultron server daemon."""
+    """Restart the Finn server daemon."""
     console = Console(stderr=True)
     pid = _read_pid()
     previous = _read_state() if pid is not None else {}
@@ -605,7 +605,7 @@ def restart(ctx: click.Context) -> None:
 
 @daemon.command()
 def status() -> None:
-    """Show status of the Ultron server daemon."""
+    """Show status of the Finn server daemon."""
     console = Console(stderr=True)
     pid = _read_pid()
     if pid is None:

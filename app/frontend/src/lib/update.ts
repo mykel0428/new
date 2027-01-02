@@ -69,7 +69,7 @@ export function lastFound(phone: Pick<Phone, 'version'>): Update | null {
   }
 }
 
-/** By itself: when you open Ultron or come back to it, at most every six hours. */
+/** By itself: when you open Finn or come back to it, at most every six hours. */
 export const checkIsDue = (now = Date.now()): boolean => Math.abs(now - Number(localStorage.getItem('ultron.update.checked') ?? 0)) > 6 * HOUR;
 
 /** "Later" keeps the pop-up away for a day. A newer version asks again at once. */

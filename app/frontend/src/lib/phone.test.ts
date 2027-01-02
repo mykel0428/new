@@ -3,7 +3,7 @@ import { cameraCommand, askedLook, isBlack, localModel, lookCommand, shownLook, 
 
 describe('cameraCommand', () => {
   it.each([
-    ['Ultron, open the front camera.', 'front'],
+    ['Finn, open the front camera.', 'front'],
     ['switch to the rear camera', 'back'],
     ['use both cameras', 'both'],
     ['vision mode', 'on'],
@@ -33,7 +33,7 @@ describe('lookCommand', () => {
 
   it.each([
     ['Switch to humanoid.', 'humanoid'],
-    ['Ultron, can you switch to your humanoid form?', 'humanoid'],
+    ['Finn, can you switch to your humanoid form?', 'humanoid'],
     ['change to human version please', 'humanoid'],
     ['go back to humanoid', 'humanoid'],
     ['turn on the hologram', 'humanoid'],
@@ -182,7 +182,7 @@ describe('on each device', () => {
     expect(await p.checkLink()).toBe(true);
     expect(p.hub()).toBe('');
     expect(asked.mock.calls.map(([url]) => url)).toEqual(['/v1/ultron/phone']);
-    expect(asked.mock.calls[0][1]?.headers).toEqual({ 'X-Ultron-Phone': 'pair-key' });
+    expect(asked.mock.calls[0][1]?.headers).toEqual({ 'X-Finn-Phone': 'pair-key' });
   });
 
   it('Android app: asks the saved address', async () => {

@@ -1,4 +1,4 @@
-"""Ultron opens apps on a Mac too: ``os.startfile`` exists on Windows only, so
+"""Finn opens apps on a Mac too: ``os.startfile`` exists on Windows only, so
 "open Chrome" used to fail there with ``module 'os' has no attribute 'startfile'``."""
 
 import os

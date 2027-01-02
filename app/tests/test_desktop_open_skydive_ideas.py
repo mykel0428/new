@@ -172,7 +172,7 @@ def _call(name, args):
 
 
 HISTORY = [
-    {"role": "system", "content": "You are Ultron."},
+    {"role": "system", "content": "You are Finn."},
     {"role": "user", "content": "Click on Reels"},
     {
         "role": "assistant",

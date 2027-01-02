@@ -129,7 +129,7 @@ def test_generate_runs_entire_ultron_lifecycle_on_one_worker(tmp_path, monkeypat
         def __exit__(self, exc_type, exc, tb):
             calls.append(("exit", threading.get_ident()))
 
-    monkeypatch.setattr("ultron.sdk.Ultron", FakeUltron)
+    monkeypatch.setattr("ultron.sdk.Finn", FakeUltron)
     router = digest_routes.create_digest_router(db_path=str(tmp_path / "digest.db"))
     endpoint = next(
         route.endpoint for route in router.routes if route.path.endswith("/generate")

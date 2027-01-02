@@ -199,9 +199,9 @@ def digest(
         # Trigger on-demand generation
         console.print("[yellow]Generating fresh digest...[/yellow]")
         try:
-            from ultron.sdk import Ultron
+            from ultron.sdk import Finn
 
-            with Ultron() as j:
+            with Finn() as j:
                 j.ask("Generate my morning digest", agent="morning_digest")
         except Exception as exc:
             console.print(f"[red]Failed to generate digest: {exc}[/red]")

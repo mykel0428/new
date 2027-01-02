@@ -418,7 +418,7 @@ def build_diagnostic_tools(
         ),
         DiagnosticTool(
             name="get_current_config",
-            description="Read the current Ultron config.toml.",
+            description="Read the current Finn config.toml.",
             parameters={"type": "object", "properties": {}},
             fn=_get_current_config,
         ),

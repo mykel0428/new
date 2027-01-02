@@ -1,4 +1,4 @@
-"""Ultron assistant tools: memory, reminders, calendar, morning brief, screen
+"""Finn assistant tools: memory, reminders, calendar, morning brief, screen
 reading, media/volume/brightness, files, clipboard, lock and power.
 
 Same interface as pc_control: TOOLS, NAMES, run(name, args, said) and
@@ -49,7 +49,7 @@ logger = logging.getLogger(__name__)
 logging.getLogger("httpx").setLevel(logging.WARNING)
 
 LOCAL_URL = ollama_host()
-VISION_MODEL = os.environ.get("ULTRON_VISION_MODEL", "qwen3.5:2b")
+VISION_MODEL = os.environ.get("ULTRON_VISION_MODEL", "aisingapore/Gemma-SEA-LION-v4-4B-VL")
 # Loading the model takes ~17-50 s; kept loaded it answers in ~5 s. It holds
 # ~2.7 GB of the GPU's 4 GB while loaded. ponytail: "-1" (always loaded) by
 # default; set ULTRON_VISION_KEEP=30m to free the GPU for games after 30 idle minutes.
@@ -251,7 +251,7 @@ def push_event(kind: str, text: str) -> None:
     remember_said(text)
 
 
-# Everything Ultron said lately, from any app (desktop, HUD). With two apps on, each
+# Everything Finn said lately, from any app (desktop, HUD). With two apps on, each
 # mic hears the other's voice; the server is the one place that knows all of it.
 _SAID: deque[tuple[float, str]] = deque(maxlen=40)
 
@@ -262,8 +262,8 @@ def remember_said(text: str) -> None:
 
 
 def is_own_echo(heard: str) -> bool:
-    """Heard text that is Ultron's own words from the last 20 s coming back. An echo
-    repeats them in order, so a heard word counts only inside a run of 3+ words Ultron
+    """Heard text that is Finn's own words from the last 20 s coming back. An echo
+    repeats them in order, so a heard word counts only inside a run of 3+ words Finn
     also said in a row (first 4 letters is enough: recognizers mishear a little).
     Echo = 4+ words, 70% in such runs. The user reusing a few of its words is not."""
     h = re.findall(r"[a-z0-9']+", heard.lower())
@@ -396,7 +396,7 @@ def _scheduler() -> None:
                 push_event("brief", text)
                 _telegram(f"☀️ {text}")
         except Exception:
-            logger.warning("Ultron scheduler error", exc_info=True)
+            logger.warning("Finn scheduler error", exc_info=True)
         time.sleep(15)
 
 

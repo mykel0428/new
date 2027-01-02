@@ -1,4 +1,4 @@
-"""CLI for the Ultron evaluation framework."""
+"""CLI for the Finn evaluation framework."""
 
 from __future__ import annotations
 
@@ -1185,7 +1185,7 @@ def _run_from_config(
 
 @click.group()
 def main():
-    """Ultron Evaluation Framework."""
+    """Finn Evaluation Framework."""
 
 
 @main.command()

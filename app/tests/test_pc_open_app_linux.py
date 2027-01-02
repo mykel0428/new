@@ -1,4 +1,4 @@
-"""Ultron opens installed apps by name on Linux, from their .desktop files. It used to
+"""Finn opens installed apps by name on Linux, from their .desktop files. It used to
 look in the Windows Start Menu only, so "open Firefox" found nothing there."""
 
 import subprocess

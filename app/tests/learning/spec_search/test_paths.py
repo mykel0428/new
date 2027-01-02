@@ -50,7 +50,7 @@ class TestResolveSpecSearchRoot:
     ) -> None:
         from ultron.learning.spec_search.storage import paths
 
-        # Find the Ultron source root by walking up from the paths module.
+        # Find the Finn source root by walking up from the paths module.
         source_root = paths._find_source_root()
         assert source_root is not None  # We must be running inside the repo.
 

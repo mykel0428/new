@@ -294,7 +294,7 @@ def test_ollama_on_another_port(monkeypatch):
 
 
 def test_ollama_on_another_pc_by_choice(monkeypatch):
-    """Ollama answers here, but the user points Ultron at another one."""
+    """Ollama answers here, but the user points Finn at another one."""
     lan = "http://192.168.1.20:11434"
     found = ollama({DEFAULT: [QWEN], lan: [CODER, QWEN]})
     monkeypatch.setattr(first_run, "ollama_list", found)
@@ -591,7 +591,7 @@ def test_setup_answers_are_saved(home, monkeypatch):
 @pytest.mark.parametrize(
     ("platform", "hint"),
     [
-        ("win32", '.\\"Start Ultron.cmd" --setup'),
+        ("win32", '.\\"Start Finn.cmd" --setup'),
         ("linux", "uv run python -m ultron.launcher --setup --no-start"),
     ],
 )

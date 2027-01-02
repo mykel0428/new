@@ -1,4 +1,4 @@
-"""Ultron data-leak guard and action log.
+"""Finn data-leak guard and action log.
 
 redact() runs on every tool result before it reaches the cloud model, and on
 everything written to the action log. It hides API keys, tokens, private keys,
@@ -198,7 +198,7 @@ _FILE_SECRETS_CACHE: dict[str, Any] = {"path": None, "stamp": None, "values": []
 
 
 def _file_secrets() -> list[str]:
-    """Secret values stored in Ultron's keys file (cloud-keys.env).
+    """Secret values stored in Finn's keys file (cloud-keys.env).
 
     Values in that file are NOT necessarily in os.environ (e.g. a HUD read of the
     file, or a key saved for a provider that isn't active), so they must be hidden

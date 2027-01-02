@@ -1,4 +1,4 @@
-"""Ultron closes apps on Linux by the names it opens them by, and never the desktop."""
+"""Finn closes apps on Linux by the names it opens them by, and never the desktop."""
 
 import sys
 from types import SimpleNamespace

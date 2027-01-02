@@ -35,7 +35,7 @@ from ultron.telemetry.store import TelemetryStore
 logger = logging.getLogger(__name__)
 
 # Engines that run inference on this machine. Used by the image privacy guard
-# below: a screenshot is sensitive and Ultron is local-first, so sending
+# below: a screenshot is sensitive and Finn is local-first, so sending
 # one to a non-local engine warrants a warning first. Module-level so it can be
 # asserted against directly -- an engine missing from here produces a false
 # "your image is leaving this machine" warning.
@@ -822,7 +822,7 @@ def ask(
     capture_screen: bool = False,
     router_policy: str | None = None,
 ) -> None:
-    """Ask Ultron a question."""
+    """Ask Finn a question."""
     quiet = (ctx.obj or {}).get("quiet", False) or output_json
     print_banner(quiet=quiet)
     console = Console(stderr=True)

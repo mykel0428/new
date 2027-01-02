@@ -1,4 +1,4 @@
-// Browser APIs that may be missing where Ultron runs.
+// Browser APIs that may be missing where Finn runs.
 //
 // `crypto.randomUUID` only exists in a "secure context" (HTTPS or localhost).
 // The UI can be reached over plain HTTP on a LAN (e.g. http://192.168.x.x:8000 from a phone),

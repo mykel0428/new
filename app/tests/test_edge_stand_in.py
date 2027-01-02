@@ -1,4 +1,4 @@
-"""On a PC without Edge, "Edge" means the browser Ultron would use instead."""
+"""On a PC without Edge, "Edge" means the browser Finn would use instead."""
 
 import pytest
 

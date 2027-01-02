@@ -1,5 +1,5 @@
 /**
- * Ultron's v3 neural orb: which state it shows and the per-state look.
+ * Finn's v3 neural orb: which state it shows and the per-state look.
  *
  * The orb blends between ten states. Each state is a row of 16 numbers (the
  * same table the reference renders were made from); the renderer eases the

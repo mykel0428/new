@@ -10,7 +10,7 @@ import click
 
 @click.group()
 def gateway() -> None:
-    """Manage the Ultron multi-channel gateway."""
+    """Manage the Finn multi-channel gateway."""
 
 
 @gateway.command()
@@ -54,7 +54,7 @@ def start(install: bool) -> None:
                 check=False,
             )
     else:
-        click.echo("Starting Ultron gateway (foreground)...")
+        click.echo("Starting Finn gateway (foreground)...")
         click.echo("Gateway started. Press Ctrl+C to stop.")
 
 

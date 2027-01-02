@@ -1,4 +1,4 @@
-"""Pilot's floating AI cursor: drawing code (PIL only), Ultron's own design.
+"""Pilot's floating AI cursor: drawing code (PIL only), Finn's own design.
 
 One call draws a whole overlay frame: the trail, the target-lock brackets, the
 click ripple, the dart-shaped cursor and its step label. pilot_cursor.py draws it

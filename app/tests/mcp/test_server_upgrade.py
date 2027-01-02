@@ -31,7 +31,7 @@ class TestServerTitle:
         resp = server.handle(req)
         server_info = resp.result["serverInfo"]
         assert "title" in server_info
-        assert server_info["title"] == "Ultron Tool Server"
+        assert server_info["title"] == "Finn Tool Server"
 
 
 class TestListChanged:

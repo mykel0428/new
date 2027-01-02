@@ -1,4 +1,4 @@
-"""Application data-boundary diagnostics for Ultron.
+"""Application data-boundary diagnostics for Finn.
 
 The report builder intentionally limits itself to configuration values,
 environment-key presence, and file existence. It never reads private user
@@ -430,10 +430,10 @@ def build_data_boundary_report(
         builder.add(
             finding_id="config-root-error",
             status="fail",
-            title="Ultron home directory could not be resolved",
+            title="Finn home directory could not be resolved",
             potential_data_path="runtime state root -> local store checks",
             evidence=(
-                f"{error_type} while resolving Ultron home; path details were redacted"
+                f"{error_type} while resolving Finn home; path details were redacted"
             ),
             recommendation=(
                 "Fix OPENJARVIS_HOME or XDG_DATA_HOME before relying on "
@@ -445,7 +445,7 @@ def build_data_boundary_report(
         builder.add(
             finding_id="config-load-error",
             status="fail",
-            title="Ultron config could not be loaded",
+            title="Finn config could not be loaded",
             potential_data_path="config.toml -> data-boundary report",
             evidence=_truncate(config_error),
             recommendation=(
@@ -469,7 +469,7 @@ def build_data_boundary_report(
         builder.add(
             finding_id="config-file-missing",
             status="info",
-            title="Ultron config file was not found",
+            title="Finn config file was not found",
             potential_data_path="configuration defaults -> data-boundary report",
             evidence="config_loaded = false",
             recommendation=(
@@ -713,7 +713,7 @@ def _scan_chunks_surface_active(config: Any, tools: set[str] | None = None) -> b
 
 
 def _knowledge_store_exists(root: Path) -> bool:
-    """True when knowledge.db exists under the Ultron home (metadata only)."""
+    """True when knowledge.db exists under the Finn home (metadata only)."""
     return (root / "knowledge.db").exists()
 
 
@@ -1363,7 +1363,7 @@ def _audit_server_exposure(config: Any, builder: _FindingBuilder) -> None:
                 if binds_all
                 else "Server is configured to bind a non-loopback interface"
             ),
-            potential_data_path="Ultron HTTP server -> local network interfaces",
+            potential_data_path="Finn HTTP server -> local network interfaces",
             evidence=f"server.host = {_quote(host)}",
             recommendation=(
                 "Use server.host = '127.0.0.1' unless LAN exposure is intentional."
@@ -1377,7 +1377,7 @@ def _audit_server_exposure(config: Any, builder: _FindingBuilder) -> None:
             finding_id="a2a-enabled-without-auth-token",
             status="fail",
             title="A2A server is enabled without an auth token",
-            potential_data_path="inbound A2A requests -> Ultron agent runtime",
+            potential_data_path="inbound A2A requests -> Finn agent runtime",
             evidence="a2a.enabled = true; a2a.auth_token is empty",
             recommendation=(
                 "Set a2a.auth_token or disable A2A unless the network is trusted."
@@ -1420,7 +1420,7 @@ def _audit_channel_settings(config: Any, builder: _FindingBuilder) -> None:
             finding_id=f"channel-secret-{normalized}",
             status=status,
             title=f"Channel secret configured: {label}",
-            potential_data_path=f"Ultron channel messages -> {service}",
+            potential_data_path=f"Finn channel messages -> {service}",
             evidence=f"{dotted_path} is non-empty; value was not printed",
             recommendation=(
                 "Use dedicated bot/service credentials and rotate them after tests. "
@@ -1435,7 +1435,7 @@ def _audit_channel_settings(config: Any, builder: _FindingBuilder) -> None:
             finding_id=f"channel-reference-{normalized}",
             status=status,
             title=f"Channel endpoint or identifier configured: {label}",
-            potential_data_path=f"Ultron channel messages -> {service}",
+            potential_data_path=f"Finn channel messages -> {service}",
             evidence=f"{dotted_path} is non-empty; value was not printed",
             recommendation=(
                 "Review configured channel endpoints and identifiers before "
@@ -1692,7 +1692,7 @@ def _derive_verdict(findings: Iterable[DataBoundaryFinding]) -> str:
     if "knowledge-chunks-to-cloud-risk" in finding_ids:
         return "local knowledge may be sent to cloud inference"
     if "config-root-error" in finding_ids:
-        return "Ultron home must be fixed before full data-boundary review"
+        return "Finn home must be fixed before full data-boundary review"
     if "config-load-error" in finding_ids:
         return "configuration must be fixed before full data-boundary review"
     if "fail" in statuses:

@@ -6,7 +6,7 @@ Only runs on macOS 26+ with Apple Intelligence enabled. Wraps
 ``apple-fm-sdk``'s ``LanguageModelSession`` as ``/v1/chat/completions`` and
 ``/v1/models``.
 
-Ultron's own preferred path is the in-process ``afm`` engine
+Finn's own preferred path is the in-process ``afm`` engine
 (``ultron.engine.apple_fm``), which avoids an HTTP hop and a second
 process whose CPU energy would otherwise land inside the same measurement
 window.

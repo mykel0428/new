@@ -1,4 +1,4 @@
-"""Ultron PC control (Windows): open/close apps, system status, temp cleanup,
+"""Finn PC control (Windows): open/close apps, system status, temp cleanup,
 startup apps.
 
 Safety model (OWASP LLM06 "excessive agency"): read-only and low-risk actions
@@ -55,7 +55,7 @@ def _switch_to_tab(site: str) -> bool:
 
 
 def _showing(site: str) -> bool:
-    """A window of the user's (not Ultron's) already shows this site, e.g. "GitHub - Edge"."""
+    """A window of the user's (not Finn's) already shows this site, e.g. "GitHub - Edge"."""
     try:
         from ultron.server.desktop_control import _HWNDS, _find_hwnd
     except Exception:  # not on Windows
@@ -148,7 +148,7 @@ TOOLS = [
 ]
 NAMES = {t["function"]["name"] for t in TOOLS}
 
-# Never offered for closing: killing these breaks Windows or Ultron itself.
+# Never offered for closing: killing these breaks Windows or Finn itself.
 _PROTECTED = {
     "system",
     "registry",
@@ -488,7 +488,7 @@ def run(name: str, args: dict[str, Any], said: str) -> Any:
             hit = partial[0] if partial else None
         if hit and hit.suffix == ".desktop":
             # Not xdg-open, which shows the file in an editor. A session of its own
-            # keeps the app open when Ultron is stopped with Ctrl+C.
+            # keeps the app open when Finn is stopped with Ctrl+C.
             subprocess.run(
                 ["gio", "launch", str(hit)], check=True, start_new_session=True
             )

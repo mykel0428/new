@@ -1,4 +1,4 @@
-"""Ultron's voice: quick to start, without redoing what it says often."""
+"""Finn's voice: quick to start, without redoing what it says often."""
 
 import numpy as np
 import pytest

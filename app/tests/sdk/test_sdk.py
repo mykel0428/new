@@ -1,4 +1,4 @@
-"""Tests for the Python SDK — Ultron class and MemoryHandle."""
+"""Tests for the Python SDK — Finn class and MemoryHandle."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import pytest
 
 import ultron
 from ultron.core.config import UltronConfig
-from ultron.sdk import MemoryHandle, Ultron
+from ultron.sdk import MemoryHandle, Finn
 
 
 def _make_engine(content="Hello from SDK"):
@@ -27,28 +27,28 @@ def _make_engine(content="Hello from SDK"):
 
 class TestUltronInit:
     def test_default_config(self):
-        j = Ultron(config=UltronConfig())
+        j = Finn(config=UltronConfig())
         assert j.config is not None
         j.close()
 
     def test_custom_config(self):
         cfg = UltronConfig()
-        j = Ultron(config=cfg)
+        j = Finn(config=cfg)
         assert j.config is cfg
         j.close()
 
     def test_version_property(self):
-        j = Ultron(config=UltronConfig())
+        j = Finn(config=UltronConfig())
         assert j.version == ultron.__version__
         j.close()
 
     def test_engine_key_override(self):
-        j = Ultron(config=UltronConfig(), engine_key="custom")
+        j = Finn(config=UltronConfig(), engine_key="custom")
         assert j._engine_key == "custom"
         j.close()
 
     def test_model_override(self):
-        j = Ultron(config=UltronConfig(), model="my-model")
+        j = Finn(config=UltronConfig(), model="my-model")
         assert j._model_override == "my-model"
         j.close()
 
@@ -57,7 +57,7 @@ class TestUltronAsk:
     def test_ask_returns_string(self):
         engine = _make_engine("The answer is 42.")
         with patch("ultron.sdk.get_engine", return_value=("mock", engine)):
-            j = Ultron(config=UltronConfig(), model="test-model")
+            j = Finn(config=UltronConfig(), model="test-model")
             result = j.ask("What is the answer?")
             assert result == "The answer is 42."
             j.close()
@@ -65,7 +65,7 @@ class TestUltronAsk:
     def test_ask_with_model_override(self):
         engine = _make_engine()
         with patch("ultron.sdk.get_engine", return_value=("mock", engine)):
-            j = Ultron(config=UltronConfig())
+            j = Finn(config=UltronConfig())
             j.ask("Hello", model="custom-model")
             # Verify engine.generate was called with the custom model
             call_kwargs = engine.generate.call_args
@@ -90,7 +90,7 @@ class TestUltronAsk:
         AgentRegistry.register_value("mock-agent", MockAgent)
 
         with patch("ultron.sdk.get_engine", return_value=("mock", engine)):
-            j = Ultron(config=UltronConfig(), model="test-model")
+            j = Finn(config=UltronConfig(), model="test-model")
             result = j.ask("Hello", agent="mock-agent")
             assert result == "Agent response"
             j.close()
@@ -113,7 +113,7 @@ class TestUltronAsk:
                 ),
             ),
         ):
-            j = Ultron(config=UltronConfig(), model="test-model")
+            j = Finn(config=UltronConfig(), model="test-model")
             result = j.ask("Hello", agent="simple")
             j.close()
 
@@ -158,7 +158,7 @@ class TestUltronAsk:
                 ),
             ),
         ):
-            j = Ultron(config=UltronConfig(), model="test-model")
+            j = Finn(config=UltronConfig(), model="test-model")
             result = j.ask("run", agent="direct-sdk")
             j.close()
 
@@ -183,7 +183,7 @@ class TestUltronAsk:
 
         engine = _make_engine()
         with patch("ultron.sdk.get_engine", return_value=("mock", engine)):
-            j = Ultron(config=cfg, model="test-model")
+            j = Finn(config=cfg, model="test-model")
             j.ask("Hello", agent="simple")
             messages = engine.generate.call_args.args[0]
             assert "SDK_PERSONA_SENTINEL" in messages[0].content
@@ -191,7 +191,7 @@ class TestUltronAsk:
 
     def test_ask_no_engine_raises(self):
         with patch("ultron.sdk.get_engine", return_value=None):
-            j = Ultron(config=UltronConfig())
+            j = Finn(config=UltronConfig())
             with pytest.raises(RuntimeError, match="No inference engine"):
                 j.ask("Hello")
             j.close()
@@ -199,7 +199,7 @@ class TestUltronAsk:
     def test_ask_full_returns_dict(self):
         engine = _make_engine("Full response")
         with patch("ultron.sdk.get_engine", return_value=("mock", engine)):
-            j = Ultron(config=UltronConfig(), model="test-model")
+            j = Finn(config=UltronConfig(), model="test-model")
             result = j.ask_full("Hello")
             assert isinstance(result, dict)
             assert "content" in result
@@ -212,7 +212,7 @@ class TestUltronModels:
     def test_list_models(self):
         engine = _make_engine()
         with patch("ultron.sdk.get_engine", return_value=("mock", engine)):
-            j = Ultron(config=UltronConfig())
+            j = Finn(config=UltronConfig())
             models = j.list_models()
             assert models == ["test-model"]
             j.close()
@@ -221,13 +221,13 @@ class TestUltronModels:
         from ultron.core.registry import EngineRegistry
 
         EngineRegistry.register_value("test-eng", object)
-        j = Ultron(config=UltronConfig())
+        j = Finn(config=UltronConfig())
         engines = j.list_engines()
         assert "test-eng" in engines
         j.close()
 
     def test_list_engines_empty(self):
-        j = Ultron(config=UltronConfig())
+        j = Finn(config=UltronConfig())
         engines = j.list_engines()
         assert isinstance(engines, list)
         j.close()
@@ -321,7 +321,7 @@ class TestUltronStreaming:
         engine.stream = mock_stream
 
         with patch("ultron.sdk.get_engine", return_value=("mock", engine)):
-            j = Ultron(config=UltronConfig(), model="test-model")
+            j = Finn(config=UltronConfig(), model="test-model")
             tokens = []
             async for token in j.ask_stream("Hi"):
                 tokens.append(token)
@@ -339,7 +339,7 @@ class TestUltronStreaming:
         engine.stream = mock_stream
 
         with patch("ultron.sdk.get_engine", return_value=("mock", engine)):
-            j = Ultron(config=UltronConfig(), model="test-model")
+            j = Finn(config=UltronConfig(), model="test-model")
             chunks = []
             async for chunk in j.ask_full_stream("Hi"):
                 chunks.append(chunk)
@@ -370,7 +370,7 @@ class TestUltronStreaming:
         engine.stream = mock_stream
 
         with patch("ultron.sdk.get_engine", return_value=("mock", engine)):
-            j = Ultron(config=UltronConfig())
+            j = Finn(config=UltronConfig())
             tokens = []
             async for token in j.ask_stream("Hi", model="custom-model"):
                 tokens.append(token)
@@ -388,7 +388,7 @@ class TestUltronLifecycle:
         cfg.security.enabled = security_enabled
         engine = _make_engine()
         with patch("ultron.sdk.get_engine", return_value=("mock", engine)):
-            j = Ultron(config=cfg)
+            j = Finn(config=cfg)
             try:
                 assert j.list_models() == ["test-model"]
                 assert (
@@ -404,7 +404,7 @@ class TestUltronLifecycle:
     def test_context_manager_closes_initialized_engine(self) -> None:
         engine = _make_engine()
         with patch("ultron.sdk.get_engine", return_value=("mock", engine)):
-            with Ultron(config=UltronConfig()) as j:
+            with Finn(config=UltronConfig()) as j:
                 j.list_models()
             engine.close.assert_called_once()
 
@@ -412,7 +412,7 @@ class TestUltronLifecycle:
         engine = _make_engine()
         engine.close.side_effect = RuntimeError("cleanup failed")
         with patch("ultron.sdk.get_engine", return_value=("mock", engine)):
-            j = Ultron(config=UltronConfig())
+            j = Finn(config=UltronConfig())
             try:
                 j.list_models()
                 j.close()
@@ -423,11 +423,11 @@ class TestUltronLifecycle:
                 j.close()
 
     def test_close_releases_resources(self):
-        j = Ultron(config=UltronConfig())
+        j = Finn(config=UltronConfig())
         j.close()
         assert j._engine is None
 
     def test_double_close_safe(self):
-        j = Ultron(config=UltronConfig())
+        j = Finn(config=UltronConfig())
         j.close()
         j.close()  # should not raise

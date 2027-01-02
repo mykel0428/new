@@ -1,4 +1,4 @@
-"""Canonical data types shared across all Ultron primitives."""
+"""Canonical data types shared across all Finn primitives."""
 
 from __future__ import annotations
 

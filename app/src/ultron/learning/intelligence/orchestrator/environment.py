@@ -1,6 +1,6 @@
 """RL environment for orchestrator training.
 
-Adapted from IPW's ``environment.py``.  Uses Ultron's
+Adapted from IPW's ``environment.py``.  Uses Finn's
 :class:`~openjarvis.tools._stubs.ToolExecutor` for real tool dispatch
 (as opposed to IPW's cached-telemetry approach), making it suitable for
 both training and evaluation.
@@ -24,7 +24,7 @@ _LEARNING_AGENT_ID = "learning"
 
 
 class OrchestratorEnvironment:
-    """RL environment that executes tools via Ultron ``ToolExecutor``.
+    """RL environment that executes tools via Finn ``ToolExecutor``.
 
     Parameters
     ----------

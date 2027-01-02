@@ -1,5 +1,19 @@
 # Status
 
+## Now: Finn on Open Ultron (`app/`), 2 January 2027
+
+| Part | Status |
+|---|---|
+| Source brought in, renamed to Finn, Taglish, blue look | partial: code written, app never started |
+| Wake word and yes/no phrases | partial: patterns checked with a small script, not by voice |
+| Python and edited interface files | partial: they parse; the test suites have not been run |
+| Filipino yes/no words | partial: draft, the owner must check them |
+| Install on the laptop | not started: see `INSTALL_WINDOWS.md` |
+| Finn's own face as the avatar | not started |
+| Owner login | not started: the app only listens on the laptop itself |
+
+The older `backend/` below is kept but paused.
+
 Paused by the owner on 30 December 2026 (weekly usage limit). Phase 2 is approved.
 
 | Item | State |

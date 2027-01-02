@@ -1,4 +1,4 @@
-"""Ultron — modular AI assistant backend with composable intelligence primitives."""
+"""Finn — modular AI assistant backend with composable intelligence primitives."""
 
 from __future__ import annotations
 
@@ -7,16 +7,16 @@ from importlib.metadata import version as _pkg_version
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from ultron.sdk import MemoryHandle, SystemBuilder, Ultron, UltronSystem
+    from ultron.sdk import MemoryHandle, SystemBuilder, Finn, UltronSystem
 
 try:
     __version__ = _pkg_version("openjarvis")
 except PackageNotFoundError:  # pragma: no cover — uninstalled source tree
     __version__ = "0.0.0+unknown"
 
-__all__ = ["Ultron", "UltronSystem", "MemoryHandle", "SystemBuilder", "__version__"]
+__all__ = ["Finn", "UltronSystem", "MemoryHandle", "SystemBuilder", "__version__"]
 
-_SDK_EXPORTS = {"Ultron", "UltronSystem", "MemoryHandle", "SystemBuilder"}
+_SDK_EXPORTS = {"Finn", "UltronSystem", "MemoryHandle", "SystemBuilder"}
 
 
 def __getattr__(name: str) -> Any:

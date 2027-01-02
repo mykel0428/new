@@ -376,7 +376,7 @@ def _check_frontend_port(port: int) -> None:
     held_by = f" It is held by PID {owner}." if owner else ""
     raise click.ClickException(
         f"Frontend port {port} is unavailable and was not started by "
-        f"Ultron.{held_by} Stop it, or choose another port with "
+        f"Finn.{held_by} Stop it, or choose another port with "
         f"--frontend-port."
     )
 
@@ -468,14 +468,14 @@ def gui(frontend_port: int, api_port: int, no_server: bool, no_browser: bool) ->
     """Start the browser-based graphical mode in the default browser.
 
     This command is intended for source checkouts. For an installed desktop
-    application, launch Ultron from the operating system menu instead.
+    application, launch Finn from the operating system menu instead.
     """
     console = Console(stderr=True)
     frontend = _frontend_dir()
     if frontend is None:
         raise click.ClickException(
             "The graphical frontend is not available in this installation. "
-            "Download the Ultron desktop app or run this command "
+            "Download the Finn desktop app or run this command "
             "from a source checkout."
         )
     # On Windows, Python 3.12+ which("npm") can return the extensionless
@@ -494,13 +494,13 @@ def gui(frontend_port: int, api_port: int, no_server: bool, no_browser: bool) ->
 
     # `ultron start` exits non-zero when a daemon is already registered, so
     # without this a perfectly healthy API turned into the misleading "Could
-    # not start the Ultron API server." Adopt it instead.
+    # not start the Finn API server." Adopt it instead.
     if not no_server and _api_healthy(api_port):
         if not _daemon_pid_alive(api_port, require_ready=True):
             raise click.ClickException(
                 f"API port {api_port} is already serving an unregistered service. "
                 "Stop it or choose another port. Use --no-server only when you "
-                "intend to use an externally managed Ultron backend."
+                "intend to use an externally managed Finn backend."
             )
         console.print(
             f"[green]Reusing the API server already running on port {api_port}.[/green]"
@@ -530,7 +530,7 @@ def gui(frontend_port: int, api_port: int, no_server: bool, no_browser: bool) ->
             check=False,
         )
         if server.returncode != 0:
-            raise click.ClickException("Could not start the Ultron API server.")
+            raise click.ClickException("Could not start the Finn API server.")
 
     env = os.environ.copy()
     # Let browser requests use Vite's same-origin proxy at any frontend port.
@@ -583,7 +583,7 @@ def gui(frontend_port: int, api_port: int, no_server: bool, no_browser: bool) ->
             )
         owner.refresh()
         url = f"http://127.0.0.1:{frontend_port}"
-        console.print(f"[green]Ultron graphical mode is ready:[/green] {url}")
+        console.print(f"[green]Finn graphical mode is ready:[/green] {url}")
         if not no_browser:
             webbrowser.open(url)
 

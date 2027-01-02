@@ -13,9 +13,9 @@ import { VitePWA } from 'vite-plugin-pwa';
 // browser, so requests stay on Vite's origin even on a custom frontend port.
 //
 // Without that env (a bare `npm run dev`, or a launcher that only spawns Vite)
-// Ultron publishes the port it actually bound in ports.json next to its state,
+// Finn publishes the port it actually bound in ports.json next to its state,
 // because 8000 and 5173 are only the first choice: a machine with something else
-// on either port moves Ultron, and a proxy pinned to 8000 then answers every
+// on either port moves Finn, and a proxy pinned to 8000 then answers every
 // request with a connection refused that looks exactly like a broken server.
 const ultronHome = (): string =>
   process.env.OPENJARVIS_HOME
@@ -27,7 +27,7 @@ const publishedPort = (name: 'api' | 'hud'): number | null => {
     const port = ports?.[name];
     return typeof port === 'number' && port > 0 && port < 65536 ? port : null;
   } catch {
-    // No Ultron state yet (first run, or a plain frontend-only checkout): default.
+    // No Finn state yet (first run, or a plain frontend-only checkout): default.
     return null;
   }
 };
@@ -60,8 +60,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       manifest: {
         id: '/ultron',
-        name: 'Ultron',
-        short_name: 'Ultron',
+        name: 'Finn',
+        short_name: 'Finn',
         description: 'On-device AI assistant',
         theme_color: '#070b11',
         background_color: '#070b11',

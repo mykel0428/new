@@ -55,7 +55,7 @@ describe('Android Keystore vault', () => {
     expect(loadLink().key).toBe('pair-secret-123456');
     expect(loadLink().nvidia).toBe(NV);
     expect(getPhonePairKey()).toBe('pair-secret-123456');
-    expect(authHeaders()['X-Ultron-Phone']).toBe('pair-secret-123456');
+    expect(authHeaders()['X-Finn-Phone']).toBe('pair-secret-123456');
   });
 
   it('migrates legacy plaintext secrets from localStorage into Keystore on startup', async () => {
@@ -114,7 +114,7 @@ describe('Android Keystore vault', () => {
     expect(JSON.parse(localStorage.getItem('ultron.phone.pckeys') || '{}')).toEqual({ openrouter: 'or-legacy' });
     expect(loadLink().key).toBe('legacy-pair');
     expect(pcKeys().openrouter).toBe('or-legacy');
-    expect(authHeaders()['X-Ultron-Phone']).toBe('legacy-pair');
+    expect(authHeaders()['X-Finn-Phone']).toBe('legacy-pair');
 
     // Subsequent saves continue using localStorage instead of dropping keys.
     saveLink({ ...loadLink(), claude: CL });

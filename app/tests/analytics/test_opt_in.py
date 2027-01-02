@@ -41,7 +41,7 @@ def test_disabled_client_never_creates_id_or_initialises_sdk(
         pytest.param(
             True,
             marks=pytest.mark.skip(
-                reason="Telemetry is disabled in Ultron by design: analytics can no longer be turned on."
+                reason="Telemetry is disabled in Finn by design: analytics can no longer be turned on."
             ),
         ),
     ],

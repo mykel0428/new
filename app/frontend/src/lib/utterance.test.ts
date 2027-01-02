@@ -58,6 +58,7 @@ it.each([
 it('forces English only on somebody who speaks nothing else', () => {
   expect(sttLanguage('en-IN', true)).toBe('en');
   expect(sttLanguage('en-IN', false)).toBe('');
+  expect(sttLanguage('fil-PH', false)).toBe('tl'); // Whisper has no 'fil'
   expect(sttLanguage('pt-BR', false)).toBe('pt'); // chosen in Settings
 });
 

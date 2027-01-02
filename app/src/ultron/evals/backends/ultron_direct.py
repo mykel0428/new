@@ -1,4 +1,4 @@
-"""Ultron Direct backend — engine-level inference for local and cloud models."""
+"""Finn Direct backend — engine-level inference for local and cloud models."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ class UltronDirectBackend(InferenceBackend):
 
     @property
     def framework_commit_value(self) -> str:
-        """Ultron repo HEAD commit (for telemetry tagging)."""
+        """Finn repo HEAD commit (for telemetry tagging)."""
         from ultron.evals.backends._commit_util import openjarvis_commit
 
         return openjarvis_commit()

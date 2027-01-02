@@ -14,5 +14,5 @@ it('opens with the browser voice saved where the browser has none', async () => 
   vi.stubGlobal('localStorage', { getItem: (k: string) => saved[k] ?? null, setItem: () => undefined, removeItem: () => undefined });
   const { UltronPage } = await import('./UltronPage');
   const page = renderToStaticMarkup(<MemoryRouter><UltronPage /></MemoryRouter>);
-  expect(page).toContain('<dd>Ultron</dd>');
+  expect(page).toContain('<dd>Finn</dd>');
 });

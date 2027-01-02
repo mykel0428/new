@@ -1,6 +1,6 @@
-"""Ultron desktop control: real mouse clicks and key presses in any Windows app.
+"""Finn desktop control: real mouse clicks and key presses in any Windows app.
 
-Ultron finds *where* to click with Windows UI Automation (the accessibility
+Finn finds *where* to click with Windows UI Automation (the accessibility
 tree screen readers use: every button's name and on-screen rectangle), then
 moves the real mouse there and clicks, like a person would. That also works on
 the browser's own prompts (e.g. Edge's "Open DevTools?") and native apps.
@@ -75,7 +75,7 @@ TOOLS = [
             "name": "desktop_point",
             "description": "Last resort, by sight: when what you need isn't in desktop_elements (an icon "
             "without a name, a picture, something only visible) or clicks there do nothing, describe "
-            "it and Ultron looks at the window and clicks it.",
+            "it and Finn looks at the window and clicks it.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -267,7 +267,7 @@ _kernel32 = ctypes.windll.kernel32
 # uiautomation keeps one COM client for the whole process, but tools run on many server
 # threads. By default COM ties the client to the thread that made it, and the server
 # crashed when that thread closed COM while another was reading (issue #304). comtypes
-# reads this flag: every thread shares one apartment, held open while Ultron runs.
+# reads this flag: every thread shares one apartment, held open while Finn runs.
 sys.coinit_flags = 0  # COINIT_MULTITHREADED
 ctypes.windll.ole32.CoIncrementMTAUsage(ctypes.byref(ctypes.c_void_p()))
 
@@ -487,17 +487,17 @@ def _window(app: str) -> Any:
 
 
 def _ours(hwnd: int) -> bool:
-    """Ultron's own window: the HUD (titled "Ultron"), or the orb, pill and cursor
+    """Finn's own window: the HUD (titled "Finn"), or the orb, pill and cursor
     (this process)."""
     pid = w.DWORD()
     _user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
     buf = ctypes.create_unicode_buffer(64)
     _user32.GetWindowTextW(hwnd, buf, 64)
-    return buf.value == "Ultron" or pid.value == _kernel32.GetCurrentProcessId()
+    return buf.value == "Finn" or pid.value == _kernel32.GetCurrentProcessId()
 
 
 def _front() -> int:
-    """The window in front, skipping Ultron's own: the user just typed into the HUD,
+    """The window in front, skipping Finn's own: the user just typed into the HUD,
     but means the page behind it."""
     fg = _user32.GetForegroundWindow()
     if not _ours(fg):
@@ -571,7 +571,7 @@ _HWNDS: dict[str, int] = {}
 
 @functools.lru_cache(maxsize=64)
 def _automated(pid: int) -> bool:
-    """A browser Ultron drives itself (Playwright starts it with a debugging pipe)."""
+    """A browser Finn drives itself (Playwright starts it with a debugging pipe)."""
     try:
         return "--remote-debugging-pipe" in " ".join(psutil.Process(pid).cmdline())
     except psutil.Error:
@@ -579,7 +579,7 @@ def _automated(pid: int) -> bool:
 
 
 def _windows(exes: set[str]) -> list[int]:
-    """The user's visible, not minimised windows of these programs (not Ultron's own)."""
+    """The user's visible, not minimised windows of these programs (not Finn's own)."""
     out: list[int] = []
 
     @ctypes.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
@@ -644,8 +644,8 @@ def _find_hwnd(want: str, alias: str, min_rank: int = 1) -> int | None:
             except psutil.Error:
                 exes[pid.value] = ""
         exe = exes[pid.value]
-        if buf.value == "Ultron" or _automated(pid.value):
-            return True  # Ultron's own HUD window or its own browser, never "the user's Edge"
+        if buf.value == "Finn" or _automated(pid.value):
+            return True  # Finn's own HUD window or its own browser, never "the user's Edge"
         if _suspended_shell(hwnd):
             return True  # its ApplicationFrameWindow is the one to use
         # UWP apps (Calculator, Settings) live in an ApplicationFrameHost window

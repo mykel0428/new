@@ -1,0 +1,14 @@
+{
+  "code": "fil",
+  "name": "Filipino",
+  "script": "",
+  "tts_voice": "fil-PH-AngeloNeural",
+  "yes": "oo|opo|ituloy mo( na)?|gawin mo( na)?|oo,? ituloy mo( na)?",
+  "yes_and": "oo|opo",
+  "no": "hindi|huwag|wag|'wag|ayoko|ayaw ko|teka|ikansela",
+  "remember": "tandaan|alalahanin|itatak mo|huwag mong kalimutan|wag mong kalimutan",
+  "forget": "kalimutan mo|burahin mo",
+  "remind": "ipaalala|paalalahanan|i-?remind|gisingin mo",
+  "latin_words": [],
+  "checked_by": "DRAFT: waiting for the owner, a Filipino speaker, to confirm every phrase"
+}

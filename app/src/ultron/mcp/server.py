@@ -1,4 +1,4 @@
-"""MCP Server — wraps Ultron tools as MCP-discoverable tools."""
+"""MCP Server — wraps Finn tools as MCP-discoverable tools."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ _TOOL_ANNOTATIONS: Dict[str, Dict[str, Any]] = {
 
 
 class MCPServer:
-    """MCP server that exposes Ultron tools via JSON-RPC.
+    """MCP server that exposes Finn tools via JSON-RPC.
 
     Parameters
     ----------
@@ -254,7 +254,7 @@ class MCPServer:
                 "serverInfo": {
                     "name": self.SERVER_NAME,
                     "version": self.SERVER_VERSION,
-                    "title": "Ultron Tool Server",
+                    "title": "Finn Tool Server",
                 },
             },
             id=req.id,

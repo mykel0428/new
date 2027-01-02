@@ -710,7 +710,7 @@ def test_a_model_whose_capabilities_are_sent_but_empty_is_a_chat_model(monkeypat
 def test_a_bind_address_is_saved_and_the_environment_left(monkeypatch):
     """`--fix` saves the client form; nothing writes the Windows/user variable.
 
-    `OLLAMA_HOST=0.0.0.0` is how a machine shares Ollama with its network, and Ultron
+    `OLLAMA_HOST=0.0.0.0` is how a machine shares Ollama with its network, and Finn
     normalizes the value itself, so rewriting it from a diagnostic command would only
     stop the sharing on the next Ollama restart.
     """

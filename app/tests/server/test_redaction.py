@@ -261,7 +261,7 @@ class TestLongLineIsFast:
 
 class TestLooksSecretAgreesWithRedact:
     """Point 2: looks_secret() shares the matcher, so a false positive there also
-    stopped Ultron from remembering an ordinary fact."""
+    stopped Finn from remembering an ordinary fact."""
 
     def test_ordinary_facts_are_not_secrets(self) -> None:
         assert looks_secret("s = 5") is False

@@ -51,7 +51,7 @@ class TestOllamaGenerate:
     def test_a_model_too_big_for_memory_is_said_in_words(
         self, engine: OllamaEngine, body: str, says: str
     ) -> None:
-        """Ultron read the raw JSON out loud (#556)."""
+        """Finn read the raw JSON out loud (#556)."""
         with respx.mock:
             respx.post("http://testhost:11434/api/chat").mock(
                 return_value=httpx.Response(500, json={"error": body})

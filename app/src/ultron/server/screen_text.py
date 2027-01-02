@@ -16,7 +16,7 @@ _MAX_SIDE = 10000  # OcrEngine.MaxImageDimension
 _KIND = re.compile(
     r"^(the|a|an) | (button|link|tab|menu|menu item|text|label|option|word|icon)$", re.I
 )
-# The words for it in the languages Ultron speaks; OCR may drop the cedilla.
+# The words for it in the languages Finn speaks; OCR may drop the cedilla.
 _SECRET = re.compile(
     r"\b(password|passcode|pass code|pin|cvv|cvc|parola\w*|[sş]ifre\w*|senha)\b|पासवर्ड",
     re.I,

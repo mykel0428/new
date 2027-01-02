@@ -16,7 +16,7 @@ const load = (): string[] => {
 };
 const save = (items: string[]) => localStorage.setItem(MEMORY, JSON.stringify(items.slice(-50)));
 const words = (s: string): string[] => s.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
-// What Ultron remembers goes to your AI with each question, so these never get in.
+// What Finn remembers goes to your AI with each question, so these never get in.
 const SECRET = /\b(passwords?|passcode|pin|otp|cvv|card number)\b|पासवर्ड|पिन|(?:\d[ -]?){12,}/iu;
 
 /** "Remember that …", "what do you remember", "forget …": done here, no AI. Null when it is something else. */

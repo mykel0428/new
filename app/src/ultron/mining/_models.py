@@ -12,7 +12,7 @@ PearlModelStatus = Literal["validated", "planned"]
 
 @dataclass(frozen=True)
 class PearlModelSpec:
-    """Ultron support metadata for a Pearl-compatible model."""
+    """Finn support metadata for a Pearl-compatible model."""
 
     model_id: str
     base_model_id: str
@@ -45,7 +45,7 @@ PEARL_MODEL_SPECS: tuple[PearlModelSpec, ...] = (
         default_max_model_len=8192,
         notes=(
             "Public Pearl org artifact; requires H100/H200 validation in "
-            "Ultron before mining is enabled by default."
+            "Finn before mining is enabled by default."
         ),
     ),
     PearlModelSpec(
@@ -56,7 +56,7 @@ PEARL_MODEL_SPECS: tuple[PearlModelSpec, ...] = (
         default_max_model_len=8192,
         notes=(
             "Public Pearl org artifact; requires H100/H200 validation in "
-            "Ultron before mining is enabled by default."
+            "Finn before mining is enabled by default."
         ),
     ),
 )

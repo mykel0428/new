@@ -1,4 +1,4 @@
-"""Vision mode: what the webcam sees, put into words for Ultron's brain.
+"""Vision mode: what the webcam sees, put into words for Finn's brain.
 
 The HUD sends one JPEG frame with the question (only when you ask; nothing is
 recorded or saved). A vision model describes what matters for the question, and the

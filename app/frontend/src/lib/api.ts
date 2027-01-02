@@ -109,10 +109,10 @@ export const authHeaders = (
   // Owner lock: prove this window is the owner's so owner-only actions run.
   const owner =
     typeof localStorage !== 'undefined' ? localStorage.getItem('ultron.owner') : '';
-  if (owner) h['X-Ultron-Owner'] = owner;
+  if (owner) h['X-Finn-Owner'] = owner;
   // Phone link (Android app only): lets the paired phone reach the PC (lib/phone.ts).
   const phone = getPhonePairKey();
-  if (phone) h['X-Ultron-Phone'] = phone;
+  if (phone) h['X-Finn-Phone'] = phone;
   return h;
 };
 
@@ -1094,7 +1094,7 @@ export async function getMemoryStats(): Promise<MemoryStats> {
   try {
     res = await apiFetch(`/v1/memory/stats`);
   } catch {
-    throw new Error('Could not reach the Ultron API. Check the server status and API URL, then retry.');
+    throw new Error('Could not reach the Finn API. Check the server status and API URL, then retry.');
   }
   if (!res.ok) {
     const detail = await memoryErrorDetail(res, 'Memory status request failed');

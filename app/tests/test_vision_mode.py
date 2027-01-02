@@ -93,7 +93,7 @@ def test_voice_commands_switch_vision_mode():
 
 def test_pc_commands_skip_the_camera():
     for said in (
-        "Click on Open Ultron",
+        "Click on Open Finn",
         "can you open GitHub com",
         "search flights to Goa",
     ):

@@ -144,7 +144,7 @@ def test_system_check_scores_and_never_reads_paths(monkeypatch):
 
 def test_feature_requests_for_ultron_reach_self_dev():
     for said in (
-        "Ultron, can you add a restart button in the desktop app as well as "
+        "Finn, can you add a restart button in the desktop app as well as "
         "browser for you?",
         "add a dark mode to the HUD",
         "change your UI so the clock is bigger",
@@ -175,13 +175,13 @@ def test_server_drops_ultrons_own_voice_from_either_app():
 
     assistant_tools._SAID.clear()
     assistant_tools.remember_said(
-        "I'm sorry, I can't add buttons or change the Ultron app or browser UI."
+        "I'm sorry, I can't add buttons or change the Finn app or browser UI."
     )
-    assert assistant_tools.is_own_echo("I can't add buttons or change the Ultron app")
+    assert assistant_tools.is_own_echo("I can't add buttons or change the Finn app")
     assert not assistant_tools.is_own_echo("yes add it")  # short: the user
     assert not assistant_tools.is_own_echo("open chrome and search the weather")
     assert not assistant_tools.is_own_echo(  # the user reusing its words
-        "can you add buttons to the Ultron app please"
+        "can you add buttons to the Finn app please"
     )
     heard = [{"role": "user", "content": "can't add buttons or change the browser"}]
     assert list(ultron_brain.reply_events("echo-test", heard)) == []
@@ -195,7 +195,7 @@ def test_notes_join_the_waiting_change():
     self_dev.note("keep it minimal")
     assert self_dev._job["request"].endswith("Also: keep it minimal")
     out = _route(
-        "Ultron, can you add a restart button in desktop app as well as browser?"
+        "Finn, can you add a restart button in desktop app as well as browser?"
     )
     assert out and out[1]["action"] == "start"
     self_dev._job.clear()
@@ -226,7 +226,7 @@ def test_other_apps_and_sentences_do_not_start_self_dev():
         assert _route(said) is None, said
     for said in (
         "I want to change your app icon",
-        "please add a button to Ultron's ui",
+        "please add a button to Finn's ui",
         "I want to change the desktop app",
     ):
         assert _route(said)[0] == "self_dev", said

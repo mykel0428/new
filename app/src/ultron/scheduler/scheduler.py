@@ -372,7 +372,7 @@ class TaskScheduler:
             from croniter import CroniterBadDateError, croniter  # type: ignore[import-untyped]
         except ImportError as exc:
             raise RuntimeError(
-                "croniter is required for cron schedules; reinstall Ultron"
+                "croniter is required for cron schedules; reinstall Finn"
             ) from exc
 
         if now.tzinfo is None:

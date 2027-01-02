@@ -1,6 +1,6 @@
-"""Voice identification: Ultron answers only its owner's voice.
+"""Voice identification: Finn answers only its owner's voice.
 
-On first start (or "learn my voice") the owner talks three times; Ultron keeps
+On first start (or "learn my voice") the owner talks three times; Finn keeps
 a voiceprint (the average speaker embedding) in ~/.openjarvis/voiceid/. After that
 every utterance is compared with it, and other voices (its own echo, the TV,
 other people) are ignored.
@@ -31,9 +31,9 @@ MIN_SECONDS = 0.8  # shorter clips ("yes", "stop") can't be judged: let them thr
 SR = 16000
 # Read-aloud lines for learning a voice, like phone assistants use.
 LINES = [
-    "Ultron, what's the weather like today?",
-    "Ultron, open my email and read the latest message.",
-    "Ultron, set a timer for ten minutes and remind me to stretch.",
+    "Finn, what's the weather like today?",
+    "Finn, open my email and read the latest message.",
+    "Finn, set a timer for ten minutes and remind me to stretch.",
 ]
 
 
@@ -164,7 +164,7 @@ def is_owner(audio: np.ndarray) -> bool:
     """True unless voice ID is on and this clearly isn't the owner speaking."""
     try:
         s = score(audio)
-    except Exception as exc:  # a broken model must never make Ultron deaf
+    except Exception as exc:  # a broken model must never make Finn deaf
         log.warning("Voice ID failed: %s", exc)
         return True
     if s is not None:

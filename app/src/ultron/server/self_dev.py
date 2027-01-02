@@ -1,9 +1,9 @@
-"""Self-dev (experimental, phase 0): Ultron changes its own code when you ask.
+"""Self-dev (experimental, phase 0): Finn changes its own code when you ask.
 
 You ask for a feature; a planner model reads the code and writes a short plan;
-Ultron reads it to you and waits. Only your own "go" starts the coding. A coder
+Finn reads it to you and waits. Only your own "go" starts the coding. A coder
 model then works in a separate git worktree on its own branch (never the running
-copy), following AGENTS.md. Ultron runs its own checks (protected files, ruff, the
+copy), following AGENTS.md. Finn runs its own checks (protected files, ruff, the
 tests it touched), commits on that branch and tells you what happened. Phase 0
 never pushes or merges.
 
@@ -50,14 +50,14 @@ TOOLS = [
         "function": {
             "name": "self_dev",
             "description": (
-                "Change Ultron's own code (experimental). action=start with the "
-                "feature the user wants in Ultron itself: plans it, reads it out. "
+                "Change Finn's own code (experimental). action=start with the "
+                "feature the user wants in Finn itself: plans it, reads it out. "
                 "action=go only when the user just approved that plan. action=status "
                 "for progress of coding or self test, action=stop to cancel, "
                 "action=test "
                 "to run my regression checks on myself, action=report opens the last "
                 "self-test report, action=list says what the self test checks, "
-                "action=syscheck scores the PC and Ultron's health, "
+                "action=syscheck scores the PC and Finn's health, "
                 "action=apply merges a "
                 "finished change into the running code (only when the user says apply)."
             ),
@@ -202,7 +202,7 @@ def _claude(
 
 
 def _checks(wt: Path) -> tuple[bool, list[str]]:
-    """Ultron's own gate: it never takes the agent's word that the change is fine."""
+    """Finn's own gate: it never takes the agent's word that the change is fine."""
     changed = [
         line[3:].strip().strip('"')
         for line in _git("status", "--porcelain", "-uall", cwd=wt).splitlines()
@@ -241,7 +241,7 @@ def _checks(wt: Path) -> tuple[bool, list[str]]:
 
 def _plan() -> None:
     _job["plan"] = _claude(
-        "Plan this change to Ultron (this repository), do not edit anything: "
+        "Plan this change to Finn (this repository), do not edit anything: "
         f"{_job['request']}\n\nRead the relevant code first. Reply with at most 6 "
         "short plain-English steps naming the files, then one line with the main risk. "
         "No code blocks: this is read aloud.",
@@ -262,7 +262,7 @@ def _review(wt: Path) -> str:
     _git("add", "-N", ".", cwd=wt)  # new files show up in the diff
     diff = _git("diff", cwd=wt)[:30000]
     return _claude(
-        f"Review this change to Ultron. The request was: {_job['request']}\n\n"
+        f"Review this change to Finn. The request was: {_job['request']}\n\n"
         "Check it for bugs, security problems (AGENTS.md) and over-engineering "
         "(ponytail-review). Read the code around it if you need to. Reply with "
         "APPROVE on the first line if it is ready, otherwise CHANGES on the first "
@@ -285,7 +285,7 @@ def _build() -> None:
             f"{task}\n\nAdd or update one small test as tests/test_<name>.py. Run "
             f"it with: {py_exe} -m pytest -q -p no:cacheprovider <test file> "
             "(PYTHONPATH already points here; never edit sys.path). Run only that "
-            "test file, never the whole suite: Ultron runs the rest of the checks "
+            "test file, never the whole suite: Finn runs the rest of the checks "
             "itself. Finish with a 3-line summary.",
             CODER,
             tools="Read,Edit,Write,Grep,Glob,Bash",
@@ -457,7 +457,7 @@ def selftest() -> str:
                     if item.startswith("FAIL"):
                         _test["failed"].append(item[4:].strip())
                 elif item and not line.startswith(" "):
-                    _test["section"] = item  # "Sanity", "Live (running Ultron)"
+                    _test["section"] = item  # "Sanity", "Live (running Finn)"
             ok = proc.wait() == 0
         except Exception as exc:
             ok = False
@@ -538,7 +538,7 @@ _health: dict[str, Any] = {}  # the last system check
 
 
 def syscheck() -> str:
-    """Score the PC and Ultron itself (0-100 each) and say the weakest spot."""
+    """Score the PC and Finn itself (0-100 each) and say the weakest spot."""
     import psutil
 
     from ultron.server import ultron_brain
@@ -606,7 +606,7 @@ def syscheck() -> str:
 
 
 def activity() -> str:
-    """What Ultron is doing in the background right now, for its own prompt."""
+    """What Finn is doing in the background right now, for its own prompt."""
     parts = []
     if _job.get("state"):
         parts.append(

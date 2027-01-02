@@ -68,7 +68,7 @@ describe('MessageBubble images', () => {
     expect(html).toContain('evil.example');
   });
 
-  it("still shows images from Ultron's own server", () => {
+  it("still shows images from Finn's own server", () => {
     const html = reply('![chart](/v1/files/chart.png)');
     expect(html).toContain('<img');
     expect(html).toContain('src="/v1/files/chart.png"');

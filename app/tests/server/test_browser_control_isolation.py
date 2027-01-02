@@ -201,7 +201,7 @@ def test_ultron_brain_default_wiring_includes_optional_modules(monkeypatch) -> N
 
 
 def test_browser_devtools_presses_real_f12_when_desktop_control_on(monkeypatch) -> None:
-    """Default: a real F12 in the Ultron Edge (keeps the page), no relaunch."""
+    """Default: a real F12 in the Finn Edge (keeps the page), no relaunch."""
     from ultron.server import browser_control
 
     monkeypatch.setattr(browser_control, "_last_f12", 0.0)

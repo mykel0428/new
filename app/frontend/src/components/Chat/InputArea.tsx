@@ -611,8 +611,8 @@ export function InputArea() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          aria-label="Message Ultron"
-          placeholder={selectedModel ? 'Message Ultron...' : `Pick a model first (${KEY_HINT})...`}
+          aria-label="Message Finn"
+          placeholder={selectedModel ? 'Message Finn...' : `Pick a model first (${KEY_HINT})...`}
           rows={1}
           className="flex-1 bg-transparent outline-none resize-none text-sm leading-relaxed"
           style={{ color: 'var(--color-text)', maxHeight: '200px' }}

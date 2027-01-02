@@ -1,4 +1,4 @@
-"""The orb's "ULTRON" label keeps its size relative to the orb at any display scale."""
+"""The orb's "FINN" label keeps its size relative to the orb at any display scale."""
 
 from __future__ import annotations
 

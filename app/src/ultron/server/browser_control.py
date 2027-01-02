@@ -1,6 +1,6 @@
-"""Ultron browser control: a visible, separate "Ultron Edge" (own profile).
+"""Finn browser control: a visible, separate "Finn Edge" (own profile).
 
-The user signs in to sites once, by hand, in this window; Ultron reuses those
+The user signs in to sites once, by hand, in this window; Finn reuses those
 sessions but never types passwords (password fields are refused in code) and
 never touches the user's everyday Edge profile.
 
@@ -56,7 +56,7 @@ _FIREFOX_PREFS = {
 def _browser_binary() -> dict[str, str]:
     """Edge if installed, else another browser with its engine, else Firefox on Linux.
 
-    Ultron keeps its own profile.
+    Finn keeps its own profile.
     """
     if sys.platform.startswith("linux"):
         exe = next(filter(None, map(shutil.which, LINUX_BROWSERS)), None)
@@ -85,8 +85,8 @@ TOOLS = [
         "function": {
             "name": "browser_open",
             "description": (
-                "Open a URL in Ultron's OWN separate browser window (not signed in to the user's accounts). Only when "
-                "the user says 'your browser'/'Ultron browser', or for DevTools (F12). For the user's own browser "
+                "Open a URL in Finn's OWN separate browser window (not signed in to the user's accounts). Only when "
+                "the user says 'your browser'/'Finn browser', or for DevTools (F12). For the user's own browser "
                 "(Edge, 'my browser', a page already open) use open_website, desktop_elements and desktop_click."
             ),
             "parameters": {
@@ -100,7 +100,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "browser_read",
-            "description": "Read the current page in Ultron's browser: title, URL, visible text and the clickable buttons/links.",
+            "description": "Read the current page in Finn's browser: title, URL, visible text and the clickable buttons/links.",
             "parameters": {"type": "object", "properties": {}},
         },
     },
@@ -239,14 +239,14 @@ class _Worker:
                     + (["--auto-open-devtools-for-tabs"] if devtools else []),
                 )
             self._devtools = devtools
-            # One clean tab: drop tabs restored from the last session so Ultron
+            # One clean tab: drop tabs restored from the last session so Finn
             # never acts on a tab the user can't see.
             for extra in self._ctx.pages[1:]:
                 extra.close()
             self._active = (
                 self._ctx.pages[0] if self._ctx.pages else self._ctx.new_page()
             )
-            # Links that open a new tab become the tab Ultron works on.
+            # Links that open a new tab become the tab Finn works on.
             self._ctx.on("page", lambda p: setattr(self, "_active", p))
         active = getattr(self, "_active", None)
         if active is None or active.is_closed():
@@ -277,7 +277,7 @@ def _w() -> _Worker:
 
 
 def _ultron_edge_hwnd() -> int | None:
-    """Top-level window of the Ultron Edge (the msedge process using PROFILE_DIR)."""
+    """Top-level window of the Finn Edge (the msedge process using PROFILE_DIR)."""
     import ctypes
     import ctypes.wintypes as w
 
@@ -325,9 +325,9 @@ def _ultron_edge_hwnd() -> int | None:
 def _confirm_f12_prompt() -> None:
     """Edge asks "Open DevTools?" the first time F12 is pressed in a profile.
 
-    The user asked Ultron to press F12, so answer Edge's own prompt for them
+    The user asked Finn to press F12, so answer Edge's own prompt for them
     with real clicks: tick "Remember my decision" (so it never asks again in
-    the Ultron profile) and click "Open DevTools". Only this exact prompt.
+    the Finn profile) and click "Open DevTools". Only this exact prompt.
     """
     import time
 
@@ -383,7 +383,7 @@ def run(name: str, args: dict[str, Any], said: str) -> Any:
             return "That isn't a web address I can open."
         if not _named_by_user(host, said):
             return {
-                "confirm": f"I'd like to open {host} in the Ultron browser. Say yes to open it, or cancel.",
+                "confirm": f"I'd like to open {host} in the Finn browser. Say yes to open it, or cancel.",
                 "action": "browser_goto",
                 "args": {"url": url},
             }
@@ -426,7 +426,7 @@ def run(name: str, args: dict[str, Any], said: str) -> Any:
             return "What should I click?"
         if _RISKY_CLICK.search(target):
             return {
-                "confirm": f"I'm about to click “{target}” in the Ultron browser. That may buy, send, submit or "
+                "confirm": f"I'm about to click “{target}” in the Finn browser. That may buy, send, submit or "
                 "change something. Say yes to click it, or cancel.",
                 "action": "browser_click",
                 "args": {"text": target},
@@ -439,7 +439,7 @@ def run(name: str, args: dict[str, Any], said: str) -> Any:
             str(args.get("text", ""))[:2000],
         )
         if re.search(r"pass(word|code)|\bpin\b|otp|cvv|card number", field, re.I):
-            return "I don't type passwords, PINs, codes or card numbers. Please type that yourself in the Ultron browser."
+            return "I don't type passwords, PINs, codes or card numbers. Please type that yourself in the Finn browser."
 
         def type_(w: _Worker) -> str:
             page = w._page()
@@ -460,7 +460,7 @@ def run(name: str, args: dict[str, Any], said: str) -> Any:
             if (loc.get_attribute("type") or "").lower() == "password" or re.search(
                 r"pass(word|code)|\bpin\b|otp|cvv", field, re.I
             ):
-                return "I don't type passwords, PINs or codes. Please type that one yourself in the Ultron browser."
+                return "I don't type passwords, PINs or codes. Please type that one yourself in the Finn browser."
             loc.fill(text)
             if args.get("press_enter"):
                 loc.press("Enter")
@@ -499,7 +499,7 @@ def execute(action: str, args: dict[str, Any]) -> str:
             page = w._page()
             page.goto(args["url"], wait_until="domcontentloaded", timeout=30000)
             page.bring_to_front()
-            return f"Opened {page.title() or urlparse(args['url']).hostname} in the Ultron browser."
+            return f"Opened {page.title() or urlparse(args['url']).hostname} in the Finn browser."
 
         return _w().call(go)
 
@@ -523,12 +523,12 @@ def execute(action: str, args: dict[str, Any]) -> str:
         # second would close DevTools again. Ignore repeats within 3 s.
         global _last_f12
         if time.monotonic() - _last_f12 < 3:
-            return "Developer tools are already open in the Ultron browser."
+            return "Developer tools are already open in the Finn browser."
         _last_f12 = time.monotonic()
         from ultron.server.ultron_brain import desktop_control_enabled
 
         if desktop_control_enabled():
-            # Real F12: bring the Ultron Edge to the front and press F12 at the OS
+            # Real F12: bring the Finn Edge to the front and press F12 at the OS
             # level (instant, keeps the page and its state).
             from ultron.server import desktop_control
 
@@ -537,7 +537,7 @@ def execute(action: str, args: dict[str, Any]) -> str:
             if hwnd and desktop_control.focus(hwnd):
                 desktop_control.press("f12")
                 _confirm_f12_prompt()
-                return "Pressed F12: developer tools toggled in the Ultron browser."
+                return "Pressed F12: developer tools toggled in the Finn browser."
         # Desktop control off (ULTRON_DISABLE_DESKTOP_CONTROL), or Windows refused
         # focus: relaunch with DevTools on through Playwright, open tabs restored.
         # No OS-level input on this path (issue #30).
@@ -562,7 +562,7 @@ def execute(action: str, args: dict[str, Any]) -> str:
             first_page = w._page(devtools=True)
             if was_devtools_alive:
                 first_page.bring_to_front()
-                return "Developer tools are open in the Ultron browser."
+                return "Developer tools are open in the Finn browser."
 
             restored = [first_page]
             if open_urls:
@@ -580,7 +580,7 @@ def execute(action: str, args: dict[str, Any]) -> str:
                 )
                 w._active = target
                 target.bring_to_front()
-            return "Developer tools are open in the Ultron browser."
+            return "Developer tools are open in the Finn browser."
 
         return _w().call(dev, timeout=90)
 

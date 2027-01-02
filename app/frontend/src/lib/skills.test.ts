@@ -21,7 +21,7 @@ const go = () => new AbortController().signal;
 
 it('remembers, lists and forgets what you ask', () => {
   expect(memoryCommand('what do you remember about me?')).toMatch(/haven’t asked/);
-  expect(memoryCommand('Ultron, remember that my sister is called Asha.')).toBe('I’ll remember: my sister is called Asha.');
+  expect(memoryCommand('Finn, remember that my sister is called Asha.')).toBe('I’ll remember: my sister is called Asha.');
   memoryCommand('remember I park on level 3');
   expect(memoryNote()).toContain('my sister is called Asha; I park on level 3');
   expect(memoryCommand('forget where I park')).toBe('Forgotten: I park on level 3.');
@@ -67,7 +67,7 @@ it.each([
   'will the post office be open tomorrow',
   'what time does Pizza Hut close tonight',
   'how late is the library open',
-])('looks up the opening hours: "%s"', (text) => expect(wants(`Ultron, ${text}?`)).toEqual({ kind: 'web', query: text }));
+])('looks up the opening hours: "%s"', (text) => expect(wants(`Finn, ${text}?`)).toEqual({ kind: 'web', query: text }));
 
 it.each(['how many hours are in a week', 'what is open source', 'are you open to new ideas', 'is the window open', 'I slept 3 hours for once', 'when did the Suez Canal open'])('no opening hours: "%s"', (text) => expect(wants(text)).toBeNull());
 

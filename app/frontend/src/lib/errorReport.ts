@@ -1,5 +1,5 @@
 /**
- * Error details + one-click issue reporting for Ultron's UI errors.
+ * Error details + one-click issue reporting for Finn's UI errors.
  *
  * Captures the last browser console errors/warnings on the page, builds a
  * markdown report (error, model, backend, diagnostics, console), and offers
@@ -208,7 +208,7 @@ export function buildIssueBody(
     lines.push(redactSecrets(formatConsoleEntries(opts.consoleEntries || getConsoleEntries()).slice(0, 12000)));
     lines.push('```');
   }
-  lines.push('', '---', '_Reported from the Ultron HUD error panel._');
+  lines.push('', '---', '_Reported from the Finn HUD error panel._');
   return lines.join('\n');
 }
 
@@ -230,7 +230,7 @@ export function buildIssueLink(
   report: ErrorReportInput,
   opts: { consoleEntries?: ConsoleEntry[]; includeConsole?: boolean } = {},
 ): { url: string; shortened: boolean } {
-  const title = `[UI error] ${redactSecrets(report.message || 'Ultron error').slice(0, 90)}`;
+  const title = `[UI error] ${redactSecrets(report.message || 'Finn error').slice(0, 90)}`;
   const full = buildIssueBody(report, opts);
   const url = (body: string) =>
     `${ISSUE_NEW_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;

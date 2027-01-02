@@ -1,4 +1,4 @@
-"""The tray says which brain is answering, not only what Ultron is doing.
+"""The tray says which brain is answering, not only what Finn is doing.
 
 The tooltip and the menu used to say nothing about where an answer comes from, so a user
 whose cloud key had died read the same thing as a user with a working one. #236 asks for
@@ -118,4 +118,4 @@ def test_a_mode_change_retitles_without_a_state_change(app, monkeypatch):
     app._read_mode()
 
     assert app.icon.title.endswith("· cloud")
-    assert "Ultron: thinking" in app.icon.title
+    assert "Finn: thinking" in app.icon.title

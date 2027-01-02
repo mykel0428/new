@@ -264,7 +264,7 @@ def test_a_broken_clip_keeps_the_gpu():
     """Only a CUDA error moves the session to the CPU.
 
     A clip CTranslate2 cannot decode fails the same way on either device, so
-    falling back for it would leave a working graphics card unused until Ultron
+    falling back for it would leave a working graphics card unused until Finn
     restarts.
     """
     gpu_model = MagicMock()

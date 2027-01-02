@@ -1,4 +1,4 @@
-"""The desktop launcher starts OmniRoute only when Ultron is configured to use it."""
+"""The desktop launcher starts OmniRoute only when Finn is configured to use it."""
 
 from __future__ import annotations
 

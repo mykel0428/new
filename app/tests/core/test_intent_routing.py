@@ -33,7 +33,7 @@ class TestDetectAgentIntent:
     def test_good_morning_ultron_triggers_digest(self, system):
         with patch("ultron.core.registry.AgentRegistry") as reg:
             reg.contains.return_value = True
-            result = system._detect_agent_intent("Good morning Ultron")
+            result = system._detect_agent_intent("Good morning Finn")
             assert result == "morning_digest"
 
     def test_morning_digest_triggers(self, system):

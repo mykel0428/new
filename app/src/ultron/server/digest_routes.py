@@ -26,10 +26,10 @@ class ScheduleUpdate(BaseModel):
 
 
 def _generate_digest_sync() -> str:
-    """Generate a digest with the whole Ultron lifecycle on one worker."""
-    from ultron.sdk import Ultron
+    """Generate a digest with the whole Finn lifecycle on one worker."""
+    from ultron.sdk import Finn
 
-    with Ultron() as ultron:
+    with Finn() as ultron:
         return ultron.ask("Generate my morning digest", agent="morning_digest")
 
 

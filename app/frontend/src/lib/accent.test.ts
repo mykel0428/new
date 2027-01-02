@@ -79,7 +79,7 @@ describe('readableAccent', () => {
     expect(Math.abs(after - before)).toBeLessThan(3);
   });
 
-  it('falls back to the Ultron red for an invalid value', () => {
+  it('falls back to the Finn red for an invalid value', () => {
     expect(readableAccent('nope')).toBe('#ff2a1f');
   });
 });

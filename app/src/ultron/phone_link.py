@@ -1,14 +1,14 @@
-"""Phone link: lets the owner's paired phone reach this Ultron from off the PC.
+"""Phone link: lets the owner's paired phone reach this Finn from off the PC.
 
-Ultron only answers requests addressed to this PC (localhost). A phone (the
+Finn only answers requests addressed to this PC (localhost). A phone (the
 Android app, or the web app) reaches it through Tailscale (`tailscale serve`), so
 its requests name another host. Those are refused unless they carry the key from
-~/.openjarvis/phone.key in the X-Ultron-Phone header. The key is made on the PC
+~/.openjarvis/phone.key in the X-Finn-Phone header. The key is made on the PC
 (Settings > Phone), shown once to type into the phone, and never committed.
 Unpairing deletes it, which locks every phone out at once.
 
-Ultron's port can differ on every PC and change when another app takes it, so
-Ultron points Tailscale at its own port: when you press Pair, and at each start.
+Finn's port can differ on every PC and change when another app takes it, so
+Finn points Tailscale at its own port: when you press Pair, and at each start.
 
 The web app has to load before it can ask for the key, so its static files are
 served without one. No API route is public, and a paired phone reaches only the
@@ -107,7 +107,7 @@ def _local_port(handlers: dict[str, Any]) -> int | None:
 
 
 def _served_port() -> int | None:
-    """The port Ultron itself last gave to Tailscale."""
+    """The port Finn itself last gave to Tailscale."""
     try:
         return int(KEY.with_name("phone.port").read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -123,7 +123,7 @@ def _in_use(port: int) -> bool:
 
 
 def serve(port: int) -> dict[str, Any]:
-    """Point Tailscale at this Ultron's port. Another app's address is left alone.
+    """Point Tailscale at this Finn's port. Another app's address is left alone.
 
     state: "ready"; "allow" (Tailscale wants a click on `url` first); "taken" (another
     app has the address); or "manual" (it failed: the user runs the command)."""
@@ -145,8 +145,8 @@ def serve(port: int) -> dict[str, Any]:
 
 
 def follow_port(port: int) -> None:
-    """At start: Ultron may have another port than when the phone was paired. A second
-    Ultron leaves the address to the one that is still running."""
+    """At start: Finn may have another port than when the phone was paired. A second
+    Finn leaves the address to the one that is still running."""
     before = _served_port()
     if paired() and before not in (None, port) and not _is_ultron(before):
         serve(port)

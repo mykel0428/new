@@ -1,4 +1,4 @@
-"""Detect how Ultron was installed so we can show the right upgrade
+"""Detect how Finn was installed so we can show the right upgrade
 command (and run the right upgrade command for ``ultron self-update``).
 
 Three install paths are supported today:
@@ -29,7 +29,7 @@ from typing import Optional
 
 @dataclass(frozen=True)
 class InstallInfo:
-    """How Ultron was installed."""
+    """How Finn was installed."""
 
     kind: str  # "pypi" | "uv-tool" | "editable-git" | "unknown"
     upgrade_command: str

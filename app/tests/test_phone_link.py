@@ -29,7 +29,7 @@ def client(tmp_path, monkeypatch):
     app = FastAPI()
     app.include_router(ultron_brain.ultron_router)
 
-    @app.get("/v1/models")  # stands in for every non-Ultron route
+    @app.get("/v1/models")  # stands in for every non-Finn route
     def models():
         return {"ok": True}
 
@@ -47,7 +47,7 @@ def client(tmp_path, monkeypatch):
 
 
 def test_phone_needs_key_everywhere(client):
-    # Not paired: the phone host is refused, on Ultron and non-Ultron routes.
+    # Not paired: the phone host is refused, on Finn and non-Finn routes.
     assert client.get("/v1/ultron/history", headers=PHONE).status_code == 403
     assert client.get("/v1/models", headers=PHONE).status_code == 403
     # Relayed by tailscale serve with a local Host: still remote.
@@ -269,7 +269,7 @@ def test_the_address_follows_a_new_port(monkeypatch, tmp_path):
     phone_link.follow_port(8000)
     assert len(ts.ran) == 1
     monkeypatch.setattr(phone_link, "_is_ultron", lambda port: True)
-    phone_link.follow_port(8001)  # a second Ultron while the first still runs
+    phone_link.follow_port(8001)  # a second Finn while the first still runs
     assert ts.proxy.endswith(":8000")
     monkeypatch.setattr(phone_link, "_is_ultron", lambda port: False)
     phone_link.follow_port(8001)

@@ -41,7 +41,7 @@ def test_click_modifiers_are_outside_the_label(command, name, double, right):
     [
         "open Calculator",
         "Open Calculator and add 12 and 30",
-        "Ultron, open my browser",
+        "Finn, open my browser",
         "can you click Save",
         "could you scroll down",
         "please press enter",
@@ -83,7 +83,7 @@ def test_polite_filler_is_stripped_however_much_of_it_there_is():
 def test_ultron_alone_wakes_it():
     """The old project name is gone from _WAKE: "ultron" is the whole wake word."""
     assert p._WAKE.sub("", "ultron what's on my screen?") == "what's on my screen?"
-    assert p._WAKE.sub("", "Hey Ultron, open Notepad") == "open Notepad"
+    assert p._WAKE.sub("", "Hey Finn, open Notepad") == "open Notepad"
     assert p.is_a_request("ultron what's on my screen?") is False
 
 
@@ -97,7 +97,7 @@ def test_ultron_alone_wakes_it():
         "how do I delete a row",
         "why did that fail",
         "how are you",
-        "Ultron, what's on my screen?",
+        "Finn, what's on my screen?",
         "is the calculator open?",
         "are you there",
         "do you see me",

@@ -40,7 +40,7 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 const brief = async (text = 'morning brief') => runCommand(parseCommand(text)!);
 
-it.each(['morning brief', 'Ultron, give me my morning brief please', 'brief me', 'daily briefing', "what's my morning brief?", 'read me the daily brief'])('knows "%s"', (text) =>
+it.each(['morning brief', 'Finn, give me my morning brief please', 'brief me', 'daily briefing', "what's my morning brief?", 'read me the daily brief'])('knows "%s"', (text) =>
   expect(parseCommand(text)).toEqual({ action: 'brief', text: '' }),
 );
 
@@ -97,5 +97,5 @@ it('still gives what it could get', async () => {
 
 it('is a step in a routine, with the app opened last', async () => {
   expect(await routineCommand('when I wake up, open Spotify, volume 30 and morning brief')).toBe('Saved. “good morning” will do this: volume 30, morning brief and open Spotify.');
-  expect(await routineCommand('Good morning, Ultron')).toMatch(/^volume\. Good morning\. It’s Monday.*open\.$/);
+  expect(await routineCommand('Good morning, Finn')).toMatch(/^volume\. Good morning\. It’s Monday.*open\.$/);
 });

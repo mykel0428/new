@@ -1,4 +1,4 @@
-"""Tests that intentional Quit Ultron flushes logs and exits cleanly with 0 (#173)."""
+"""Tests that intentional Quit Finn flushes logs and exits cleanly with 0 (#173)."""
 
 from __future__ import annotations
 

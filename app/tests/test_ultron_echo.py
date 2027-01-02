@@ -1,7 +1,7 @@
 from ultron.ultron_desktop import is_echo
 
 SAID = [
-    "I am Ultron, an Artificial Intelligence created by your creator.",
+    "I am Finn, an Artificial Intelligence created by your creator.",
     "The weather is sunny today.",
 ]
 

@@ -1,6 +1,6 @@
 """Start Ollama for the local model, when the user asked for it and only then.
 
-#236's "optional Ollama autostart" row. Off by default: Ultron starting a service
+#236's "optional Ollama autostart" row. Off by default: Finn starting a service
 nobody asked for looks exactly like a fault, and Ollama's own installer already puts
 itself in the Run key on most PCs. What this covers is the other PCs — a zip install, or
 autostart turned off — and the one thing a switch has to do: start it now.

@@ -48,7 +48,7 @@ def load_mcp_tools_from_config(
     exactly like ``SystemBuilder`` does via
     :func:`ultron.core.config.resolve_mcp_servers`. Relative paths are
     resolved against ``config_dir`` — pass ``config._config_dir`` — which
-    defaults to the Ultron home directory.
+    defaults to the Finn home directory.
 
     ``allowed_names`` is an outer filter applied after each server's
     own include/exclude filter. Pass the caller's `--tools`/`enabled`

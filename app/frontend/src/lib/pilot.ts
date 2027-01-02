@@ -28,7 +28,7 @@ export const pilotRoutes = (link: PhoneLink, pc = pcKeys()) =>
     'url' in r ? [{ url: r.url, key: r.key, body: JSON.stringify(r.body) }] : [],
   );
 
-/** Does the request; resolves to what Ultron says at the end. */
+/** Does the request; resolves to what Finn says at the end. */
 export async function fly(request: string, link: PhoneLink, signal: AbortSignal): Promise<string> {
   const ways = pilotRoutes(link);
   if (!ways.length) return 'Pilot needs an AI key. Add a free one in Settings.';

@@ -1,8 +1,8 @@
-"""Ultron's voice: a deep Edge neural voice plus a metallic, layered effect.
+"""Finn's voice: a warm Filipino Edge neural voice. The metallic effect is off.
 
 Used by the desktop app, the HUD (/v1/ultron/speak) and Telegram voice notes.
 ponytail: plain numpy/scipy filters (comb + doubling + ring mod), no DSP library.
-Tune with ULTRON_VOICE / ULTRON_PITCH / ULTRON_FX (0 = clean, 1 = default, 2 = heavy).
+Tune with ULTRON_VOICE / ULTRON_PITCH / ULTRON_FX (0 = clean and default, 1 = metallic, 2 = heavy).
 """
 
 from __future__ import annotations
@@ -18,31 +18,16 @@ import numpy as np
 
 from ultron import languages
 
-VOICE = os.environ.get("ULTRON_VOICE", "en-US-ChristopherNeural")
-PITCH = os.environ.get("ULTRON_PITCH", "-12Hz")
+VOICE = os.environ.get("ULTRON_VOICE", languages.get("fil")["tts_voice"])
+PITCH = os.environ.get("ULTRON_PITCH", "-4Hz")
 RATE = os.environ.get("ULTRON_RATE", "-6%")
-# Hindi (Devanagari) read by an English voice comes out mangled: it gets a Hindi voice.
-HINDI_VOICE = os.environ.get("ULTRON_HINDI_VOICE", languages.get("hi")["tts_voice"])
-# Hindi in Latin letters ("haan sir, koi aur baat") too: the model often writes it that
-# way, and the Hindi voice reads it far better (Whisper check: 0.97 vs 0.78 match).
-# ponytail: a word list, not a language model; grow it from what Ultron actually says.
-_HINGLISH = set(languages.get("hi")["latin_words"])
-
-
-def is_hindi(text: str) -> bool:
-    """Devanagari, or mostly Hindi words written in Latin letters."""
-    if re.search(languages.get("hi")["script"], text):
-        return True
-    words = re.findall(r"[a-z]+", text.lower())
-    hits = sum(w in _HINGLISH for w in words)
-    return hits >= 2 and hits >= 0.25 * len(words)
 
 
 def fx(audio: np.ndarray, sr: int, amount: float | None = None) -> np.ndarray:
     """Metallic resonance + a second, slightly late voice + a faint digital buzz."""
     from scipy.signal import butter, lfilter
 
-    k = float(os.environ.get("ULTRON_FX", "1")) if amount is None else amount
+    k = float(os.environ.get("ULTRON_FX", "0")) if amount is None else amount
     x = audio.mean(axis=1) if audio.ndim > 1 else audio
     x = x.astype(np.float32)
     if k <= 0:
@@ -65,7 +50,7 @@ def fx(audio: np.ndarray, sr: int, amount: float | None = None) -> np.ndarray:
 
 def trim(audio: np.ndarray, sr: int) -> np.ndarray:
     """Cut the silence around a sentence down to a breath: Edge adds about a second,
-    which was heard as Ultron being slow, before and between its sentences."""
+    which was heard as Finn being slow, before and between its sentences."""
     loud = np.flatnonzero(
         np.abs(audio if audio.ndim == 1 else audio.mean(axis=1)) > 0.01
     )
@@ -90,7 +75,7 @@ def warm() -> None:
 
 
 def synth(text: str, voice: str | None = None) -> tuple[np.ndarray, int]:
-    """Text -> (mono float32 audio with the Ultron effect, sample rate). Needs internet
+    """Text -> (mono float32 audio with the Finn effect, sample rate). Needs internet
     (Edge TTS), about a second: short lines it says often ("Done.") are kept."""
     if len(text) <= 60:
         return _short(text, voice)
@@ -112,7 +97,7 @@ def _synth(text: str, voice: str | None) -> tuple[np.ndarray, int]:
         buf = b""
         async for chunk in edge_tts.Communicate(
             text,
-            HINDI_VOICE if is_hindi(text) else voice or VOICE,
+            voice or VOICE,
             rate=RATE,
             pitch=PITCH,
         ).stream():
@@ -141,20 +126,13 @@ if __name__ == "__main__":
     tone = np.sin(2 * np.pi * 220 * np.arange(sr) / sr).astype(np.float32) * 0.5
     y = fx(tone, sr)
     assert (
-        y.shape == tone.shape and np.max(np.abs(y)) <= 0.91 and not np.allclose(y, tone)
-    )
-    assert np.allclose(fx(tone, sr, 0), tone)
-    assert is_hindi("Haan, sir, Vishal sir ne kiya hai. Koi aur baat?")
-    assert is_hindi(
-        "Aaj Hyderabad mein clear sky hai, temperature 23.7°C aur feels like 24.9°C."
-    )
-    assert is_hindi("नमस्ते सर")
-    assert not is_hindi("It's 12:26 AM. Your latest email is from GitHub.")
-    assert not is_hindi("Open my email and read the latest message to me.")
+        y.shape == tone.shape and np.max(np.abs(y)) <= 0.91 and np.allclose(y, tone)
+    )  # off by default
+    assert not np.allclose(fx(tone, sr, 1), tone)
     print("ultron fx ok")
     if len(sys.argv) > 1:  # python -m ultron.ultron_voice out.wav "text"
         a, r = synth(
-            sys.argv[2] if len(sys.argv) > 2 else "I am Ultron. How can I help, sir?"
+            sys.argv[2] if len(sys.argv) > 2 else "Hi, ako si Finn. Kumusta ang araw mo?"
         )
         open(sys.argv[1], "wb").write(wav_bytes(a, r))
         print("wrote", sys.argv[1])

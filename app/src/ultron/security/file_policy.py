@@ -63,7 +63,7 @@ def is_sensitive_file(path: Union[str, Path]) -> bool:
     )
 
 
-# Folders and files that hold Ultron's own history, keys and the browser's logins:
+# Folders and files that hold Finn's own history, keys and the browser's logins:
 # a tool reading any of them is a way to leak them (audit M9). Checked by name, so it
 # covers every user and drive.
 _PRIVATE_DIRS = frozenset({".openjarvis", ".ssh", ".aws", ".gnupg", ".azure", ".kube"})

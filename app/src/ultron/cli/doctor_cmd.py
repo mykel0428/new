@@ -1,4 +1,4 @@
-"""``ultron doctor`` — run diagnostic checks on the Ultron installation."""
+"""``ultron doctor`` — run diagnostic checks on the Finn installation."""
 
 from __future__ import annotations
 
@@ -362,7 +362,7 @@ def _check_speech_backend() -> CheckResult:
 
 
 def _check_cloud_brain(*, probe_remote: bool = False) -> CheckResult:
-    """Can Ultron's cloud brain be reached the way this shell is set up?
+    """Can Finn's cloud brain be reached the way this shell is set up?
 
     Says only whether a key is there, never the key.
     """
@@ -372,7 +372,7 @@ def _check_cloud_brain(*, probe_remote: bool = False) -> CheckResult:
         from ultron.server import ultron_brain
         from ultron.server.cloud_router import _load_keys
 
-        # "Start Ultron.cmd" loads cloud-keys.env; a plain shell has not.
+        # "Start Finn.cmd" loads cloud-keys.env; a plain shell has not.
         env = {**_load_keys(), **{k: v for k, v in os.environ.items() if v}}
         name = env.get("ULTRON_PROVIDER", "").strip().lower()
         if name in ultron_brain.PROVIDERS:
@@ -520,7 +520,7 @@ def _check_local_model_problems() -> List[CheckResult]:
             else:
                 # OLLAMA_HOST=0.0.0.0 in the Windows user environment is how a
                 # machine shares Ollama with its network, so the fix is not to
-                # rewrite it: Ultron normalizes the value itself, and the saved
+                # rewrite it: Finn normalizes the value itself, and the saved
                 # client form is enough for every other key reader.
                 fix = (
                     "ultron doctor --fix  (saves the client form in "
@@ -531,9 +531,9 @@ def _check_local_model_problems() -> List[CheckResult]:
                 CheckResult(
                     label,
                     "warn",
-                    f"'{raw}' is not a client address; Ultron uses {resolved}",
+                    f"'{raw}' is not a client address; Finn uses {resolved}",
                     details="Ollama's own listen form (0.0.0.0) breaks clients on "
-                    f"Windows. Set in {source}; Ultron normalizes it, but other tools "
+                    f"Windows. Set in {source}; Finn normalizes it, but other tools "
                     "may not.",
                     fix=fix,
                 )
@@ -701,7 +701,7 @@ def _run_all_checks(*, probe_remote: bool = False) -> List[CheckResult]:
 
 
 def _resolved_local_model(config: Any) -> str:
-    """The local model Ultron would use right now (installed Ollama preferred)."""
+    """The local model Finn would use right now (installed Ollama preferred)."""
     from ultron import first_run
 
     keys = _keys_env()
@@ -847,7 +847,7 @@ def _try_section(
                         f"  [green]✓[/green] Switched to {new_model}; answered: "
                         f"{answer2[:120]}"
                     )
-                    say("  Restart Ultron to use it: Start Ultron.cmd")
+                    say("  Restart Finn to use it: Start Finn.cmd")
                 else:
                     results.append(
                         CheckResult(
@@ -871,7 +871,7 @@ def _try_section(
             results.append(CheckResult("Cloud model test", "warn", answer_c[:160]))
             say(f"  [yellow]![/yellow] Cloud failed: {answer_c[:160]}")
             say(
-                "    Ultron falls back to the local model automatically when cloud "
+                "    Finn falls back to the local model automatically when cloud "
                 "fails."
             )
     return results
@@ -1010,7 +1010,7 @@ def _results_to_dicts(checks: List[CheckResult]) -> List[Dict[str, Any]]:
     "without asking.",
 )
 def doctor(as_json: bool, probe_remote: bool, try_out: bool, fix_yes: bool) -> None:
-    """Run diagnostic checks on your Ultron installation."""
+    """Run diagnostic checks on your Finn installation."""
     checks = _run_all_checks(probe_remote=probe_remote)
 
     # --json is for a program reading the result: it prints the checks and nothing
@@ -1033,7 +1033,7 @@ def doctor(as_json: bool, probe_remote: bool, try_out: bool, fix_yes: bool) -> N
         return
 
     console.print()
-    console.print("[bold]Ultron Doctor[/bold]")
+    console.print("[bold]Finn Doctor[/bold]")
     console.print()
 
     table = Table(show_header=True, header_style="bold")

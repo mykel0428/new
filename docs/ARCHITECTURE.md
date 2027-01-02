@@ -1,5 +1,9 @@
 # FINN AI: architecture proposal
 
+> **Update, 2 January 2027.** The owner approved this design in December, then asked for
+> Finn to be built on Open Ultron. `app/` now holds that version and replaces the "own
+> small core" plan below where the two differ. What changed is in `app/FINN_CHANGES.md`.
+
 **Status: waiting for the owner's approval. No application code exists yet.** Research date: 30 December 2026.
 
 ## 1. Main decisions

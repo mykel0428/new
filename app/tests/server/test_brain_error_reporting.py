@@ -210,7 +210,7 @@ def test_reply_stream_error_frame_carries_detail(
 
 def test_the_old_window_route_is_gone() -> None:
     """Item 1: any site could open the window through a plain GET; the reader is
-    already in Ultron, so the route and its link are not needed."""
+    already in Finn, so the route and its link are not needed."""
     app = FastAPI()
     app.include_router(b.ultron_router)
     client = TestClient(app)

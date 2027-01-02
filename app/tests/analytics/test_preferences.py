@@ -40,7 +40,7 @@ def preference_app(tmp_path: Path, monkeypatch):
 
 
 @pytest.mark.skip(
-    reason="Telemetry is disabled in Ultron by design: analytics can no longer be turned on."
+    reason="Telemetry is disabled in Finn by design: analytics can no longer be turned on."
 )
 def test_enable_and_disable_apply_immediately_and_survive_reload(preference_app):
     app, path, cfg = preference_app
@@ -86,7 +86,7 @@ def test_enable_and_disable_apply_immediately_and_survive_reload(preference_app)
     "config_source", ["default", "environment", "explicit", "programmatic"]
 )
 @pytest.mark.skip(
-    reason="Telemetry is disabled in Ultron by design: analytics can no longer be turned on."
+    reason="Telemetry is disabled in Finn by design: analytics can no longer be turned on."
 )
 @pytest.mark.parametrize("enabled", [False, True])
 def test_preference_persists_to_active_config(
@@ -137,7 +137,7 @@ def test_preference_persists_to_active_config(
 
 
 @pytest.mark.skip(
-    reason="Telemetry is disabled in Ultron by design: analytics can no longer be turned on."
+    reason="Telemetry is disabled in Finn by design: analytics can no longer be turned on."
 )
 def test_decline_does_not_wait_for_an_unreachable_analytics_server(preference_app):
     app, path, cfg = preference_app

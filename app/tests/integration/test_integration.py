@@ -487,12 +487,12 @@ class TestRewardTelemetryIntegration:
 
 
 class TestSDKImport:
-    """Verify Ultron class is importable from openjarvis."""
+    """Verify Finn class is importable from openjarvis."""
 
     def test_ultron_imports(self):
-        from ultron import Ultron
+        from ultron import Finn
 
-        assert Ultron is not None
+        assert Finn is not None
 
 
 class TestSDKAskFlow:
@@ -502,11 +502,11 @@ class TestSDKAskFlow:
         from unittest.mock import patch
 
         from ultron.core.config import UltronConfig
-        from ultron.sdk import Ultron
+        from ultron.sdk import Finn
 
         engine = _make_engine("SDK response")
         with patch("ultron.sdk.get_engine", return_value=("mock", engine)):
-            j = Ultron(config=UltronConfig(), model="test-model")
+            j = Finn(config=UltronConfig(), model="test-model")
             result = j.ask("Hello from integration test")
             assert result == "SDK response"
             j.close()
@@ -591,7 +591,7 @@ class TestFullPipeline:
         from ultron.agents._stubs import AgentResult
         from ultron.core.config import UltronConfig
         from ultron.core.registry import AgentRegistry
-        from ultron.sdk import Ultron
+        from ultron.sdk import Finn
 
         engine = _make_engine("Pipeline response")
 
@@ -615,7 +615,7 @@ class TestFullPipeline:
         cfg.telemetry.db_path = str(tmp_path / "telemetry.db")
 
         with patch("ultron.sdk.get_engine", return_value=("mock", engine)):
-            j = Ultron(config=cfg, model="test-model")
+            j = Finn(config=cfg, model="test-model")
             result = j.ask("Full pipeline test", agent="pipeline-test")
             assert result == "Pipeline response"
             j.close()

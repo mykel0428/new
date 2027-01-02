@@ -71,7 +71,7 @@ def detect_cloud_keys() -> Optional[CloudProvider]:
 # Initial config writer
 # ---------------------------------------------------------------------------
 
-_DEFAULT_SOUL = "# Agent Persona\n\nYou are Ultron, a helpful personal AI assistant.\n"
+_DEFAULT_SOUL = "# Agent Persona\n\nYou are Finn, a helpful personal AI assistant.\n"
 _DEFAULT_MEMORY = "# Agent Memory\n\n"
 _DEFAULT_USER = "# User Profile\n\n"
 
@@ -135,7 +135,7 @@ def write_initial_config(
     )
 
     base_toml = (
-        f"# Ultron configuration\n"
+        f"# Finn configuration\n"
         f"{hardware_line}{gpu_comment}\n"
         f"# Full reference config: ultron init --full\n"
         f"\n"

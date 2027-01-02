@@ -1,6 +1,6 @@
 # Inference Engines
 
-Ultron supports several inference backends.
+Finn supports several inference backends.
 
 ## Ollama
 

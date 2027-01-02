@@ -98,7 +98,7 @@ def test_digest_playback_requires_audio_file_and_audio_enabled(
     play = MagicMock()
     monkeypatch.setattr(digest_mod, "_play_audio", play)
     ultron = MagicMock()
-    monkeypatch.setattr("ultron.sdk.Ultron", ultron)
+    monkeypatch.setattr("ultron.sdk.Finn", ultron)
     args = ["digest", "--db-path", db_path]
     if fresh:
         args.append("--fresh")
@@ -194,7 +194,7 @@ def test_digest_waits_for_playback_to_finish(tmp_path, monkeypatch, fresh):
         assert release.wait(3)
 
     monkeypatch.setattr(digest_cmd, "_play_audio", play)
-    monkeypatch.setattr("ultron.sdk.Ultron", MagicMock())
+    monkeypatch.setattr("ultron.sdk.Finn", MagicMock())
 
     def invoke():
         try:

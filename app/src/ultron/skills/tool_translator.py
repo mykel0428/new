@@ -1,7 +1,7 @@
-"""ToolTranslator — translate external tool names to Ultron equivalents.
+"""ToolTranslator — translate external tool names to Finn equivalents.
 
 External skill libraries (Hermes Agent, OpenClaw) reference tools by Claude
-Code's standard tool names (Bash, Read, Write, etc.).  Ultron uses
+Code's standard tool names (Bash, Read, Write, etc.).  Finn uses
 different names (shell_exec, file_read, file_write).  This module translates
 those references in skill markdown bodies and ``allowed-tools`` fields.
 
@@ -15,7 +15,7 @@ import re
 from typing import Dict, List, Tuple
 
 # ---------------------------------------------------------------------------
-# Translation table — external name → Ultron name
+# Translation table — external name → Finn name
 # ---------------------------------------------------------------------------
 
 TOOL_TRANSLATION: Dict[str, str] = {

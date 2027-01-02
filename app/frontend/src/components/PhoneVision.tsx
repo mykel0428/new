@@ -123,7 +123,7 @@ export function PhoneVision({ cam, onCam, onExit, onAsk }: { cam: Cam; onCam: (c
         const name = (e as Error).name;
         setNote(
           name === 'NotAllowedError'
-            ? `Ultron needs the camera. ${ALLOW_CAMERA()}`
+            ? `Finn needs the camera. ${ALLOW_CAMERA()}`
             : name === 'OverconstrainedError' || name === 'NotFoundError'
               ? `This phone has no ${cam === 'front' ? 'front' : 'back'} camera.`
               : 'The camera didn’t start. Close other camera apps and try again.',

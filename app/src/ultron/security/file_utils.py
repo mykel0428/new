@@ -1,6 +1,6 @@
 """Secure file and directory creation helpers.
 
-All Ultron data files under ``~/.openjarvis/`` should be created
+All Finn data files under ``~/.openjarvis/`` should be created
 through these helpers to ensure consistent, restrictive permissions.
 """
 

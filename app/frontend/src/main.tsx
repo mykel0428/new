@@ -43,7 +43,7 @@ initApiBase().finally(() => {
     <StrictMode>
       <ErrorBoundary>
         <BrowserRouter>
-          {/* The Android app is the Ultron HUD only: no desktop setup, dashboard or updater. */}
+          {/* The Android app is the Finn HUD only: no desktop setup, dashboard or updater. */}
           {onPhone() ? <UltronPage /> : <App />}
         </BrowserRouter>
       </ErrorBoundary>

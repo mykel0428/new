@@ -1,4 +1,4 @@
-"""Ultron opens a site in the user's Edge once, not a new tab each time."""
+"""Finn opens a site in the user's Edge once, not a new tab each time."""
 
 import sys
 

@@ -336,7 +336,7 @@ class TestSdkWiring:
 
     def test_engine_wrapped_in_ensure_engine(self):
         """_ensure_engine wraps with InstrumentedEngine."""
-        from ultron.sdk import Ultron
+        from ultron.sdk import Finn
 
         engine = _mock_engine()
         cfg = UltronConfig()
@@ -344,14 +344,14 @@ class TestSdkWiring:
             "ultron.sdk.get_engine",
             return_value=("mock", engine),
         ):
-            j = Ultron(config=cfg, model="test-model")
+            j = Finn(config=cfg, model="test-model")
             j._ensure_engine()
             assert isinstance(j._engine, InstrumentedEngine)
             j.close()
 
     def test_energy_monitor_stored(self, tmp_path):
-        """Energy monitor is created and stored on Ultron instance."""
-        from ultron.sdk import Ultron
+        """Energy monitor is created and stored on Finn instance."""
+        from ultron.sdk import Finn
 
         engine = _mock_engine()
         cfg = _energy_config(tmp_path, gpu_metrics=True)
@@ -367,7 +367,7 @@ class TestSdkWiring:
                 return_value=mock_monitor,
             ),
         ):
-            j = Ultron(config=cfg, model="test-model")
+            j = Finn(config=cfg, model="test-model")
             j._ensure_engine()
             assert j._energy_monitor is mock_monitor
             j.close()
@@ -375,7 +375,7 @@ class TestSdkWiring:
 
     def test_no_energy_monitor_when_gpu_metrics_off(self):
         """No energy monitor when gpu_metrics=False."""
-        from ultron.sdk import Ultron
+        from ultron.sdk import Finn
 
         engine = _mock_engine()
         cfg = UltronConfig()
@@ -385,14 +385,14 @@ class TestSdkWiring:
             "ultron.sdk.get_engine",
             return_value=("mock", engine),
         ):
-            j = Ultron(config=cfg, model="test-model")
+            j = Finn(config=cfg, model="test-model")
             j._ensure_engine()
             assert j._energy_monitor is None
             j.close()
 
     def test_ask_full_records_energy(self, tmp_path):
         """ask_full records energy via InstrumentedEngine."""
-        from ultron.sdk import Ultron
+        from ultron.sdk import Finn
 
         engine = _mock_engine()
         cfg = _energy_config(tmp_path, gpu_metrics=True)
@@ -408,7 +408,7 @@ class TestSdkWiring:
                 return_value=mock_monitor,
             ),
         ):
-            j = Ultron(config=cfg, model="test-model")
+            j = Finn(config=cfg, model="test-model")
             result = j.ask_full("Hello")
             assert result["content"] == "Test response"
             j.close()
@@ -423,7 +423,7 @@ class TestSdkWiring:
 
     def test_close_cleans_up_energy_monitor(self):
         """close() releases the energy monitor."""
-        from ultron.sdk import Ultron
+        from ultron.sdk import Finn
 
         engine = _mock_engine()
         cfg = UltronConfig()
@@ -440,7 +440,7 @@ class TestSdkWiring:
                 return_value=mock_monitor,
             ),
         ):
-            j = Ultron(config=cfg, model="test-model")
+            j = Finn(config=cfg, model="test-model")
             j._ensure_engine()
             j.close()
             mock_monitor.close.assert_called_once()
@@ -448,7 +448,7 @@ class TestSdkWiring:
 
     def test_double_close_safe(self):
         """Double close doesn't crash."""
-        from ultron.sdk import Ultron
+        from ultron.sdk import Finn
 
         engine = _mock_engine()
         cfg = UltronConfig()
@@ -465,7 +465,7 @@ class TestSdkWiring:
                 return_value=mock_monitor,
             ),
         ):
-            j = Ultron(config=cfg, model="test-model")
+            j = Finn(config=cfg, model="test-model")
             j._ensure_engine()
             j.close()
             j.close()  # should not raise

@@ -62,7 +62,7 @@ def cloud(monkeypatch):
         real_sleep = time.sleep
 
         def sleeper(seconds):
-            # Ultron's own daemon threads sleep on their schedule, not this request's:
+            # Finn's own daemon threads sleep on their schedule, not this request's:
             # counting theirs made the retry list depend on when the test ran.
             if threading.current_thread().name.startswith("ultron-"):
                 real_sleep(seconds)
@@ -337,7 +337,7 @@ def test_without_a_brain_it_says_why(cloud, monkeypatch, replies, key, said):
 def test_a_fault_in_your_own_server_is_not_called_overloaded(
     cloud, monkeypatch, caplog
 ):
-    """Ultron gives the number, and the server's own reason is in the log (#583)."""
+    """Finn gives the number, and the server's own reason is in the log (#583)."""
     monkeypatch.setenv("ULTRON_PROVIDER", "custom")
     cloud([httpx.Response(500, text="model file not found") for _ in range(3)])
     said = _ask()

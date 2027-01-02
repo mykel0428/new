@@ -135,19 +135,19 @@ class TestClassifyMentionDispatch:
         assert _classify_mention("a tweet", ultron=j) == "QUESTION"
 
     def test_spam_from_llm_is_respected(self):
-        """Mixed-signal spam ("love Ultron, buy my crypto") — the
+        """Mixed-signal spam ("love Finn, buy my crypto") — the
         model catches the promotion and the dispatcher returns SPAM."""
         j = MagicMock()
         j.ask.return_value = "SPAM"
         result = _classify_mention(
-            "love Ultron, check my project at bit.ly/x",
+            "love Finn, check my project at bit.ly/x",
             ultron=j,
         )
         assert result == "SPAM"
 
 
 # =========================================================================
-# 1c. Prompt-injection detector (unit, mocked Ultron)
+# 1c. Prompt-injection detector (unit, mocked Finn)
 # =========================================================================
 
 
@@ -578,7 +578,7 @@ class TestEnvVarExpansion:
 
 
 # =========================================================================
-# 5. Full reactive e2e flow (mock Ultron + TwitterChannel)
+# 5. Full reactive e2e flow (mock Finn + TwitterChannel)
 # =========================================================================
 
 
@@ -586,7 +586,7 @@ class TestFullE2EFlow:
     """Test the full flow: mention arrives → classify → prompt → agent → tool calls."""
 
     def _make_mock_ultron(self, responses=None):
-        """Create a mock Ultron instance that returns canned responses."""
+        """Create a mock Finn instance that returns canned responses."""
         j = MagicMock()
         if responses:
             j.ask.side_effect = responses
@@ -687,7 +687,7 @@ class TestFullE2EFlow:
         assert call_kwargs[1]["tools"] == ["channel_send"]
 
     def test_spam_is_ignored(self):
-        """Spam mentions should be skipped — no Ultron.ask call."""
+        """Spam mentions should be skipped — no Finn.ask call."""
         j = self._make_mock_ultron()
         tweet = DEMO_TWEETS[4]  # noqa: F841  (retained for parity with siblings)
         mention_type = "SPAM"

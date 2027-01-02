@@ -285,7 +285,7 @@ def serve(
     # provider and router chosen there are ignored.
     _load_cloud_env()
 
-    # Tool credentials saved through the browser UI live in the Ultron
+    # Tool credentials saved through the browser UI live in the Finn
     # credential store. Restore them before engines and tools are constructed
     # so availability checks and tool instances see the same environment.
     inject_credentials()
@@ -863,7 +863,7 @@ def serve(
     )
 
     console.print(
-        f"[green]Starting Ultron API server[/green]\n"
+        f"[green]Starting Finn API server[/green]\n"
         f"  Engine: [cyan]{engine_name}[/cyan]\n"
         f"  Model:  [cyan]{model_name}[/cyan]\n"
         f"  Agent:  [cyan]{agent_key or 'none'}[/cyan]\n"
@@ -885,7 +885,7 @@ def serve(
             "authenticated requests to your instance."
         )
 
-    # A paired phone keeps its address when Ultron's port changed since last time.
+    # A paired phone keeps its address when Finn's port changed since last time.
     import threading
 
     from ultron.phone_link import follow_port

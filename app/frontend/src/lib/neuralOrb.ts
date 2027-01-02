@@ -1,5 +1,5 @@
 /**
- * Ultron's v3 neural orb, drawn live with WebGL2.
+ * Finn's v3 neural orb, drawn live with WebGL2.
  *
  * One red dust cloud of ~100k grains that kneads when idle, folds into curling
  * sheets as it thinks harder, locks into two counter-rotating rings while a
@@ -35,7 +35,7 @@ export type OrbFrame = {
   params: Float32Array;
   /** seconds since the current state began (synapses settle after a change) */
   stateAge: number;
-  /** Ultron's voice level while speaking, 0..1 */
+  /** Finn's voice level while speaking, 0..1 */
   amp: number;
   /** the user's voice level while listening, 0..1 */
   listen: number;
@@ -162,7 +162,7 @@ void main() {
   float solid = 1.0 - 0.65 * T;
   float w = (0.05 + 0.75 * pow(lit, 1.4) * solid + 0.35 * depth * depth * (1.0 - solid)) * (0.55 + 0.45 * pbright);
   w *= (1.0 - 0.55 * lag * T) * uBright * (1.0 + 0.5 * uAmp + 0.35 * uHeat) * 0.62;
-  // amber swirl through the core as Ultron works, or a flush over the whole surface
+  // amber swirl through the core as Finn works, or a flush over the whole surface
   float en = uEnergy * (1.0 + 0.8 * uAmp);
   float r_ = length(P.xy), a_ = atan(P.y, P.x);
   float arms = 0.5 + 0.5 * cos(2.0 * a_ + 5.5 * r_ - TAU * uSwirl + 0.8 * sin(3.0 * r_ - th));

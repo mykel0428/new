@@ -1,6 +1,6 @@
 # Channel Integrations
 
-Ultron ships adapters for many messaging platforms.
+Finn ships adapters for many messaging platforms.
 
 ## Telegram
 
