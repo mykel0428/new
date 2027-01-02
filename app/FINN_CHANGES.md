@@ -13,10 +13,13 @@ this folder were modified for Finn as listed here.
   "ko" clash with Filipino, and "ha" used to count as a yes.
 - Voice: `fil-PH-AngeloNeural` without the metallic effect.
 - Hearing: the multilingual Whisper `small` model, set to Filipino.
-- Local model: `aisingapore/Gemma-SEA-LION-v4-4B-VL`, context 4096.
+- Two local models: `aisingapore/Gemma-SEA-LION-v4-4B-VL` talks; `qwen3.5:4b`
+  (`ULTRON_LOCAL_TOOL_MODEL`) takes requests to act, files and coding, with tools.
+  If it isn't there, the chat model answers.
 - Setup offers "Local only" first. Cloud AI is a choice, not the default.
 - Bug-bounty tools are off unless `ULTRON_ENABLE_BUGBOUNTY=1`.
-- Look: blue instead of red.
+- Look: Finn's own face (`frontend/public/finn`) instead of the hologram, drawn live from
+  one picture by a WebGL shader. The picture itself, `finn.png`, is never committed. The orb stays as a choice.
 - Left out: CI workflows, demo media, donation images, the macOS Ollama binary.
 
 Known gap: `src/ultron/languages/fil.json` is a draft until the owner has checked

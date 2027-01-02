@@ -131,3 +131,6 @@ learning.db
 minion_logs/
 *.oj-debug.json
 oj-debug.*.json
+
+# Finn's own picture: this repository is public, so it stays on the owner's computer
+/frontend/public/finn/finn.png

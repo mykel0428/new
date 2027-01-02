@@ -1,15 +1,22 @@
 # Status
 
-## Now: Finn on Open Ultron (`app/`), 2 January 2027
+## Now: Phase 2, Finn on Open Ultron (`app/`), 2 January 2027
+
+Checked in a Linux test machine, not yet on the owner's laptop. Ollama was a stand-in
+that returns fixed answers, so the real models were not tested inside the app.
 
 | Part | Status |
 |---|---|
-| Source brought in, renamed to Finn, Taglish, blue look | partial: code written, app never started |
-| Wake word and yes/no phrases | partial: patterns checked with a small script, not by voice |
-| Python and edited interface files | partial: they parse; the test suites have not been run |
+| App starts, chat works from window to (stand-in) model | working in the test machine |
+| Finn's live face: blinks, breathes, looks about, ears swing | working in the test machine |
+| Lips follow the sound the window plays | working in the test machine, with a test voice |
+| Lips when the desktop app (wake word) speaks | partial: a talking rhythm, not the real sound |
+| SEA-LION for talk, Qwen 4B for tools, files, coding | partial: routing and one tool call ran, real models not tried |
+| Tests: server and top-level Python (1,412), interface (649) | passing; other Python test folders not run |
+| Filipino voice (Edge TTS, needs internet) | not tested: its host is blocked in the test machine |
+| Hearing, wake word | partial: patterns checked, not tried with a voice |
 | Filipino yes/no words | partial: draft, the owner must check them |
 | Install on the laptop | not started: see `INSTALL_WINDOWS.md` |
-| Finn's own face as the avatar | not started |
 | Owner login | not started: the app only listens on the laptop itself |
 
 The older `backend/` below is kept but paused.

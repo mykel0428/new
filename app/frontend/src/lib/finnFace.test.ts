@@ -1,0 +1,68 @@
+import motionJs from '../../public/finn/motion.js?raw';
+import { expect, it } from 'vitest';
+import { voiceShape } from './voiceShape';
+
+// Finn's face page is plain script, outside the bundle
+const mod = { exports: {} as Record<string, any> }; // eslint-disable-line @typescript-eslint/no-explicit-any
+new Function('module', motionJs)(mod);
+const { create, mouthFor } = mod.exports;
+
+const run = (face: any, seconds: number, each?: (t: number) => void) => { // eslint-disable-line @typescript-eslint/no-explicit-any
+  for (let t = 0; t < seconds; t += 1 / 60) {
+    each?.(t);
+    face.step(1 / 60);
+  }
+};
+
+it('keeps his lips shut in silence and opens them more for a louder voice', () => {
+  expect(mouthFor(0, [0, 0, 0]).open).toBe(0);
+  const soft = mouthFor(0.2, [0.6, 0.4, 0.1]).open;
+  expect(mouthFor(0.8, [0.6, 0.4, 0.1]).open).toBeGreaterThan(soft);
+});
+
+it('nearly closes his teeth on an "s", rounds for "oo" and widens for "ee"', () => {
+  expect(mouthFor(0.5, [0.1, 0.2, 0.8]).open).toBeLessThan(mouthFor(0.5, [0.6, 0.4, 0.1]).open);
+  expect(mouthFor(0.5, [0.9, 0.1, 0.05]).wide).toBeLessThan(0);
+  expect(mouthFor(0.5, [0.4, 0.8, 0.2]).wide).toBeGreaterThan(0.3);
+});
+
+it('stops moving his lips when he stops talking', () => {
+  const face = create(() => 0.5);
+  run(face, 4);
+  face.setState('speaking');
+  run(face, 0.5, () => face.setVoice(0.8, [0.6, 0.4, 0.1]));
+  expect(face.pose.open).toBeGreaterThan(0.6);
+  face.setState('thinking');
+  run(face, 0.5);
+  expect(face.pose.open).toBeLessThan(0.05);
+});
+
+it('blinks, and never stays shut', () => {
+  const face = create(() => 0.5);
+  let shut = 0;
+  run(face, 20, () => (shut += face.pose.blink > 0.9 ? 1 : 0));
+  expect(shut).toBeGreaterThan(8);
+  expect(shut).toBeLessThan(90);
+});
+
+it('stays within a natural range for a long time', () => {
+  const face = create();
+  run(face, 300, (t) => face.setState(['idle', 'listening', 'thinking', 'speaking'][Math.floor(t / 3) % 4]));
+  for (const v of Object.values(face.pose)) expect(Number.isFinite(v)).toBe(true);
+  expect(Math.abs(face.pose.roll)).toBeLessThan(0.12);
+  expect(Math.abs(face.pose.earL)).toBeLessThanOrEqual(16);
+});
+
+it('reads loudness and tone from the sound playing', () => {
+  const fake = (amp: number, hot: number) => ({
+    fftSize: 1024, frequencyBinCount: 512, context: { sampleRate: 48000 },
+    getByteTimeDomainData: (a: Uint8Array) => a.forEach((_, i) => (a[i] = 128 + amp * Math.sin(i))),
+    getByteFrequencyData: (a: Uint8Array) => a.forEach((_, i) => (a[i] = Math.abs(i * 46.9 - hot) < 400 ? 255 : 0)),
+  });
+  expect(voiceShape(fake(0, 400)).level).toBe(0);
+  const low = voiceShape(fake(40, 400));
+  expect(low.level).toBeGreaterThan(0.5);
+  expect(low.bands[0]).toBeGreaterThan(low.bands[2]);
+  const hiss = voiceShape(fake(40, 6000));
+  expect(hiss.bands[2]).toBeGreaterThan(hiss.bands[0]);
+});

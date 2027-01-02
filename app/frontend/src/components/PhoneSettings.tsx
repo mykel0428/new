@@ -46,7 +46,7 @@ type LookId = Settings['orb'] | 'humanoid';
 const LOOKS: [LookId, string, string][] = [
   ['neural', 'Neural orb', 'The red orb that reacts to everything. Finn’s own'],
   ['classic', 'Web orb', 'A glowing web. Lighter, for older phones'],
-  ['humanoid', 'Humanoid', 'The hologram, full screen'],
+  ['humanoid', 'Finn', 'His face, full screen'],
 ];
 const lookOf = (s: Settings): LookId => (s.look === 'humanoid' ? 'humanoid' : s.orb);
 const HELP: [title: string, text: string, say?: string][] = [

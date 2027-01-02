@@ -2,8 +2,8 @@
 
 Hindi pa ito nasubukan sa laptop. Kung may pulang error, i-copy at i-send kay Claude.
 
-Kailangan: naka-install na ang Ollama at ang model na
-`aisingapore/Gemma-SEA-LION-v4-4B-VL`. Maglaan ng ilang GB na libreng space.
+Kailangan: naka-install na ang Ollama at ang dalawang model:
+`aisingapore/Gemma-SEA-LION-v4-4B-VL` (usapan) at `qwen3.5:4b` (tools, files, coding). Maglaan ng ilang GB na libreng space.
 
 1. Buksan ang PowerShell at i-install ang tatlong kailangan:
 
@@ -25,7 +25,15 @@ npx -y npm@11.19.0 install
 cd ..
 ```
 
-3. Paandarin:
+3. Ilagay ang mukha ni Finn. I-download ang `finn.png` na ibinigay ni Claude sa Downloads, tapos:
+
+```powershell
+copy $HOME\Downloads\finn.png frontend\public\finn\finn.png
+```
+
+Hindi ito kasama sa GitHub dahil public ang repo.
+
+4. Paandarin:
 
 ```powershell
 & ".\Start Finn.cmd"
@@ -33,13 +41,14 @@ cd ..
 
 Sa unang tanong, piliin ang **1) Local only**. Sa model, piliin ang SEA-LION.
 
-4. Subukan: sabihin o i-type ang "Hey Finn, kumusta?"
+5. Subukan: sabihin o i-type ang "Hey Finn, kumusta?"
 
 ## Dapat malaman
 
 - Ang pag-iisip ni Finn ay nasa laptop. Ang **boses** niya ay galing sa Microsoft Edge
   TTS: kailangan ng internet at ipinapadala doon ang text na sasabihin niya.
-- Sa Local only, usapan at mga simpleng utos lang ang aasahan. Ang Pilot at ibang
-  tools ay maaaring mangailangan ng cloud AI key.
+- Dalawa ang model sa laptop. Kapag lumipat si Finn mula usapan papuntang utos, puwedeng
+  maghintay ka nang ilang segundo habang nilo-load ang isa.
+- Ang Pilot mode ay maaaring mangailangan ng cloud AI key.
 - Huwag ilagay ang API key sa GitHub. Sa laptop lang ito itinatago, sa
   `.openjarvis\cloud-keys.env` sa loob ng user folder.

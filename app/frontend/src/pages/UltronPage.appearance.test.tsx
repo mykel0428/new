@@ -23,7 +23,7 @@ function root(settings: Record<string, unknown>) {
 
 it('looks as before with nothing saved: the preset accent, no appearance classes', () => {
   const [, cls, style] = root({});
-  expect(style).toBe('--acc:#ff2a1f');
+  expect(style).toBe('--acc:#b388ff');
   expect(cls).not.toContain('jv-no-');
 });
 

@@ -179,6 +179,9 @@ def _endpoint(model: str) -> tuple[str, dict[str, str], str]:
 
 LOCAL_URL = ollama_host()
 LOCAL_MODEL = os.environ.get("OMNIROUTE_LOCAL_FALLBACK", "aisingapore/Gemma-SEA-LION-v4-4B-VL")
+# The second local model: it can call tools, which the chat model can't. It takes
+# requests to do or look up something, files and coding; empty switches it off.
+LOCAL_TOOL_MODEL = os.environ.get("ULTRON_LOCAL_TOOL_MODEL", "qwen3.5:4b").strip()
 
 # The yes and no words come from the language packs (src/ultron/languages).
 _YES = re.compile(
@@ -838,9 +841,10 @@ def _local_payload(messages: list[dict[str, Any]], *, stream: bool) -> dict[str,
     return {
         "model": LOCAL_MODEL,
         "messages": [
-            {"role": m["role"], "content": m.get("content") or ""}
+            {"role": "system", "content": f"Tool result: {m.get('content') or ''}"}
+            if m.get("role") == "tool"
+            else {"role": m["role"], "content": m.get("content") or ""}
             for m in messages
-            if m.get("role") != "tool"
         ],
         "stream": stream,
         # Qwen3.5 spends 20-30s thinking silently on CPU unless think=False;
@@ -971,8 +975,123 @@ def _local(messages: list[dict[str, Any]]) -> dict[str, Any]:
     return {"role": "assistant", "content": content}
 
 
+_NEEDS_TOOLS = re.compile(
+    # asked to do something: an English verb where a request starts
+    r"(?:^|[,.!?;]\s*|\b(?:please|paki|can you|could you|will you|finn|and|then|tapos|"
+    r"pwede mo ba(?:ng)?|pwede bang?)[\s,]+)"
+    r"(?:open|close|launch|play|pause|mute|unmute|search|google|look up|find|move|lock|"
+    r"restart|shut ?down|remind|remember|forget|check|read|set|turn (?:on|off|up|down))\b"
+    # the same in Filipino ("bukas" alone is tomorrow, so it isn't here)
+    r"|\b(?:buksan|isara|patugtugin|itigil|lakasan|hinaan|hanapin|hanapan|maghanap|ilipat|"
+    r"burahin|ipaalala|paalalahanan|tandaan|alalahanin|kalimutan mo|basahin|tingnan mo|"
+    r"gisingin|i-?(?:open|close|play|pause|search|google|check|remind|lock|restart|"
+    r"shut ?down|set|move|delete|email|send|save|code|debug))\b"
+    # things only a tool knows
+    r"|\b(?:e-?mails?|gmail|inbox|calendar|reminders?|weather|lagay ng panahon|balita|"
+    r"clipboard|cpu|ram|disk|screen ko|files?|folders?)\b"
+    # coding
+    r"|\b(?:code|coding|script|python|javascript|typescript|html|css|sql|powershell|"
+    r"regex|debug|programming)\b"
+    # the loop's own "do it now, with your tools"
+    r"|with your tools",
+    re.I,
+)
+# Not worth the tool model's small memory: its own code, its look, its second browser.
+_LOCAL_SKIPS = ("self_dev", "sentinel_mode", "browser_")
+
+
+def _wants_tool_model(messages: list[dict[str, Any]]) -> bool:
+    """Is this turn for the tool model: a request to act, or one it is halfway through?"""
+    if not LOCAL_TOOL_MODEL:
+        return False
+    for m in reversed(messages):
+        if m.get("role") == "tool":
+            return True
+        if m.get("role") == "user":
+            return bool(_NEEDS_TOOLS.search(str(m.get("content") or "")))
+    return False
+
+
+def _local_tool_payload(messages: list[dict[str, Any]]) -> dict[str, Any]:
+    """Ollama's own tool format: arguments as an object, results named by tool."""
+    out, names = [], {}
+    for m in messages:
+        role, item = m["role"], {"role": m["role"], "content": m.get("content") or ""}
+        if role == "tool":
+            item["tool_name"] = names.get(m.get("tool_call_id"), "")
+        elif m.get("tool_calls"):
+            item["tool_calls"] = []
+            for call in m["tool_calls"]:
+                fn = call.get("function") or {}
+                try:
+                    args = json.loads(fn.get("arguments") or "{}")
+                except (TypeError, ValueError):
+                    args = {}
+                names[call.get("id")] = fn.get("name", "")
+                item["tool_calls"].append(
+                    {"function": {"name": fn.get("name", ""), "arguments": args}}
+                )
+        out.append(item)
+    return {
+        "model": LOCAL_TOOL_MODEL,
+        "messages": out,
+        "tools": [
+            t
+            for t in _tools(own_browser=False)
+            if not t["function"]["name"].startswith(_LOCAL_SKIPS)
+        ],
+        "stream": False,
+        "think": False,
+        "options": {
+            "num_ctx": _int_env("ULTRON_TOOL_NUM_CTX", 8192),
+            "num_predict": _int_env("ULTRON_TOOL_MAX_TOKENS", 900),
+            "temperature": 0.2,
+        },
+    }
+
+
+def _local_tools(messages: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """One answer from the tool model, with its tool calls in the shape the tool loop
+    reads. None when it can't answer (not pulled, too slow): the chat model takes over."""
+    t = time.time()
+    try:
+        r = httpx.post(
+            f"{LOCAL_URL}/api/chat",
+            json=_local_tool_payload(messages),
+            timeout=httpx.Timeout(180, connect=2.0),
+        )
+        r.raise_for_status()
+        said = r.json().get("message") or {}
+    except (httpx.HTTPError, ValueError) as exc:
+        logger.warning("tool model %s failed: %s", LOCAL_TOOL_MODEL, exc)
+        return None
+    calls = [
+        {
+            "id": f"local_{time.time_ns()}_{i}",
+            "type": "function",
+            "function": {
+                "name": (c.get("function") or {}).get("name", ""),
+                "arguments": json.dumps((c.get("function") or {}).get("arguments") or {}),
+            },
+        }
+        for i, c in enumerate(said.get("tool_calls") or [])
+    ]
+    content = said.get("content") or ""
+    if not calls and not content.strip():
+        return None
+    _BRAIN.update(model=LOCAL_TOOL_MODEL, ms=int((time.time() - t) * 1000))
+    return {"role": "assistant", "content": content, "tool_calls": calls or None}
+
+
 def _local_stream(messages: list[dict[str, Any]]):
-    """Stream tokens from Ollama's native /api/chat so speech starts fast."""
+    """Answer on this PC: the tool model for requests to act, the chat model for the rest.
+    Streams tokens from Ollama's native /api/chat so speech starts fast."""
+    if _wants_tool_model(messages):
+        done = _local_tools(messages)
+        if done is not None:
+            if done["content"]:
+                yield done["content"]
+            return done
     content, t = "", time.time()
     marked = False
     complete = False
@@ -1854,8 +1973,8 @@ _INSTANT: list[tuple[re.Pattern[str], Any]] = [
         # "Finn, I want this feature inside of you: ...", "add X to yourself"
         re.compile(
             r"(?=.*\b(inside( of)? you|into you|(to|in|for) (yourself|you)|your( own)? code"
-            r"|(modify|upgrade|improve) yourself|((the|your|ultron('s)?) )?(desktop app|hud"
-            r"|browser (ui|app|version))|(your|ultron('s)?) (ui|interface|app))\b)"
+            r"|(modify|upgrade|improve) yourself|((the|your|finn('s)?) )?(desktop app|hud"
+            r"|browser (ui|app|version))|(your|finn('s)?) (ui|interface|app))\b)"
             r"(?=.*\b(want|add|build|make|give|implement|feature|change)\b).{10,500}",
             re.I | re.S,
         ),
@@ -2007,7 +2126,7 @@ _INSTANT: list[tuple[re.Pattern[str], Any]] = [
             r"(?=.*(\b(switch|change|show|turn|go|be|become|back|activate|enable|disable|use|bring|swap|toggle|hide)\b"
             r"|\b(sentinel|humanoid|hologram|orb) (mode|look|form|version|avatar)\b"
             r"|\bhuman (mode|look|form|avatar)\b"
-            r"|^\W*((ultron|please) )*(the )?(sentinel|humanoid|hologram|orb)\W*$)).{0,70}",
+            r"|^\W*((finn|please) )*(the )?(sentinel|humanoid|hologram|orb)\W*$)).{0,70}",
             re.I,
         ),
         lambda m: (
@@ -2106,7 +2225,7 @@ _LIVE_Q = re.compile(
     re.I,
 )
 _ASK = re.compile(
-    r"^\W*((hey|ok|okay)\s+)?((finn|ultron)\W+)?((can|could|would|will) you\s+|please\s+)*"
+    r"^\W*((hey|ok|okay)\s+)?(finn\W+)?((can|could|would|will) you\s+|please\s+)*"
     r"((tell|show|give) me|let me know|find( out)?|check|look up|search( for| the web for)?)?\s*",
     re.I,
 )

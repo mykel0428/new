@@ -508,7 +508,7 @@ export function SettingsPage() {
           <Section title="Appearance">
             <SettingRow label="Finn's look" description="The orb, or the humanoid 3D hologram (Sentinel mode). Shown in the Finn window. You can also just say “change to humanoid” or “back to the orb”.">
               <div className="flex gap-1 p-0.5 rounded-lg" style={{ background: 'var(--color-bg-secondary)' }}>
-                {[['orb', 'Orb'], ['humanoid', 'Humanoid']].map(([value, label]) => (
+                {[['orb', 'Orb'], ['humanoid', 'Finn']].map(([value, label]) => (
                   <button
                     key={value}
                     onClick={() => switchAvatar(value)}

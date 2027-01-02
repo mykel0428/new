@@ -48,7 +48,7 @@ def test_click_modifiers_are_outside_the_label(command, name, double, right):
         "go to github.com",
         "type hello",
         "minimize this window",
-        "ultron scroll up",
+        "finn scroll up",
         "show me the receipts",  # not a question shape, so Pilot takes it
     ],
 )
@@ -81,10 +81,10 @@ def test_polite_filler_is_stripped_however_much_of_it_there_is():
 
 
 def test_ultron_alone_wakes_it():
-    """The old project name is gone from _WAKE: "ultron" is the whole wake word."""
-    assert p._WAKE.sub("", "ultron what's on my screen?") == "what's on my screen?"
+    """The old project name is gone from _WAKE: "finn" is the whole wake word."""
+    assert p._WAKE.sub("", "finn what's on my screen?") == "what's on my screen?"
     assert p._WAKE.sub("", "Hey Finn, open Notepad") == "open Notepad"
-    assert p.is_a_request("ultron what's on my screen?") is False
+    assert p.is_a_request("finn what's on my screen?") is False
 
 
 @pytest.mark.parametrize(
@@ -103,7 +103,7 @@ def test_ultron_alone_wakes_it():
         "do you see me",
         "did you hear that",
         "was that you",
-        "ultron, are you there?",
+        "finn, are you there?",
     ],
 )
 def test_a_question_is_not_a_request(said):

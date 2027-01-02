@@ -37,7 +37,7 @@ export function isBargeIn(heard: string, speaking: string): boolean {
 
 /** Saying just one of these while Finn is thinking or speaking stops it. */
 export const STOP_WORDS =
-  /^\s*(ok(ay)?\s+)?((finn|ultron)\s+)?(stop|wait|hold on|enough|shut up|quiet|tama na|teka|sandali)\b[\s.!,]*(finn|ultron|please)?[\s.!]*$/i;
+  /^\s*(ok(ay)?\s+)?(finn\s+)?(stop|wait|hold on|enough|shut up|quiet|tama na|teka|sandali)\b[\s.!,]*(finn|please)?[\s.!]*$/i;
 
 /**
  * Whether live recognition text should cut Finn off now. Stop words work

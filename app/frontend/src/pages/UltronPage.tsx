@@ -8,6 +8,7 @@ import { conversation, deleteChat, MAIN, MAX_LINES, newChat, openChat, readChats
 import { drawSphere, fire, makeMesh } from '../lib/neuralSphere';
 import { isAccentHex, isGreyish, readableAccent } from '../lib/accent';
 import { awake, giveUp, playOut } from '../lib/awake';
+import { voiceShape } from '../lib/voiceShape';
 import { isHindi, replyIn, replyLanguage } from '../lib/language';
 import { isBargeIn, isPastEcho, shouldBargeIn, STOP_WORDS } from '../lib/echo';
 import { afterReply, backoff, BANNER, isDown, type Refusal } from '../lib/refusal';
@@ -110,7 +111,7 @@ export type Settings = {
 };
 
 const DEFAULTS: Settings = {
-  accent: 'neon',
+  accent: 'violet',
   ears: 'whisper',
   lang: 'fil-PH',
   engine: 'ultron',
@@ -126,7 +127,7 @@ const DEFAULTS: Settings = {
   sensitivity: 3,
   pauseMs: 1600,
   bargeIn: true,
-  look: 'orb',
+  look: 'humanoid',
   orb: 'neural',
   accentHex: '',
   glow: true,
@@ -182,11 +183,11 @@ function loadSettings(): Settings {
   try {
     const saved = JSON.parse(localStorage.getItem('ultron.settings') || '{}');
     // Finn -> Finn: move old saved settings onto Finn's voice and colour once.
-    if (saved.ultron !== 2) Object.assign(saved, { ultron: 2, engine: 'ultron', accent: 'neon' });
+    if (saved.ultron !== 2) Object.assign(saved, { ultron: 2, engine: 'ultron', accent: 'violet' });
     // An older build saved the humanoid as an orb style; it is a separate look now.
     if (saved.orb !== 'neural' && saved.orb !== 'classic') delete saved.orb;
     // Phone, once: everyone starts with the neural orb, then chooses their own default in Settings.
-    if (onPhone() && !saved.look) Object.assign(saved, { look: 'orb', orb: 'neural' });
+    if (onPhone() && !saved.look) Object.assign(saved, { look: 'humanoid', orb: 'neural' });
     if (!HAS_BROWSER_VOICE && !onNativePhone() && saved.engine === 'browser') saved.engine = 'ultron'; // it would be silent
     if ('accentHex' in saved && saved.accentHex !== '' && !isAccentHex(saved.accentHex)) delete saved.accentHex;
     for (const k of APPEARANCE_TOGGLES) if (k in saved && typeof saved[k] !== 'boolean') delete saved[k];
@@ -216,7 +217,7 @@ function systemPrompt(s: Settings, brief = false): string {
     'Never call yourself Nemotron, Qwen, Gemma or any model name, and never mention NVIDIA, Google or who trained you. ' +
     'If asked who you are or who made you, say: Ako si Finn, ang personal AI companion mo. ' +
     // Without this it gave that line to every question about OmniRoute, models or speed.
-    `Questions about your setup are not that question: say plainly that you run on ${onNativePhone() && !isSynced() ? 'the AI chosen in this app’s Settings' : 'free cloud models through OmniRoute'}, ` +
+    `Questions about your setup are not that question: say plainly that you run on ${onNativePhone() && !isSynced() ? 'the AI chosen in this app’s Settings' : 'an AI model on the owner’s own laptop, or a cloud one if the owner chose it in setup'}, ` +
     'and if asked for something you have no tool for (like testing model speeds), say so in one sentence. ' +
     'Speech-to-text can mishear; if a request looks garbled, briefly ask the user to repeat it. ' +
     `${language} ${length} Never use markdown, lists, code blocks or emoji. ` +
@@ -706,7 +707,7 @@ export function UltronPage() {
 
   // Finn's look (orb or humanoid) is saved on the server, so a voice command, this panel and the
   // Settings page agree. It is kept apart from the orb settings: switching must not restart the mic loop.
-  const [look, setLookState] = useState<Look>(onPhone() ? settings.look : 'orb');
+  const [look, setLookState] = useState<Look>(onPhone() ? settings.look : 'humanoid');
   // Phone: the humanoid takes a while to load, so the orb stays until it can be seen, and it stays
   // loaded behind the orb after that. The camera view has no look of its own.
   const [headReady, setHeadReady] = useState(false);
@@ -755,7 +756,16 @@ export function UltronPage() {
         .then((d) => { desktop = DESKTOP[d?.state] ?? 'idle'; push(true); })
         .catch(() => undefined);
     }, 700);
-    return () => { clearInterval(fast); clearInterval(slow); };
+    // His lips follow the sound that is playing right now.
+    let beat = 0;
+    const lips = () => {
+      beat = requestAnimationFrame(lips);
+      const out = outAnalyserRef.current;
+      if (phaseRef.current === 'speaking' && out && sourceRef.current)
+        humanoidRef.current?.contentWindow?.postMessage(voiceShape(out), '*');
+    };
+    beat = requestAnimationFrame(lips);
+    return () => { clearInterval(fast); clearInterval(slow); cancelAnimationFrame(beat); };
   }, [look, humanoidOrigin]);
   // Which side panels are folded away, remembered between visits.
   const [folded, setFolded] = useState<Record<string, boolean>>(() => {
@@ -2002,9 +2012,9 @@ export function UltronPage() {
       )}
       {headKept.current && (
         <div className="jv-humanoid" style={covered || look !== 'humanoid' ? { display: 'none' } : shown !== look ? { opacity: 0 } : undefined} aria-hidden>
-          <iframe ref={humanoidRef} src={`${humanoidOrigin}/sentinel/index.html`} title="Finn humanoid" tabIndex={-1}
-            // its own opaque origin: code it loads from the CDN can never call Finn's API
-            sandbox="allow-scripts"
+          <iframe ref={humanoidRef} src={`${humanoidOrigin}/finn/index.html`} title="Finn" tabIndex={-1}
+            // only Finn's own files run in it; same-origin lets it draw his picture
+            sandbox="allow-scripts allow-same-origin"
             // Android shows a blank white page until it has loaded
             style={{ visibility: 'hidden' }} onLoad={(e) => { e.currentTarget.style.visibility = 'visible'; }} />
         </div>
@@ -2598,10 +2608,10 @@ export function UltronPage() {
 
             <label>
               <span>Look</span>
-              <Tip text="How Finn looks on screen: the orb, or the full-screen humanoid sentinel.">
+              <Tip text="How Finn looks on screen: his face, or the orb.">
                 <select value={look} onChange={(e) => setLook(e.target.value as Look)}>
                   <option value="orb">Orb</option>
-                  <option value="humanoid">Humanoid (Sentinel hologram, full screen)</option>
+                  <option value="humanoid">Finn (ang mukha niya)</option>
                 </select>
               </Tip>
             </label>
@@ -3124,7 +3134,7 @@ const CSS = `
 
 .jv-look-humanoid .jv-core-wrap{align-self:end;margin-bottom:6px}
 
-.jv-look-humanoid{background:#030102;--panel:rgba(10,2,3,.28)}
+.jv-look-humanoid{background:#070a14;--panel:rgba(9,10,26,.46)}
 .jv-top{z-index:2}
 .jv-stage,.jv-bar{z-index:1}
 .jv-fold{display:flex;align-items:center;gap:10px;width:100%;min-height:28px;padding:0;border:0;background:none;color:var(--acc);cursor:pointer;font:inherit;text-align:left}

@@ -64,7 +64,7 @@ def test_every_choice_is_a_provider_the_brain_knows():
 
 
 def test_nvidia_setup():
-    values, _ = run("1", "nvapi-test-key-123456", "", *OLLAMA_OK, "n", "")
+    values, _ = run("2", "nvapi-test-key-123456", "", *OLLAMA_OK, "n", "")
     assert values["ULTRON_PROVIDER"] == "nvidia"
     assert values["NVIDIA_API_KEY"] == "nvapi-test-key-123456"
     assert values["ULTRON_BRAIN_MODEL"] == ""  # empty = the provider's default
@@ -72,11 +72,11 @@ def test_nvidia_setup():
 
 def test_ok_at_the_model_question_means_the_default(home):
     """Issue #302: "ok" after "[OK] The key works." was saved as the model name."""
-    values, _ = run("1", "nvapi-test-key-123456", "ok", *OLLAMA_OK, "n", "")
+    values, _ = run("2", "nvapi-test-key-123456", "ok", *OLLAMA_OK, "n", "")
     assert values["ULTRON_BRAIN_MODEL"] == ""
     # A saved "ok" is not offered again: Enter now gives the default.
     first_run.write_keys({**values, "ULTRON_BRAIN_MODEL": "ok"})
-    again, _ = run("1", "", "", *OLLAMA_OK, "n", "", first_time=False)
+    again, _ = run("2", "", "", *OLLAMA_OK, "n", "", first_time=False)
     assert again["ULTRON_BRAIN_MODEL"] == ""
 
 
@@ -87,7 +87,7 @@ def test_skip_at_the_first_question():
 
 @pytest.mark.parametrize("stop", [KeyboardInterrupt(), EOFError()])
 def test_ctrl_c_or_closed_input_skips(stop):
-    values, _ = run("1", stop)
+    values, _ = run("2", stop)
     assert values is None
 
 
@@ -95,14 +95,14 @@ def test_refused_key_can_be_typed_again(monkeypatch):
     results = iter([False, True])
     monkeypatch.setattr(first_run, "check_key", lambda *a: next(results))
     values, _ = run(
-        "1", "bad-key-123456789", "y", "good-key-123456789", "", *OLLAMA_OK, "n", ""
+        "2", "bad-key-123456789", "y", "good-key-123456789", "", *OLLAMA_OK, "n", ""
     )
     assert values["NVIDIA_API_KEY"] == "good-key-123456789"
 
 
 def test_custom_provider_asks_for_its_address():
     values, _ = run(
-        "8",
+        "9",
         "api.example.com",
         "https://api.example.com/v1",
         "sk-1",
@@ -119,7 +119,7 @@ def test_custom_provider_asks_for_its_address():
 
 def test_local_only_clears_the_provider(home):
     first_run.write_keys({"ULTRON_PROVIDER": "nvidia", "NVIDIA_API_KEY": "k"})
-    values, _ = run("10", *OLLAMA_OK, "n", "", first_time=False)
+    values, _ = run("1", *OLLAMA_OK, "n", "", first_time=False)
     assert values["ULTRON_PROVIDER"] == ""
     assert values["NVIDIA_API_KEY"] == "k"  # kept for later
 
@@ -133,13 +133,13 @@ def test_rerun_keeps_current_values_on_enter(home):
 
 
 def test_extras():
-    values, _ = run("1", "", "", *OLLAMA_OK, "y", "Asha", "Pune", "", "", "", "", "")
+    values, _ = run("2", "", "", *OLLAMA_OK, "y", "Asha", "Pune", "", "", "", "", "")
     assert values["ULTRON_CREATOR"] == "Asha"
     assert values["ULTRON_HOME_CITY"] == "Pune"
 
 
 def test_declining_to_save():
-    values, _ = run("1", "", "", *OLLAMA_OK, "n", "n")
+    values, _ = run("2", "", "", *OLLAMA_OK, "n", "n")
     assert values is None
 
 
@@ -266,7 +266,7 @@ def test_ollama_host_resolves_an_explicit_value(monkeypatch):
 
 
 def test_found_ollama_is_saved_with_its_model():
-    values, _ = run("10", *OLLAMA_OK, "n", "")
+    values, _ = run("1", *OLLAMA_OK, "n", "")
     assert values["OLLAMA_HOST"] == DEFAULT
     assert values["OMNIROUTE_LOCAL_FALLBACK"] == "qwen3.5:2b"
     assert values["ULTRON_VISION_MODEL"] == "qwen3.5:2b"  # it reads images too
@@ -279,16 +279,16 @@ def test_existing_model_without_vision_gets_a_screen_reader(monkeypatch):
         first_run, "pull", lambda url, name, say: pulled.append((url, name)) or True
     )
     # use this Ollama, model 1 (coder), screen reader: d (download), yes download
-    values, ask = run("10", "", "1", "d", "", "n", "")
+    values, ask = run("1", "", "1", "d", "", "n", "")
     assert values["OMNIROUTE_LOCAL_FALLBACK"] == "qwen2.5-coder:7b"
-    assert values["ULTRON_VISION_MODEL"] == "qwen3.5:2b"
-    assert pulled == [(DEFAULT, "qwen3.5:2b")]
+    assert values["ULTRON_VISION_MODEL"] == first_run.DEFAULT_LOCAL_MODEL
+    assert pulled == [(DEFAULT, first_run.DEFAULT_LOCAL_MODEL)]
 
 
 def test_ollama_on_another_port(monkeypatch):
     other = "http://localhost:11435"
     monkeypatch.setattr(first_run, "ollama_list", ollama({other: [QWEN]}))
-    values, _ = run("10", ":11435", "", "n", "")
+    values, _ = run("1", ":11435", "", "n", "")
     assert values["OLLAMA_HOST"] == other
     assert values["OMNIROUTE_LOCAL_FALLBACK"] == "qwen3.5:2b"
 
@@ -298,7 +298,7 @@ def test_ollama_on_another_pc_by_choice(monkeypatch):
     lan = "http://192.168.1.20:11434"
     found = ollama({DEFAULT: [QWEN], lan: [CODER, QWEN]})
     monkeypatch.setattr(first_run, "ollama_list", found)
-    values, _ = run("10", "n", "192.168.1.20", "1", "", "n", "")
+    values, _ = run("1", "n", "192.168.1.20", "1", "", "n", "")
     assert values["OLLAMA_HOST"] == lan
     assert values["OMNIROUTE_LOCAL_FALLBACK"] == "qwen2.5-coder:7b"
     assert values["ULTRON_VISION_MODEL"] == "qwen3.5:2b"  # the vision one, by default
@@ -306,19 +306,19 @@ def test_ollama_on_another_pc_by_choice(monkeypatch):
 
 def test_no_ollama_can_be_skipped(monkeypatch):
     monkeypatch.setattr(first_run, "ollama_list", ollama({}))
-    values, _ = run("10", "", "n", "")
+    values, _ = run("1", "", "n", "")
     assert not values.get("OLLAMA_HOST")
 
 
 def test_unreachable_address_can_be_saved_for_later(monkeypatch):
     monkeypatch.setattr(first_run, "ollama_list", ollama({}))
-    values, _ = run("10", "10.0.0.5", "n", "y", "n", "")
+    values, _ = run("1", "10.0.0.5", "n", "y", "n", "")
     assert values["OLLAMA_HOST"] == "http://10.0.0.5:11434"
 
 
 def test_no_screen_reader_is_allowed(monkeypatch):
     monkeypatch.setattr(first_run, "ollama_list", ollama({DEFAULT: [CODER]}))
-    values, _ = run("10", "", "1", "-", "n", "")
+    values, _ = run("1", "", "1", "-", "n", "")
     assert values["ULTRON_VISION_MODEL"] == ""
 
 
@@ -437,7 +437,7 @@ def test_google_refuses_a_wrong_key_with_a_400(monkeypatch, text, verdict):
 def test_setup_checks_the_key_with_the_providers_model(monkeypatch):
     seen = []
     monkeypatch.setattr(first_run, "check_key", lambda *a: seen.append(a) or True)
-    run("1", "nvapi-test-key-123456", "", *OLLAMA_OK, "n", "")
+    run("2", "nvapi-test-key-123456", "", *OLLAMA_OK, "n", "")
     base, _, model = PROVIDERS["nvidia"]
     assert seen == [(base, "nvapi-test-key-123456", model)]
 
@@ -517,44 +517,44 @@ def test_a_dash_clears_a_saved_value(home):
 
 
 def test_a_number_out_of_range_is_asked_again():
-    values, ask = run("99", "1", "", "", *OLLAMA_OK, "n", "")
+    values, ask = run("99", "2", "", "", *OLLAMA_OK, "n", "")
     assert values["ULTRON_PROVIDER"] == "nvidia"
     assert sum(q.startswith("Choose 1-10") for q in ask.asked) == 2
 
 
 def test_a_key_that_cant_be_checked_is_saved_anyway(monkeypatch):
     monkeypatch.setattr(first_run, "check_key", lambda *a: None)
-    values, _ = run("1", "nvapi-unchecked-key", "", *OLLAMA_OK, "n", "")
+    values, _ = run("2", "nvapi-unchecked-key", "", *OLLAMA_OK, "n", "")
     assert values["NVIDIA_API_KEY"] == "nvapi-unchecked-key"
 
 
 def test_a_refused_key_is_kept_when_not_typed_again(monkeypatch):
     monkeypatch.setattr(first_run, "check_key", lambda *a: False)
-    values, _ = run("1", "refused-key-12345", "n", "", *OLLAMA_OK, "n", "")
+    values, _ = run("2", "refused-key-12345", "n", "", *OLLAMA_OK, "n", "")
     assert values["NVIDIA_API_KEY"] == "refused-key-12345"
 
 
 @pytest.mark.parametrize("is_installed", [True, False])
 def test_omniroute_choice_writes_its_model_once(home, monkeypatch, is_installed):
     monkeypatch.setattr(first_run, "omniroute_installed", lambda: is_installed)
-    values, _ = run("9", *OLLAMA_OK, "n", "")
+    values, _ = run("10", *OLLAMA_OK, "n", "")
     assert values["ULTRON_PROVIDER"] == ""
     config = first_run.config_file()
     assert 'default_model = "ultron-free"' in config.read_text(encoding="utf-8")
     config.write_text("# the user's own\n", encoding="utf-8")
-    run("9", *OLLAMA_OK, "n", "")
+    run("10", *OLLAMA_OK, "n", "")
     assert config.read_text(encoding="utf-8") == "# the user's own\n"  # kept
 
 
 def test_unreachable_address_can_be_left_out(monkeypatch):
     monkeypatch.setattr(first_run, "ollama_list", ollama({}))
-    values, _ = run("10", "10.0.0.5", "n", "n", "n", "")
+    values, _ = run("1", "10.0.0.5", "n", "n", "n", "")
     assert not values.get("OLLAMA_HOST")
 
 
 def test_model_picker_asks_again_after_a_wrong_answer(monkeypatch):
     monkeypatch.setattr(first_run, "ollama_list", ollama({DEFAULT: [QWEN, CODER]}))
-    values, ask = run("10", "", "7", "two words", "qwen2.5-coder:7b", "-", "n", "")
+    values, ask = run("1", "", "7", "two words", "qwen2.5-coder:7b", "-", "n", "")
     assert values["OMNIROUTE_LOCAL_FALLBACK"] == "qwen2.5-coder:7b"
     assert sum(q.startswith("Choose [") for q in ask.asked) == 4
 
@@ -563,18 +563,18 @@ def test_failed_download_lets_the_user_pick_again(monkeypatch):
     monkeypatch.setattr(first_run, "ollama_list", ollama({DEFAULT: [CODER]}))
     monkeypatch.setattr(first_run, "pull", lambda url, name, say: False)
     # use this Ollama, type a new model, yes download (fails), then model 1, no reader
-    values, _ = run("10", "", "llama4:8b", "y", "1", "-", "n", "")
+    values, _ = run("1", "", "llama4:8b", "y", "1", "-", "n", "")
     assert values["OMNIROUTE_LOCAL_FALLBACK"] == "qwen2.5-coder:7b"
 
 
 def test_a_model_not_downloaded_now_is_saved_by_name(monkeypatch):
     monkeypatch.setattr(first_run, "ollama_list", ollama({DEFAULT: [CODER]}))
-    values, _ = run("10", "", "llama4:8b", "n", "-", "n", "")
+    values, _ = run("1", "", "llama4:8b", "n", "-", "n", "")
     assert values["OMNIROUTE_LOCAL_FALLBACK"] == "llama4:8b"
 
 
 def test_ctrl_c_at_the_save_question_saves_nothing():
-    values, _ = run("1", "", "", *OLLAMA_OK, "n", KeyboardInterrupt())
+    values, _ = run("2", "", "", *OLLAMA_OK, "n", KeyboardInterrupt())
     assert values is None
 
 

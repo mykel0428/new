@@ -51,7 +51,7 @@ def _setup(monkeypatch, *, omni, local, direct):
 
 
 def test_local_only_when_nothing_cloud_answers(app, monkeypatch):
-    _setup(monkeypatch, omni=None, local=["qwen3.5:2b"], direct=False)
+    _setup(monkeypatch, omni=None, local=["aisingapore/Gemma-SEA-LION-v4-4B-VL:latest"], direct=False)
     assert app.get("/v1/ultron/brain").json() == {
         "mode": "local",
         "provider": "Ollama",
@@ -60,7 +60,7 @@ def test_local_only_when_nothing_cloud_answers(app, monkeypatch):
 
 
 def test_hybrid_when_omniroute_and_a_local_model_both_answer(app, monkeypatch):
-    _setup(monkeypatch, omni=["ultron-free"], local=["qwen3.5:2b"], direct=False)
+    _setup(monkeypatch, omni=["ultron-free"], local=["aisingapore/Gemma-SEA-LION-v4-4B-VL:latest"], direct=False)
     assert app.get("/v1/ultron/brain").json()["mode"] == "hybrid"
     assert app.get("/v1/ultron/brain").json()["provider"] == "OmniRoute"
 
@@ -103,7 +103,7 @@ def test_an_nvidia_key_alone_makes_no_cloud_brain(app, monkeypatch):
     monkeypatch.delenv("ULTRON_PROVIDER", raising=False)
     monkeypatch.setenv("NVIDIA_API_KEY", "k")
     monkeypatch.setattr(vision_mode, "_DOWN", {})
-    _probe(monkeypatch, omni=None, local=["qwen3.5:2b"])
+    _probe(monkeypatch, omni=None, local=["aisingapore/Gemma-SEA-LION-v4-4B-VL:latest"])
 
     assert app.get("/v1/ultron/brain").json() == {
         "mode": "local",
@@ -126,7 +126,7 @@ def test_an_nvidia_key_alone_makes_no_cloud_brain(app, monkeypatch):
 @pytest.mark.parametrize(
     "local, mode, local_model",
     [
-        (["qwen3.5:2b"], "hybrid", "qwen3.5:2b"),
+        (["aisingapore/Gemma-SEA-LION-v4-4B-VL:latest"], "hybrid", "aisingapore/Gemma-SEA-LION-v4-4B-VL"),
         (["nomic-embed-text:latest"], "cloud", None),
         (None, "cloud", None),
     ],
@@ -239,10 +239,10 @@ def _health(app, monkeypatch, *, omni, local, direct, age=1.0, mic="idle"):
 
 
 def test_health_names_every_dependency_in_the_local_setup(app, monkeypatch):
-    body = _health(app, monkeypatch, omni=None, local=["qwen3.5:2b"], direct=False)
+    body = _health(app, monkeypatch, omni=None, local=["aisingapore/Gemma-SEA-LION-v4-4B-VL:latest"], direct=False)
 
     assert body["ok"] is True and body["mode"] == "local"
-    assert body["provider"] == "Ollama" and body["local_model"] == "qwen3.5:2b"
+    assert body["provider"] == "Ollama" and body["local_model"] == ultron_brain.LOCAL_MODEL
     assert body["ollama"] == {"status": "ok", "models": 1, "text": "ok"}
     assert body["omniroute"]["status"] == "down"
     assert body["omniroute"]["text"] == "not answering"
@@ -259,7 +259,7 @@ def test_ollama_up_with_nothing_pulled_is_not_ollama_down(app, monkeypatch):
 
 
 def test_omniroute_is_not_used_rather_than_down_when_a_key_answers(app, monkeypatch):
-    body = _health(app, monkeypatch, omni=None, local=["qwen3.5:2b"], direct=True)
+    body = _health(app, monkeypatch, omni=None, local=["aisingapore/Gemma-SEA-LION-v4-4B-VL:latest"], direct=True)
 
     assert body["omniroute"] == {"status": "unused", "models": 0, "text": "not used"}
     assert body["provider"] == "Nvidia"

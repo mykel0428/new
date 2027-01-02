@@ -59,10 +59,11 @@ def test_local_payload_disables_thinking_sets_cpu_bounds_and_strips_tools(
     assert payload["model"] == b.LOCAL_MODEL
     assert payload["stream"] is True
     assert payload["think"] is False
-    assert payload["options"] == {"num_ctx": 8192, "num_predict": 300}
+    assert payload["options"] == {"num_ctx": 4096, "num_predict": 300}
     assert payload["messages"] == [
         {"role": "system", "content": "Be concise."},
         {"role": "assistant", "content": "Checking status."},
+        {"role": "system", "content": 'Tool result: {"ok": true}'},
         {"role": "user", "content": "hi"},
     ]
 
@@ -73,7 +74,7 @@ def test_local_payload_disables_thinking_sets_cpu_bounds_and_strips_tools(
     assert custom["options"] == {"num_ctx": 4096, "num_predict": 180}
 
     monkeypatch.setenv("ULTRON_NUM_CTX", "not-an-int")
-    assert b._int_env("ULTRON_NUM_CTX", 8192) == 8192
+    assert b._int_env("ULTRON_NUM_CTX", 4096) == 4096
 
 
 def test_local_uses_ollama_api_chat_and_normalizes_message(

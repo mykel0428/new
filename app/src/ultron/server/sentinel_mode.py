@@ -1,7 +1,7 @@
-"""Finn's look: the orb, or the humanoid 3D hologram (Sentinel mode).
+"""Finn's look: his own face (saved as "humanoid"), or the orb.
 
-The choice is saved here; the Finn window reads it and draws the hologram in place of
-the orb. The desktop app reports its voice state so the hologram also reacts to
+The choice is saved here; the Finn window reads it and draws his face in place of
+the orb. The desktop app reports its voice state so the face also reacts to
 wake-word conversations.
 """
 
@@ -19,9 +19,9 @@ TOOLS = [
         "function": {
             "name": "sentinel_mode",
             "description": (
-                "Switch Finn's look between the humanoid 3D hologram (Sentinel "
-                "mode; also called humanoid, human version, hologram, avatar) and "
-                "the usual orb. on=true shows the humanoid, on=false the orb."
+                "Switch Finn's look between his own face (also called humanoid, "
+                "human version, avatar) and the orb. on=true shows his face, "
+                "on=false the orb."
             ),
             "parameters": {
                 "type": "object",
@@ -40,7 +40,7 @@ def look() -> str:
     try:
         return json.loads(_FILE.read_text())["look"]
     except Exception:
-        return "orb"
+        return "humanoid"  # Finn's own face
 
 
 def set_look(value: str) -> None:
@@ -71,4 +71,4 @@ def presence() -> dict[str, Any]:
 def run(name: str, args: dict[str, Any], said: str) -> str:
     on = args.get("on") is not False
     set_look("humanoid" if on else "orb")
-    return "Switching to my humanoid form." if on else "Back to the orb."
+    return "Nandito na ako." if on else "Sige, orb muna."

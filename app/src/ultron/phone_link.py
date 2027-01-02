@@ -45,7 +45,7 @@ _SHELL_PATHS = {
     "/favicon.ico",
     "/apple-touch-icon.png",
 }
-_SHELL_PREFIXES = ("/assets/", "/sentinel/", "/support/", "/vision-tracker/")
+_SHELL_PREFIXES = ("/assets/", "/finn/", "/sentinel/", "/support/", "/vision-tracker/")
 _PHONE_PREFIXES = ("/v1/ultron/", "/v1/speech/")
 _PHONE_PATHS = {"/v1/chat/completions"}
 

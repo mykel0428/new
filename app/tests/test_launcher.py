@@ -70,9 +70,9 @@ def test_missing_local_model_says_how_to_get_it(ollama):
     checks = launcher.check_local({})
     assert texts(checks) == [
         (True, "Ollama at http://localhost:11434"),
-        (False, "Local model qwen3.5:2b isn't in this Ollama"),
+        (False, "Local model aisingapore/Gemma-SEA-LION-v4-4B-VL isn't in this Ollama"),
     ]
-    assert checks[1].fix.endswith("ollama pull qwen3.5:2b")
+    assert checks[1].fix.endswith("ollama pull aisingapore/Gemma-SEA-LION-v4-4B-VL")
 
 
 def test_saved_ollama_and_models_are_checked(ollama):
@@ -92,7 +92,7 @@ def test_saved_ollama_and_models_are_checked(ollama):
 def test_missing_screen_reader_is_reported(ollama):
     ollama["http://localhost:11434"] = ["coder:7b"]
     keys = {"OMNIROUTE_LOCAL_FALLBACK": "coder:7b"}
-    assert (False, "Screen-reading model qwen3.5:2b isn't in this Ollama") in texts(
+    assert (False, "Screen-reading model aisingapore/Gemma-SEA-LION-v4-4B-VL isn't in this Ollama") in texts(
         launcher.check_local(keys)
     )
 
