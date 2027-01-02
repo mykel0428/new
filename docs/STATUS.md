@@ -9,12 +9,12 @@ that returns fixed answers, so the real models were not tested inside the app.
 |---|---|
 | App starts, chat works from window to (stand-in) model | working in the test machine |
 | Finn's live face: blinks, breathes, looks about, ears swing | working in the test machine |
-| 30 expressions from the owner's sheet, chosen from the words of his reply | working in the test machine; approximations, one picture is being moved |
+| 30 expressions from the owner's sheet, chosen from the words of his reply | working in the test machine; gentle on purpose, so his face keeps its proportions |
 | Large head turns, full body | not started |
 | Lips follow the sound the window plays | working in the test machine, with a test voice |
 | Lips when the desktop app (wake word) speaks | partial: a talking rhythm, not the real sound |
 | SEA-LION for talk, Qwen 4B for tools, files, coding | partial: routing and one tool call ran, real models not tried |
-| Tests: server and top-level Python (1,412), interface (665) | passing; other Python test folders not run |
+| Tests: server and top-level Python (1,412), interface (667) | passing; other Python test folders not run |
 | Filipino voice (Edge TTS, needs internet) | not tested: its host is blocked in the test machine |
 | Hearing, wake word | partial: patterns checked, not tried with a voice |
 | Filipino yes/no words | partial: draft, the owner must check them |

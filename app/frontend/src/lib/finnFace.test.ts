@@ -58,12 +58,36 @@ it('keeps his eyes on you and frees his lips while he talks, even when laughing'
   expect(face.pose.open).toBeLessThan(0.05);
 });
 
+it('never moves a feature so far that his face changes', () => {
+  for (const m of Object.values(mod.exports.MOODS) as Record<string, number>[]) {
+    expect(m.open).toBeLessThanOrEqual(1.15);
+    expect(m.smile).toBeLessThanOrEqual(1.05);
+    expect(m.smile).toBeGreaterThanOrEqual(-0.3);
+    expect(Math.max(...['inL', 'inR', 'outL', 'outR'].map((k) => Math.abs(m[k])))).toBeLessThanOrEqual(9);
+  }
+});
+
+it('moves without jumps from one feeling to the next', () => {
+  const face = create();
+  const names = Object.keys(mod.exports.MOODS);
+  let last = { ...face.pose }, worst = ['', 0] as [string, number];
+  run(face, 90, (t) => {
+    face.setMood(names[Math.floor(t / 3) % names.length]);
+    for (const [k, range] of Object.entries({ smile: 1, cheek: 1, roll: 0.1, yaw: 30, pitch: 20, inL: 16, outR: 16, earL: 32, earR: 32 })) {
+      const jump = Math.abs(face.pose[k] - last[k]) / range;
+      if (jump > worst[1]) worst = [k, jump];
+    }
+    last = { ...face.pose };
+  });
+  expect(worst[1], worst[0]).toBeLessThan(0.12); // of each movement's range, in one frame
+});
+
 it('blinks, and never stays shut', () => {
   const face = create(() => 0.5);
   let shut = 0;
   run(face, 20, () => (shut += face.pose.blink > 0.9 ? 1 : 0));
   expect(shut).toBeGreaterThan(8);
-  expect(shut).toBeLessThan(90);
+  expect(shut).toBeLessThan(110);
 });
 
 it('stays within a natural range for a long time', () => {

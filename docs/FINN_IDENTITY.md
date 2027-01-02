@@ -18,6 +18,12 @@ Finn always wears the shirt in the app. Scenes from the clip are reference for h
 
 **Character reference, 2 January 2027:** the owner supplied a front-facing portrait, a full-body turnaround, two head-rotation sheets, a close-up sheet and a sheet of 30 expressions. None of them is in this repository. The front portrait is the picture the app moves (`finn.png`, 1063 x 1480). The 30 expressions were measured from the sheet and are the `MOODS` table in `app/frontend/public/finn/motion.js`.
 
+**Animation rules, set by the owner (2 January 2027).** The front portrait is the permanent identity anchor.
+- Every pixel of his face comes from that portrait. No face swapping, no pasting in faces from other pictures (the expression sheets guide movement only), no generated teeth or skin.
+- Eyes, nose, lips, jaw, brows and proportions stay his. `LIMITS` in `motion.js` caps every movement and a test guards it.
+- Movement is smooth and natural; skin pores, hair strands and both ears stay intact.
+- No exaggerated smiles, cartoon effects or airbrushed skin.
+
 Full outfit: the linen shirt with rolled sleeves, a brown belt, a brown satchel worn across the body, dark brown trousers and laced brown boots.
 
 ## Voice

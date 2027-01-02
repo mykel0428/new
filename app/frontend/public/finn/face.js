@@ -35,7 +35,7 @@ uniform sampler2D pic; uniform vec2 res; uniform float time;
 uniform vec4 view;                       // scale, left, top, lean
 uniform vec2 mouth, gaze; uniform vec3 head; uniform vec2 ears;
 uniform vec2 lids; uniform vec4 brows;   // brows: inner left, inner right, outer left, outer right, in pixels up
-uniform float smile, widen, blush, furrow, breath, glow;
+uniform float smile, widen, blush, furrow, breath, glow, cheek;
 uniform float lipU[${N}], lipL[${N}], aU[${N}], aL[${N}], bU[${N}], bL[${N}];
 out vec4 o;
 const vec2 SIZE=vec2(${W}.,${H}.);
@@ -57,10 +57,12 @@ vec2 eye(vec2 q,vec2 span,float u,float l,float blink,out vec3 lid){
   if(q.y>u&&q.y<l){ float g=smoothstep(0.,9.,min(q.y-u,l-q.y)+2.)*smoothstep(0.,.25,x)*smoothstep(1.,.75,x); return q-gaze*g; }
   return q;
 }
-// a closed lid is the same skin as just under the eye, rounder in the light, darker toward the fold
-vec3 lower(vec3 c,vec3 lid,vec2 q,float l){
+// a closed lid is his own skin, rounder in the light, darker toward the fold
+vec3 lower(vec3 c,vec3 lid,vec2 q,float u,float l){
   if(lid.x+lid.y<=0.) return c;
-  vec3 skin=textureLod(pic,vec2(q.x,l+34.+lid.z*12.)/SIZE,2.).rgb*vec3(.84,.73,.66)*(.90+.16*sin(3.14*min(1.,lid.z*1.25))-.28*lid.z*lid.z);
+  vec2 from=vec2(q.x,l+34.+lid.z*22.);                     // pores from under the eye, tone from above it
+  vec3 tone=mix(textureLod(pic,vec2(q.x,u-15.)/SIZE,3.).rgb,textureLod(pic,vec2(q.x,l+16.)/SIZE,3.).rgb,.35);
+  vec3 skin=tex(from)/max(textureLod(pic,from/SIZE,3.).rgb,.02)*tone*(1.06+.10*sin(3.14*min(1.,lid.z*1.2))-.16*lid.z*lid.z);
   c=mix(c,skin,lid.x); return mix(c,vec3(.15,.08,.06),lid.y*.72);
 }
 
@@ -85,6 +87,8 @@ vec2 unmove(vec2 p){
   float iL=bell(q-vec2(470.,452.),vec2(48.,30.)), iR=bell(q-vec2(606.,455.),vec2(48.,30.));
   q.y+=dot(brows,vec4(iL,iR,bell(q-vec2(385.,446.),vec2(55.,28.)),bell(q-vec2(695.,455.),vec2(58.,28.))));
   q.x+=furrow*6.*(iR-iL);
+  // cheeks rise with a smile and lift the lower lids a touch
+  q.y+=cheek*7.*(bell(q-vec2(404.,588.),vec2(64.,52.))+bell(q-vec2(676.,594.),vec2(64.,52.)));
   // wide eyes
   vec2 eA=q-vec2(438.,500.), eB=q-vec2(646.,509.);
   q-=widen*(eA*vec2(.10,.26)*bell(eA,vec2(62.,34.))+eB*vec2(.10,.26)*bell(eB,vec2(64.,34.)));
@@ -99,10 +103,10 @@ vec3 face(vec2 q){
   // the mouth, measured along and below the line between its corners
   const vec2 c0=vec2(420.6,704.2), e=vec2(.99967,.0256), n=vec2(-.0256,.99967); const float len=226.2;
   vec2 d=q-c0; float raw=dot(d,n), v=raw, t0=dot(d,e)/len, t=t0;
-  float near=exp(-pow((v-20.)/85.,2.))*exp(-pow((t-.5)/.85,2.));
+  float near=exp(-pow((v-20.)/85.,2.))*exp(-pow(abs(t-.5)/.62,4.));
   // he is smiling in the picture: without the smile the mouth is narrower and its corners sit lower
   float calm=1.-smile, m2=min(1.,pow(abs(t-.5)*2.,2.));
-  t=.5+(t-.5)*(1.+(.40*calm-.15*mouth.y)*near);
+  t=.5+(t-.5)*(1.+(.34*calm-.24*mouth.y)*near*(v<0.?exp(-pow(v/42.,2.)):1.));   // but never his nose or jaw
   v-=calm*52.*m2*near*exp(-pow((t-.5)/.62,4.));
   float U,L; AT(lipU,t,U) AT(lipL,t,L)
   float A=max(0.,L-U), op=mouth.x, shut=1.-min(op,1.);
@@ -116,23 +120,24 @@ vec3 face(vec2 q){
   // the smile's folds beside the mouth fade with it
   vec2 g=c0+e*t*len+n*s; float side=sign(g.x-534.); vec2 fc=vec2(534.+side*(139.+.0009*pow(g.y-668.,2.)*-1.),0.);
   float fold=exp(-pow((g.x-fc.x)/13.,2.))*smoothstep(632.,656.,g.y)*smoothstep(745.,705.,g.y)*clamp(calm,0.,1.);
-  if(fold>.01) skin=mix(skin,.5*(textureLod(pic,(g-vec2(30.,0.))/SIZE,1.5).rgb+textureLod(pic,(g+vec2(30.,0.))/SIZE,1.5).rgb),fold*.85);
-  // blushing, and the two short lines of a frown
+  if(fold>.01){ vec2 a_=g+vec2(side*30.,0.), b_=g-vec2(side*30.,0.);
+    vec3 tone=.5*(textureLod(pic,a_/SIZE,4.).rgb+textureLod(pic,b_/SIZE,4.).rgb);
+    skin=mix(skin,tex(a_)*tone/max(textureLod(pic,a_/SIZE,4.).rgb,.02),fold*.8); }
+  // blushing; a frown's soft shade
   skin*=mix(vec3(1.),vec3(1.10,.74,.74),blush*.42*(bell(at-vec2(402.,612.),vec2(62.,42.))+bell(at-vec2(682.,620.),vec2(62.,42.))+.35*bell(at-vec2(534.,612.),vec2(60.,26.))));
-  skin*=1.-furrow*.22*smoothstep(418.,440.,at.y)*smoothstep(482.,458.,at.y)*(exp(-pow((at.x-517.)/3.5,2.))+exp(-pow((at.x-553.)/3.5,2.)));
+  skin*=1.-furrow*.16*bell(at-vec2(537.,452.),vec2(30.,34.));
   // teeth belong to the skull: they stay put while the lips uncover them
   float a=smoothstep(U2-.8,U2+.8,v)*smoothstep(L2+.8,L2-.8,v)*vin*smoothstep(.02,.16,op);
   if(a>0.){
-    float U0,L0; AT(lipU,t0,U0) AT(lipL,t0,L0)
-    vec3 in_=tex(c0+e*t0*len+n*clamp(raw,U0+1.,max(U0+1.,L0-1.)));
-    float deep=smoothstep(L0-9.,L0-1.,raw);
-    vec3 tongue=mix(vec3(.10,.035,.04),vec3(.42,.17,.17),smoothstep(L2-16.,L2+4.,v)*smoothstep(.1,.5,t)*smoothstep(.95,.6,t));
-    in_=mix(in_,tongue,deep);
-    in_*=mix(.55,1.,smoothstep(0.,9.,v-U2));          // shade under the upper lip
+    float U0,L0,y=mix(raw,v,.8); AT(lipU,t0,U0) AT(lipL,t0,L0)
+    vec3 in_=tex(c0+e*t0*len+n*clamp(y,U0+1.,max(U0+1.,L0-1.)));
+    float deep=smoothstep(L0-4.,L0+2.,y)*step(1.,op+.02);
+    in_=mix(in_,mix(vec3(.10,.035,.04),vec3(.42,.17,.17),smoothstep(L2-16.,L2+4.,v)*smoothstep(.1,.5,t)*smoothstep(.95,.6,t)),deep);
+    in_*=mix(mix(.55,1.,smoothstep(0.,9.,v-U2)),1.,min(op,1.));   // shade under the upper lip as it closes
     skin=mix(skin,in_,a);
   }
   skin*=1.-.5*vin*exp(-pow((v-U2)/2.1,2.))*smoothstep(.3,0.,op)*smoothstep(0.,.08,t)*smoothstep(1.,.92,t);
-  return lower(skin,lid,at,l);
+  return lower(skin,lid,at,u,l);
 }
 
 void main(){
@@ -145,6 +150,7 @@ void main(){
   room*=1.-.55*smoothstep(.0,1.3,abs(m.x-.5));
   float edge=mix(30.,170.,smoothstep(1060.,1230.,p.y));   // ears reach the edge of the picture, shoulders run past it
   float inside=smoothstep(0.,edge,p.x)*smoothstep(${W}.,${W}.-edge,p.x)*smoothstep(-2.,34.,p.y)*smoothstep(${H}.,1300.,p.y);
+  vec2 vg=px/res-.5; room*=1.-.55*dot(vg,vg);
   vec3 c=room;
   if(inside>0.){
     // only he comes forward: the dark wall behind him melts into the room well before the picture ends
@@ -160,7 +166,6 @@ void main(){
     vec2 b=vec2(hash(vec2(k,1.)),fract(hash(vec2(k,2.))-time*.006*(1.+hash(vec2(k,3.)))))*res;
     b.x+=sin(time*.2+k)*28.; float r=(1.+2.*hash(vec2(k,4.)))*res.y/900.;
     c+=vec3(.55,.55,.9)*.22*smoothstep(r,0.,length(px-b))*(.5+.5*sin(time*.7+k*2.)); }
-  vec2 vg=px/res-.5; c*=1.-.55*dot(vg,vg);
   o=vec4(c+(hash(px)-.5)/255.,1.);
 }`;
   const shader = (type, src) => {
@@ -169,6 +174,14 @@ void main(){
     return s;
   };
   let uni;
+  const texture = (unit, image) => {
+    gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  };
   function setup(img) {
     const prog = gl.createProgram();
     gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS));
@@ -179,15 +192,10 @@ void main(){
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, 'a');
     gl.vertexAttribPointer(gl.getAttribLocation(prog, 'a'), 2, gl.FLOAT, false, 0, 0);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    texture(0, img);
     uni = (name) => gl.getUniformLocation(prog, name);
     for (const [k, v] of Object.entries({ lipU, lipL, aU, aL, bU, bL })) gl.uniform1fv(uni(k), v);
-    const names = ['res', 'time', 'view', 'mouth', 'gaze', 'head', 'ears', 'lids', 'brows', 'smile', 'widen', 'blush', 'furrow', 'breath', 'glow'];
+    const names = ['res', 'time', 'view', 'mouth', 'gaze', 'head', 'ears', 'lids', 'brows', 'smile', 'widen', 'blush', 'furrow', 'breath', 'glow', 'cheek'];
     const loc = Object.fromEntries(names.map((k) => [k, uni(k)]));
     uni = (k) => loc[k];
   }
@@ -203,7 +211,7 @@ void main(){
     gl.uniform3f(uni('head'), p.yaw, p.pitch, p.roll); gl.uniform2f(uni('ears'), p.earL, p.earR);
     gl.uniform2f(uni('lids'), Math.max(p.blink, p.lidL), Math.max(p.blink, p.lidR));
     gl.uniform4f(uni('brows'), p.brow * 8 + p.inL, p.brow * 8 + p.inR, p.brow * 8 + p.outL, p.brow * 8 + p.outR);
-    for (const k of ['smile', 'widen', 'blush', 'furrow', 'breath', 'glow']) gl.uniform1f(uni(k), p[k]);
+    for (const k of ['smile', 'widen', 'blush', 'furrow', 'breath', 'glow', 'cheek']) gl.uniform1f(uni(k), p[k]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
@@ -229,7 +237,7 @@ void main(){
     let last = 0, hold = false;
     const frame = (now) => {
       requestAnimationFrame(frame);
-      if (hold || now - last < 15) return;
+      if (hold || now - last < 12) return;
       const dt = last ? (now - last) / 1000 : 0.016; last = now;
       draw(motion.step(dt), now / 1000);
     };
