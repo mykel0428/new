@@ -772,7 +772,7 @@ class Ears:
             without_timestamps=True,
         )
         heard = " ".join(seg.text for seg in segs)
-        log.info("Burst: %r", heard.strip()[:80])
+        log.info("Burst: %d characters", len(heard.strip()))  # not the words: private
         return heard
 
     def run(self) -> None:
@@ -917,7 +917,7 @@ class Ears:
         )
         text = " ".join(seg.text for seg in segs).strip()
         text = _WAKE_PREFIX.sub("", text).strip()
-        log.info("Heard: %s", text[:200])
+        log.info("Heard: %d characters", len(text))  # not the words: private
         if not text or _HALLUCINATION.match(text):
             if wake_word:
                 self.app.mouth.say("Yes? Nandito ako.")

@@ -3683,6 +3683,15 @@ def ultron_phone_unpair(request: Request) -> dict[str, bool]:
     return {"paired": False}
 
 
+# The chat while Finn runs. The owner doesn't want chats saved, so it goes to disk only
+# with ULTRON_SAVE_CHAT=1.
+_CHAT: list[dict[str, Any]] = []
+
+
+def _save_chat() -> bool:
+    return os.environ.get("ULTRON_SAVE_CHAT", "").strip() == "1"
+
+
 def _history_file():  # noqa: ANN202
     from ultron.core.paths import get_config_dir
 
@@ -3691,6 +3700,8 @@ def _history_file():  # noqa: ANN202
 
 def _history_lines() -> list[dict[str, Any]]:
     """Every readable entry in file (= upload) order; a torn line is skipped, not fixed."""
+    if not _save_chat():
+        return list(_CHAT)
     path = _history_file()
     if not path.exists():
         return []
@@ -3756,7 +3767,10 @@ def ultron_history_add(request: Request, body: dict[str, Any]) -> dict[str, int]
                 "from": "phone" if e.get("from") == "phone" else "pc",
             }
         )
-    if added:
+    if added and not _save_chat():
+        _CHAT.extend(added)
+        del _CHAT[:-2000]
+    elif added:
         path = _history_file()
         path.parent.mkdir(parents=True, exist_ok=True)
         # A torn last line has no newline: start on a fresh line.

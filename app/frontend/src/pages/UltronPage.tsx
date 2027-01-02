@@ -1460,7 +1460,7 @@ export function UltronPage() {
         }
       }
       // Saved before it is spoken: a reply you stop listening to stays in the chat.
-      if (full && onPhone()) {
+      if (full && onPhone() && !adult) {
         const reply = cleanForSpeech(full, s.creator);
         keepChats(() => saveTurn(chat, text, reply));
         if (chat === MAIN) void logTurn(text, reply); // the PC shares this one; the others stay on the phone

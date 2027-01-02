@@ -50,6 +50,8 @@ Sa unang tanong, piliin ang **1) Local only**. Sa model, piliin ang SEA-LION.
 - Dalawa ang model sa laptop. Kapag lumipat si Finn mula usapan papuntang utos, puwedeng
   maghintay ka nang ilang segundo habang nilo-load ang isa.
 - Ang Pilot mode ay maaaring mangailangan ng cloud AI key.
+- Hindi sine-save ang usapan. Nawawala ito kapag isinara si Finn. Naiiwan lang ang
+  ipinatandaan mo, ang mga reminder, at ang talaan ng mga utos na ginawa niya.
 - Huwag ilagay ang API key sa GitHub. Sa laptop lang ito itinatago, sa
   `.openjarvis\cloud-keys.env` sa loob ng user folder.
 

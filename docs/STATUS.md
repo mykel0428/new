@@ -14,10 +14,11 @@ that returns fixed answers, so the real models were not tested inside the app.
 | Closed smile while he talks; head and brows follow the sound | working in the test machine, with a test voice |
 | Ears rise when he listens | working in the test machine |
 | Ear on the side a sound comes from | partial: works in the test machine with a two-channel test sound. Needs a laptop whose two microphones reach the browser separately; otherwise both ears rise. Window only, not the wake-word app |
+| Chats are not saved | working in the test machine: kept in memory until Finn closes; `ULTRON_SAVE_CHAT=1` saves them. The phone app still keeps its own ordinary chats |
 | 18+ talk switch | partial: switch, limits and privacy checked with a stand-in model; uses an open model (`ULTRON_MATURE_MODEL`) when it is installed, else SEA-LION. On the laptop, 2 Jan 2027: `seamon67/Gemma3-Abliterated` broke its own text and ignored the request, so it was dropped; SEA-LION answered a mild flirt in Taglish. `huihui_ai/qwen3.5-abliterated:4B` not tried yet |
 | Making pictures | not started: only an unused cloud tool (DALL-E, needs a paid key) came with the base app |
 | SEA-LION for talk, Qwen 4B for tools, files, coding | partial: routing and one tool call ran, real models not tried |
-| Tests: server and top-level Python (1,424), interface (669) | passing; other Python test folders not run |
+| Tests: server and top-level Python (1,429), interface (669) | passing; other Python test folders not run |
 | Filipino voice (Edge TTS, needs internet) | not tested: its host is blocked in the test machine |
 | Hearing, wake word | partial: patterns checked, not tried with a voice |
 | Filipino yes/no words | partial: draft, the owner must check them |

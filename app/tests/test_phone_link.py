@@ -21,6 +21,7 @@ RELAYED = {**WEB, "host": "localhost", "x-forwarded-for": "100.64.0.7"}
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
+    monkeypatch.setenv("ULTRON_SAVE_CHAT", "1")  # the saved-file format
     from ultron.server import ultron_brain
 
     monkeypatch.setattr(phone_link, "KEY", tmp_path / "phone.key")
