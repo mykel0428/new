@@ -23,6 +23,7 @@ Finn always wears the shirt in the app. Scenes from the clip are reference for h
 - Eyes, nose, lips, jaw, brows and proportions stay his. `LIMITS` in `motion.js` caps every movement and a test guards it.
 - Movement is smooth and natural; skin pores, hair strands and both ears stay intact.
 - No exaggerated smiles, cartoon effects or airbrushed skin.
+- Timing follows the owner's frame-by-frame sample: closed smile, then teeth as the head lifts, then the eyes close, then back to a calm closed smile. When shy he bows his head. The numbers are in `GESTURES` in `motion.js`. The sample shows grey eyes; his eyes stay violet, as in the portrait.
 
 Full outfit: the linen shirt with rolled sleeves, a brown belt, a brown satchel worn across the body, dark brown trousers and laced brown boots.
 

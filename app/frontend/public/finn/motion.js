@@ -48,15 +48,34 @@
   // The portrait is his identity. Nothing may move so far that his features change their proportions.
   const LIMITS = { smile: [-0.3, 1.05], open: [0, 1.15], inL: [-8, 9], inR: [-8, 9], outL: [-6, 9], outR: [-6, 9], widen: [0, 0.45], nod: [-9, 9], tilt: [-0.09, 0.09], wide: [-0.6, 0.6], blush: [0, 0.5], furrow: [0, 1] };
   for (const mood of Object.values(MOODS)) for (const [k, [a, b]] of Object.entries(LIMITS)) mood[k] = clamp(mood[k], a, b);
+  /** How a feeling arrives, read frame by frame from the owner's sample animation: the smile comes
+   * before the teeth, the head lifts with the laugh, the eyes close last and open again.
+   * Each row: seconds, smile, mouth, eyes closed, head (pixels down), tilt. */
+  const GESTURES = {
+    happy: [[0, .2, 0, 0, 0, 0], [.14, .45, 0, 0, 1, -.01], [.3, .85, 0, .04, 2, -.02], [.72, 1, .03, .06, 0, -.03], [.9, 1.05, .8, .1, -12, -.03], [1.3, 1.05, .95, .14, -14, -.035], [3, 1, .85, .1, -8, -.03], [3.5, .75, 0, .04, -3, -.02]],
+    laughing: [[0, .3, 0, 0, 0, 0], [.14, .6, 0, 0, 1, -.01], [.3, .9, 0, .05, 2, -.02], [.55, 1.05, .8, .12, -14, -.03], [.75, 1.05, 1.05, .25, -24, -.04], [.95, 1.05, 1.27, .5, -34, -.05], [1.1, 1.05, 1.24, .8, -36, -.06], [1.5, 1.05, 1.15, .86, -34, -.07], [1.9, 1.05, 1.05, .62, -24, -.07], [2.25, .9, .45, .55, -6, -.07], [2.5, .7, 0, .5, 4, -.05], [2.75, .7, 0, .06, 2, -.04]],
+    shy: [[0, .5, 0, 0, 0, 0], [.3, .9, .5, .2, -4, -.02], [.7, 1.05, .8, .55, 14, -.1], [1.1, 1, .65, .6, 24, -.12], [1.9, .95, .55, .6, 24, -.11], [2.3, .7, 0, .62, 10, -.03], [2.6, .55, 0, .1, 3, -.01]],
+  };
+  GESTURES.bigsmile = GESTURES.happy; GESTURES.embarrassed = GESTURES.shy;
+  function gestureAt(name, s) {
+    const rows = GESTURES[name];
+    if (!rows) return null;
+    let i = 0;
+    while (i < rows.length - 1 && s >= rows[i + 1][0]) i++;
+    const a = rows[i], b = rows[Math.min(i + 1, rows.length - 1)];
+    const x = b === a ? 0 : (s - a[0]) / (b[0] - a[0]), k = x * x * (3 - 2 * x);
+    const [, smile, open, lid, rise, tilt] = a.map((v, n) => v + (b[n] - v) * k);
+    return { smile, open, lid, rise, tilt };
+  }
   const FELT = Object.keys(MOODS.neutral);
 
-  /** Lip shape for a moment of sound. open: 0 shut .. 1.3; wide: -1 rounded "oo" .. 1 stretched "ee". */
+  /** Lip shape for a moment of sound. open: 0 shut .. 1.5; wide: -1 rounded "oo" .. 1 stretched "ee". */
   function mouthFor(level, bands) {
     if (level < 0.05) return { open: 0, wide: 0 };
     const [low, mid, high] = bands;
     const sum = low + mid + high + 1e-6;
     const hiss = high / sum; // s, sh, f: teeth nearly together
-    const open = clamp(Math.pow(level - 0.05, 1.15) * 1.05 * (1 - 0.75 * clamp((hiss - 0.35) * 2.5, 0, 1)), 0, 1.15);
+    const open = clamp(Math.pow(level - 0.05, 1.15) * 1.5 * (1 - 0.75 * clamp((hiss - 0.35) * 2.5, 0, 1)), 0, 1.5);
     const wide = clamp((mid - low * 0.75) / sum * 2.2 + hiss * 0.6 - 0.35, -1, 0.8); // talking is narrower than smiling
     return { open, wide };
   }
@@ -71,11 +90,11 @@
   }
 
   function create(random = Math.random) {
-    const pose = { open: 0, wide: 0, blink: 0, gazeX: 0, gazeY: 0, yaw: 0, pitch: 0, roll: 0, brow: 0, breath: 0, earL: 0, earR: 0, glow: 0, lean: 0, smile: .6, lidL: 0, lidR: 0, inL: 0, inR: 0, outL: 0, outR: 0, widen: 0, blush: 0, furrow: 0, cheek: 0 };
+    const pose = { open: 0, wide: 0, blink: 0, gazeX: 0, gazeY: 0, yaw: 0, pitch: 0, roll: 0, brow: 0, breath: 0, earL: 0, earR: 0, glow: 0, lean: 0, smile: .6, lidL: 0, lidR: 0, inL: 0, inR: 0, outL: 0, outR: 0, widen: 0, blush: 0, furrow: 0, cheek: 0, rise: 0 };
     let state = 'idle', since = 0, t = 0, voice = null, voiceAt = -9;
     let blinkAt = 1.5, blinkT = -1, double = false;
     let lookAt = 1, look = [0, 0];
-    let mood = 'content', moodUntil = 0, moodAt = 0;
+    let mood = 'content', moodUntil = 0, moodAt = 0, lidEase = 0;
     const felt = { ...MOODS.content }, toward = { ...MOODS.content };
     for (const k of FELT) if (k in pose && k !== 'open') pose[k] = felt[k]; // no jump on the first frame
     const ear = [{ x: 0, v: 0 }, { x: 0, v: 0 }];
@@ -108,13 +127,17 @@
           toward[k] = ease(toward[k], MOODS[now][k], dt, 0.18);
           felt[k] = ease(felt[k], toward[k], dt, 0.18);
         }
-        const laugh = now === 'laughing' ? Math.max(0, 1 - (t - moodAt) / 3) * Math.sin(t * 23) : 0;
+        const settle = Math.max(0.05, 0.22 - (t - moodAt) * 0.6); // a new feeling takes over gently
+        const g = now === mood ? gestureAt(now, t - moodAt) : null;
         for (const k of ['lidL', 'lidR', 'inL', 'inR', 'outL', 'outR', 'widen', 'blush', 'furrow']) pose[k] = felt[k];
+        if (g) pose.lidL = pose.lidR = lidEase = ease(lidEase, g.lid, dt, Math.max(0.035, settle - 0.02));
+        else lidEase = Math.min(pose.lidL, pose.lidR);
+        pose.rise = ease(pose.rise, g ? g.rise * (speaking ? 0.5 : 1) : 0, dt, g ? Math.max(0.07, settle) : 0.2);
         // words need the lips: a smile stays in the corners while he talks, and eyes stay open enough to meet yours
-        pose.smile = ease(pose.smile, felt.smile * (speaking ? 0.6 : 1), dt, 0.1);
+        pose.smile = ease(pose.smile, (g ? g.smile : felt.smile) * (speaking ? 0.5 : 1), dt, g ? settle : 0.1);
         pose.cheek = ease(pose.cheek, clamp(pose.smile - 0.6, 0, 0.5) * 1.4 + (speaking ? pose.open * 0.2 : 0), dt, 0.09);
         if (speaking) { pose.lidL = Math.min(pose.lidL, 0.45); pose.lidR = Math.min(pose.lidR, 0.45); }
-        const open = speaking ? m.open : felt.open * (1 + 0.12 * laugh);
+        const open = speaking ? m.open : g ? g.open : felt.open;
         pose.open = ease(pose.open, open, dt, !speaking ? 0.06 : open > pose.open ? 0.03 : 0.04);
         pose.wide = ease(pose.wide, speaking ? m.wide : felt.wide, dt, 0.07);
         beat = ease(beat, sound.level, dt, 0.16);
@@ -144,8 +167,8 @@
         const lively = speaking ? 1.6 : listening ? 0.8 : 1;
         const nod = listening ? Math.max(0, Math.sin((t - since) * 1.15 - 1)) ** 12 * 7 : 0;
         pose.yaw = ease(pose.yaw, wave(t, 0.53, 0.91, 0.31) * 15 * lively + felt.turn * shown, dt, 0.3);
-        pose.pitch = ease(pose.pitch, wave(t, 0.67, 1.13, 0.41) * 7 * lively + beat * 9 + nod + felt.nod + laugh * 1.5, dt, 0.14);
-        pose.roll = ease(pose.roll, wave(t, 0.37, 0.77, 0.23) * 0.032 * lively + (listening ? 0.03 : 0) + felt.tilt, dt, 0.35);
+        pose.pitch = ease(pose.pitch, wave(t, 0.67, 1.13, 0.41) * 7 * lively + beat * 9 + nod + felt.nod, dt, 0.14);
+        pose.roll = ease(pose.roll, wave(t, 0.37, 0.77, 0.23) * 0.032 * lively + (listening ? 0.03 : 0) + (g ? g.tilt : felt.tilt), dt, g ? 0.16 : 0.35);
         pose.lean = ease(pose.lean, listening ? 1 : 0, dt, 0.5);
         pose.brow = ease(pose.brow, listening ? 0.55 : thinking ? 0.35 : speaking ? clamp(beat * 1.4 - 0.25, 0, 0.9) : 0, dt, 0.18);
         pose.breath = Math.sin(t * 1.35) * 0.5 + 0.5;
@@ -163,7 +186,7 @@
       },
     };
   }
-  const api = { create, mouthFor, cadence, MOODS };
+  const api = { create, mouthFor, cadence, MOODS, gestureAt };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FinnMotion = api;
 })(typeof window !== 'undefined' ? window : globalThis);

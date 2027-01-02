@@ -73,13 +73,32 @@ it('moves without jumps from one feeling to the next', () => {
   let last = { ...face.pose }, worst = ['', 0] as [string, number];
   run(face, 90, (t) => {
     face.setMood(names[Math.floor(t / 3) % names.length]);
-    for (const [k, range] of Object.entries({ smile: 1, cheek: 1, roll: 0.1, yaw: 30, pitch: 20, inL: 16, outR: 16, earL: 32, earR: 32 })) {
+    for (const [k, range] of Object.entries({ smile: 1, cheek: 1, roll: 0.1, yaw: 30, pitch: 20, inL: 16, outR: 16, earL: 32, earR: 32, rise: 60 })) {
       const jump = Math.abs(face.pose[k] - last[k]) / range;
       if (jump > worst[1]) worst = [k, jump];
     }
     last = { ...face.pose };
   });
   expect(worst[1], worst[0]).toBeLessThan(0.12); // of each movement's range, in one frame
+});
+
+it('laughs in the order of the owner sample: smile, teeth and lifted head, then eyes', () => {
+  const face = create(() => 0.5);
+  run(face, 1.2);
+  face.setMood('laughing');
+  const first: Record<string, number> = {};
+  let low = 0;
+  run(face, 4, (t) => {
+    if (face.pose.smile > 0.8) first.smile ??= t;
+    if (face.pose.open > 0.6) first.teeth ??= t;
+    if (face.pose.lidL > 0.7) first.eyes ??= t;
+    low = Math.min(low, face.pose.rise);
+  });
+  expect(first.smile).toBeLessThan(first.teeth);
+  expect(first.teeth).toBeLessThan(first.eyes);
+  expect(low).toBeLessThan(-28);
+  expect(face.pose.open).toBeLessThan(0.05); // and ends in a closed smile with open eyes
+  expect(face.pose.lidL).toBeLessThan(0.15);
 });
 
 it('blinks, and never stays shut', () => {

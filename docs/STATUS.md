@@ -14,7 +14,7 @@ that returns fixed answers, so the real models were not tested inside the app.
 | Lips follow the sound the window plays | working in the test machine, with a test voice |
 | Lips when the desktop app (wake word) speaks | partial: a talking rhythm, not the real sound |
 | SEA-LION for talk, Qwen 4B for tools, files, coding | partial: routing and one tool call ran, real models not tried |
-| Tests: server and top-level Python (1,412), interface (667) | passing; other Python test folders not run |
+| Tests: server and top-level Python (1,412), interface (668) | passing; other Python test folders not run |
 | Filipino voice (Edge TTS, needs internet) | not tested: its host is blocked in the test machine |
 | Hearing, wake word | partial: patterns checked, not tried with a voice |
 | Filipino yes/no words | partial: draft, the owner must check them |

@@ -35,7 +35,7 @@ uniform sampler2D pic; uniform vec2 res; uniform float time;
 uniform vec4 view;                       // scale, left, top, lean
 uniform vec2 mouth, gaze; uniform vec3 head; uniform vec2 ears;
 uniform vec2 lids; uniform vec4 brows;   // brows: inner left, inner right, outer left, outer right, in pixels up
-uniform float smile, widen, blush, furrow, breath, glow, cheek;
+uniform float smile, widen, blush, furrow, breath, glow, cheek, rise;
 uniform float lipU[${N}], lipL[${N}], aU[${N}], aL[${N}], bU[${N}], bL[${N}];
 out vec4 o;
 const vec2 SIZE=vec2(${W}.,${H}.);
@@ -79,7 +79,7 @@ vec2 unmove(vec2 p){
   float z=.45+.55*sqrt(max(0.,1.-dot(f,f)))+.28*bell(p-vec2(533.,615.),vec2(52.,70.));
   vec2 piv=vec2(537.,920.), d=p-piv;
   float a=-head.z*w; d=mat2(cos(a),sin(a),-sin(a),cos(a))*d;
-  vec2 q=piv+d-head.xy*z*w;
+  vec2 q=piv+d-head.xy*z*w-vec2(0.,rise*w);   // rise: the whole head lifts or bows
   // ears swing from where they hang
   q.x-=ears.x*earL*pow(clamp((q.y-520.)/420.,0.,1.),1.4);
   q.x-=ears.y*earR*pow(clamp((q.y-520.)/420.,0.,1.),1.4);
@@ -129,9 +129,10 @@ vec3 face(vec2 q){
   // teeth belong to the skull: they stay put while the lips uncover them
   float a=smoothstep(U2-.8,U2+.8,v)*smoothstep(L2+.8,L2-.8,v)*vin*smoothstep(.02,.16,op);
   if(a>0.){
-    float U0,L0,y=mix(raw,v,.8); AT(lipU,t0,U0) AT(lipL,t0,L0)
+    float U0,L0,y=mix(raw,v,.8)+clamp(calm,0.,1.)*17.*min(op*1.5,1.);   // in plain talk the lip covers half his teeth
+    AT(lipU,t0,U0) AT(lipL,t0,L0)
     vec3 in_=tex(c0+e*t0*len+n*clamp(y,U0+1.,max(U0+1.,L0-1.)));
-    float deep=smoothstep(L0-4.,L0+2.,y)*step(1.,op+.02);
+    float deep=smoothstep(L0-4.,L0+2.,y)*smoothstep(.3,.6,op)*max(step(1.,op+.02),clamp(calm*2.,0.,1.));
     in_=mix(in_,mix(vec3(.10,.035,.04),vec3(.42,.17,.17),smoothstep(L2-16.,L2+4.,v)*smoothstep(.1,.5,t)*smoothstep(.95,.6,t)),deep);
     in_*=mix(mix(.55,1.,smoothstep(0.,9.,v-U2)),1.,min(op,1.));   // shade under the upper lip as it closes
     skin=mix(skin,in_,a);
@@ -195,7 +196,7 @@ void main(){
     texture(0, img);
     uni = (name) => gl.getUniformLocation(prog, name);
     for (const [k, v] of Object.entries({ lipU, lipL, aU, aL, bU, bL })) gl.uniform1fv(uni(k), v);
-    const names = ['res', 'time', 'view', 'mouth', 'gaze', 'head', 'ears', 'lids', 'brows', 'smile', 'widen', 'blush', 'furrow', 'breath', 'glow', 'cheek'];
+    const names = ['res', 'time', 'view', 'mouth', 'gaze', 'head', 'ears', 'lids', 'brows', 'smile', 'widen', 'blush', 'furrow', 'breath', 'glow', 'cheek', 'rise'];
     const loc = Object.fromEntries(names.map((k) => [k, uni(k)]));
     uni = (k) => loc[k];
   }
@@ -211,7 +212,7 @@ void main(){
     gl.uniform3f(uni('head'), p.yaw, p.pitch, p.roll); gl.uniform2f(uni('ears'), p.earL, p.earR);
     gl.uniform2f(uni('lids'), Math.max(p.blink, p.lidL), Math.max(p.blink, p.lidR));
     gl.uniform4f(uni('brows'), p.brow * 8 + p.inL, p.brow * 8 + p.inR, p.brow * 8 + p.outL, p.brow * 8 + p.outR);
-    for (const k of ['smile', 'widen', 'blush', 'furrow', 'breath', 'glow', 'cheek']) gl.uniform1f(uni(k), p[k]);
+    for (const k of ['smile', 'widen', 'blush', 'furrow', 'breath', 'glow', 'cheek', 'rise']) gl.uniform1f(uni(k), p[k]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
