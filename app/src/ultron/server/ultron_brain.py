@@ -837,9 +837,11 @@ _STARTED = time.time()
 _OMNIROUTE_DOWN_UNTIL = 0.0
 
 
-def _local_payload(messages: list[dict[str, Any]], *, stream: bool) -> dict[str, Any]:
+def _local_payload(
+    messages: list[dict[str, Any]], *, stream: bool, model: str = ""
+) -> dict[str, Any]:
     return {
-        "model": LOCAL_MODEL,
+        "model": model or LOCAL_MODEL,
         "messages": [
             {"role": "system", "content": f"Tool result: {m.get('content') or ''}"}
             if m.get("role") == "tool"
@@ -1083,9 +1085,9 @@ def _local_tools(messages: list[dict[str, Any]]) -> dict[str, Any] | None:
     return {"role": "assistant", "content": content, "tool_calls": calls or None}
 
 
-def _local_stream(messages: list[dict[str, Any]], talk: bool = False):
+def _local_stream(messages: list[dict[str, Any]], talk: bool = False, model: str = ""):
     """Answer on this PC: the tool model for requests to act, the chat model for the rest
-    (for everything when `talk`).
+    (for everything when `talk`). `model` names another chat model.
     Streams tokens from Ollama's native /api/chat so speech starts fast."""
     if not talk and _wants_tool_model(messages):
         done = _local_tools(messages)
@@ -1100,7 +1102,7 @@ def _local_stream(messages: list[dict[str, Any]], talk: bool = False):
         with httpx.stream(
             "POST",
             f"{LOCAL_URL}/api/chat",
-            json=_local_payload(messages, stream=True),
+            json=_local_payload(messages, stream=True, model=model),
             timeout=httpx.Timeout(120, connect=2.0, read=60),
         ) as r:
             _check_local(r)
@@ -1117,7 +1119,8 @@ def _local_stream(messages: list[dict[str, Any]], talk: bool = False):
                 if delta:
                     if not marked:
                         _BRAIN.update(
-                            model=LOCAL_MODEL, ms=int((time.time() - t) * 1000)
+                            model=model or LOCAL_MODEL,
+                            ms=int((time.time() - t) * 1000),
                         )
                         marked = True
                     content += delta
@@ -1140,7 +1143,7 @@ def _local_stream(messages: list[dict[str, Any]], talk: bool = False):
             f"My offline model ({LOCAL_MODEL}) stopped before answering. Try again."
         )
     if not marked:
-        _BRAIN.update(model=LOCAL_MODEL, ms=int((time.time() - t) * 1000))
+        _BRAIN.update(model=model or LOCAL_MODEL, ms=int((time.time() - t) * 1000))
     return {"role": "assistant", "content": content}
 
 

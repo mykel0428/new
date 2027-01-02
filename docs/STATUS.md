@@ -14,10 +14,10 @@ that returns fixed answers, so the real models were not tested inside the app.
 | Closed smile while he talks; head and brows follow the sound | working in the test machine, with a test voice |
 | Ears rise when he listens | working in the test machine |
 | Ear on the side a sound comes from | partial: works in the test machine with a two-channel test sound. Needs a laptop whose two microphones reach the browser separately; otherwise both ears rise. Window only, not the wake-word app |
-| 18+ talk switch | partial: switch, limits and privacy checked with a stand-in model; the real model may still answer shyly or refuse |
+| 18+ talk switch | partial: switch, limits and privacy checked with a stand-in model; uses an open model (`ULTRON_MATURE_MODEL`) when it is installed, else SEA-LION. No real model tried yet, in Taglish or otherwise |
 | Making pictures | not started: only an unused cloud tool (DALL-E, needs a paid key) came with the base app |
 | SEA-LION for talk, Qwen 4B for tools, files, coding | partial: routing and one tool call ran, real models not tried |
-| Tests: server and top-level Python (1,420), interface (669) | passing; other Python test folders not run |
+| Tests: server and top-level Python (1,424), interface (669) | passing; other Python test folders not run |
 | Filipino voice (Edge TTS, needs internet) | not tested: its host is blocked in the test machine |
 | Hearing, wake word | partial: patterns checked, not tried with a voice |
 | Filipino yes/no words | partial: draft, the owner must check them |

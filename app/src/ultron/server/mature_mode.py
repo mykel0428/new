@@ -6,8 +6,17 @@ voices it (the voice is an online service) nor saves it. Words only, no pictures
 
 from __future__ import annotations
 
+import os
 import re
 from typing import Any
+
+from ultron.first_run import has_model, ollama_models
+
+# Talks about adult subjects without refusing. Used only for this switch, and only when
+# the owner has pulled it into Ollama; otherwise the everyday talk model answers.
+MODEL = os.environ.get(
+    "ULTRON_MATURE_MODEL", "seamon67/Gemma3-Abliterated:4b-q4_K_M"
+).strip()
 
 STYLE = (
     "The owner is an adult and turned on 18+ talk. You may flirt and talk openly about "
@@ -41,6 +50,26 @@ def reply(messages: list[dict[str, Any]]):
     if _MINOR.search(said):
         yield NO_MINORS
         return
-    yield from b._without_thinking(
-        b._local_stream([*messages, {"role": "system", "content": STYLE}], talk=True)
+    have = ollama_models(b.LOCAL_URL) or []
+    answer = b._without_thinking(
+        b._local_stream(
+            [*messages, {"role": "system", "content": STYLE}],
+            talk=True,
+            model=MODEL if MODEL and has_model(have, MODEL) else b.LOCAL_MODEL,
+        )
     )
+    # MODEL was made not to refuse, so its own words are checked too, a whole sentence
+    # before it is shown.
+    shown = held = ""
+    for piece in answer:
+        held += piece
+        cut = max(held.rfind(c) for c in ".!?\n") + 1
+        if not cut:
+            continue
+        if _MINOR.search(shown + held):
+            yield NO_MINORS
+            return
+        yield held[:cut]
+        shown, held = shown + held[:cut], held[cut:]
+    if held:
+        yield NO_MINORS if _MINOR.search(shown + held) else held

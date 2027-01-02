@@ -52,3 +52,13 @@ Sa unang tanong, piliin ang **1) Local only**. Sa model, piliin ang SEA-LION.
 - Ang Pilot mode ay maaaring mangailangan ng cloud AI key.
 - Huwag ilagay ang API key sa GitHub. Sa laptop lang ito itinatago, sa
   `.openjarvis\cloud-keys.env` sa loob ng user folder.
+
+## Opsyonal: model para sa 18+ na button
+
+Kung wala ito, SEA-LION ang sasagot at puwedeng tumanggi. Mga 3.3 GB ang download:
+
+```powershell
+ollama pull seamon67/Gemma3-Abliterated:4b-q4_K_M
+```
+
+Gawa ito ng ibang tao, hindi ng Google. Gagamitin lang ito ni Finn kapag naka-on ang 18+. Para tanggalin: `ollama rm seamon67/Gemma3-Abliterated:4b-q4_K_M`.
