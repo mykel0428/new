@@ -8,6 +8,7 @@ import { conversation, deleteChat, MAIN, MAX_LINES, newChat, openChat, readChats
 import { drawSphere, fire, makeMesh } from '../lib/neuralSphere';
 import { isAccentHex, isGreyish, readableAccent } from '../lib/accent';
 import { awake, giveUp, playOut } from '../lib/awake';
+import { moodOf } from '../lib/mood';
 import { voiceShape } from '../lib/voiceShape';
 import { isHindi, replyIn, replyLanguage } from '../lib/language';
 import { isBargeIn, isPastEcho, shouldBargeIn, STOP_WORDS } from '../lib/echo';
@@ -741,12 +742,18 @@ export function UltronPage() {
     const DESKTOP: Record<string, string> = { hearing: 'listening', follow: 'listening', thinking: 'thinking', speaking: 'speaking' };
     let desktop = 'idle';
     let sent = '';
+    let felt = ''; // the words his last feeling came from
     const push = (force = false) => {
       const p = phaseRef.current;
       const state = p !== 'idle' ? p : desktop;
       if (state !== sent || force) {
         sent = state;
         humanoidRef.current?.contentWindow?.postMessage({ state }, '*'); // sandboxed: no origin to name; it only carries a state
+      }
+      const said = replyRef.current;
+      if (said && said !== felt) {
+        felt = said;
+        humanoidRef.current?.contentWindow?.postMessage({ mood: moodOf(cleanForSpeech(said) + said.replace(/[^\p{Extended_Pictographic}]/gu, '')) }, '*');
       }
     };
     const fast = setInterval(push, 150);

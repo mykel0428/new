@@ -37,6 +37,27 @@ it('stops moving his lips when he stops talking', () => {
   expect(face.pose.open).toBeLessThan(0.05);
 });
 
+it('shows the feeling of what he said, then goes back to content', () => {
+  const face = create(() => 0.5);
+  face.setMood('playful');
+  run(face, 2);
+  expect(face.pose.lidR).toBeGreaterThan(0.9); // a wink
+  expect(face.pose.lidL).toBeLessThan(0.4);
+  run(face, 5);
+  expect(face.pose.lidR).toBeLessThan(0.2);
+  face.setMood('constructor'); // not a feeling
+  expect(face.mood).toBe('playful');
+});
+
+it('keeps his eyes on you and frees his lips while he talks, even when laughing', () => {
+  const face = create(() => 0.5);
+  face.setState('speaking');
+  face.setMood('laughing');
+  run(face, 2, () => face.setVoice(0, [0, 0, 0]));
+  expect(face.pose.lidL).toBeLessThan(0.5);
+  expect(face.pose.open).toBeLessThan(0.05);
+});
+
 it('blinks, and never stays shut', () => {
   const face = create(() => 0.5);
   let shut = 0;

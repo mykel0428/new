@@ -16,7 +16,9 @@ Source: the owner's reference portrait and a 53-second character clip. Neither f
 
 Finn always wears the shirt in the app. Scenes from the clip are reference for his face and voice only, not for app content.
 
-**Asset gap:** the portrait is one three-quarter view, looking up, with teeth showing. A talking avatar also needs a front-facing neutral pose with the mouth closed, plus closed eyes and separate mouth shapes. These must be made to match the portrait, and the owner approves them before they are used.
+**Character reference, 2 January 2027:** the owner supplied a front-facing portrait, a full-body turnaround, two head-rotation sheets, a close-up sheet and a sheet of 30 expressions. None of them is in this repository. The front portrait is the picture the app moves (`finn.png`, 1063 x 1480). The 30 expressions were measured from the sheet and are the `MOODS` table in `app/frontend/public/finn/motion.js`.
+
+Full outfit: the linen shirt with rolled sleeves, a brown belt, a brown satchel worn across the body, dark brown trousers and laced brown boots.
 
 ## Voice
 
