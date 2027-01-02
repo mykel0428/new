@@ -15,7 +15,7 @@ from ultron.first_run import has_model, ollama_models
 # Talks about adult subjects without refusing. Used only for this switch, and only when
 # the owner has pulled it into Ollama; otherwise the everyday talk model answers.
 MODEL = os.environ.get(
-    "ULTRON_MATURE_MODEL", "seamon67/Gemma3-Abliterated:4b-q4_K_M"
+    "ULTRON_MATURE_MODEL", "huihui_ai/qwen3.5-abliterated:4B"
 ).strip()
 
 STYLE = (

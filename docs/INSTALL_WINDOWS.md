@@ -58,7 +58,7 @@ Sa unang tanong, piliin ang **1) Local only**. Sa model, piliin ang SEA-LION.
 Kung wala ito, SEA-LION ang sasagot at puwedeng tumanggi. Mga 3.3 GB ang download:
 
 ```powershell
-ollama pull seamon67/Gemma3-Abliterated:4b-q4_K_M
+ollama pull huihui_ai/qwen3.5-abliterated:4B
 ```
 
-Gawa ito ng ibang tao, hindi ng Google. Gagamitin lang ito ni Finn kapag naka-on ang 18+. Para tanggalin: `ollama rm seamon67/Gemma3-Abliterated:4b-q4_K_M`.
+Gawa ito ng ibang tao, hindi ng gumawa ng Qwen. Gagamitin lang ito ni Finn kapag naka-on ang 18+. Para tanggalin: `ollama rm huihui_ai/qwen3.5-abliterated:4B`.
